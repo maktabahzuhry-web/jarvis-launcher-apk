@@ -1,0 +1,18 @@
+{
+  "name": "jarvis-tablet-launcher",
+  "version": "3.0.0",
+  "private": true,
+  "description": "J.A.R.V.I.S. / Nusantara (Paijah) / Al-Andalus (Majnun) Android Tablet Launcher",
+  "scripts": {
+    "cap:init": "cap init",
+    "cap:add:android": "cap add android",
+    "cap:sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/android": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
