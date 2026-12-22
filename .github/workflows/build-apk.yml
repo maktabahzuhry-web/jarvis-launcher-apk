@@ -56,6 +56,11 @@ jobs:
           else
             echo "patch_manifest.py tidak ditemukan, melewati patch manifest."
           fi
+      - name: Switch Maven Central to Google mirror (avoid 429)
+        run: |
+          if [ -f "android/build.gradle" ]; then
+            sed -i 's|mavenCentral()|maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }|g' android/build.gradle
+          fi
 
       - name: Build Debug APK with Gradle
         working-directory: android
