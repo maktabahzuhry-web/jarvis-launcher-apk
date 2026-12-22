@@ -1668,6 +1668,15 @@
         <input type="hidden" id="afCatKey" />
         <input id="afName" type="text" required maxlength="20" placeholder="Nama Aplikasi (mis. WhatsApp)" class="w-full px-3 py-2 rounded-xl bg-[#020814] border border-cyan-400/30 text-xs text-white focus:outline-none focus:border-cyan-400" />
         <input id="afUrl" type="text" placeholder="https://... atau intent:// (opsional)" class="w-full px-3 py-2 rounded-xl bg-[#020814] border border-cyan-400/30 text-xs text-white focus:outline-none focus:border-cyan-400" />
+        <div class="space-y-1.5">
+          <button id="scanInstalledAppsBtn" type="button" class="w-full py-1.5 px-2.5 rounded-xl border border-emerald-400/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-[10.5px] font-hud text-emerald-200 transition">
+            📲 Pindai Aplikasi Terinstal di Tablet
+          </button>
+          <div id="scannedAppsWrap" class="hidden space-y-1.5">
+            <input id="scannedAppsSearch" type="text" placeholder="Cari aplikasi terinstal..." class="w-full px-2.5 py-1.5 rounded-lg bg-[#020814] border border-emerald-400/30 text-[10.5px] text-white focus:outline-none focus:border-emerald-400" />
+            <div id="scannedAppsList" class="max-h-36 overflow-y-auto thin-scroll grid grid-cols-2 gap-1 pr-0.5"></div>
+          </div>
+        </div>
         <div class="grid grid-cols-3 gap-2">
           <input id="afIcon" type="text" maxlength="4" value="📱" placeholder="Emoji" class="px-2 py-2 rounded-xl bg-[#020814] border border-cyan-400/30 text-sm text-center text-white focus:outline-none focus:border-cyan-400" />
           <input id="afBg" type="color" value="#0ea5e9" title="Warna Ikon" class="w-full h-9 rounded-xl bg-[#020814] border border-cyan-400/30 p-1 cursor-pointer" />
@@ -4605,6 +4614,85 @@
         }
       }, true);
     })();
+
+
+    /* === PLUS BUTTON INSTALLED APP SCANNER === */
+    (function initPlusAppScanner() {
+      const scanBtn = document.getElementById('scanInstalledAppsBtn');
+      const wrap = document.getElementById('scannedAppsWrap');
+      const listEl = document.getElementById('scannedAppsList');
+      const searchEl = document.getElementById('scannedAppsSearch');
+      if (!scanBtn || !wrap || !listEl) return;
+      let scannedCache = [];
+
+      function renderScanned(q) {
+        const kw = (q || '').trim().toLowerCase();
+        const items = scannedCache.filter(a => !kw || a.name.toLowerCase().includes(kw) || a.pkg.toLowerCase().includes(kw));
+        if (!items.length) {
+          listEl.innerHTML = '<p class="col-span-2 text-center text-[10px] text-slate-400 py-2">Tidak ada aplikasi cocok.</p>';
+          return;
+        }
+        listEl.innerHTML = items.map((a, i) => `
+          <button type="button" data-pick-pkg="${a.pkg}" data-pick-name="${a.name.replace(/"/g, '&quot;')}"
+            class="px-2 py-1.5 rounded-lg border border-cyan-400/25 bg-white/5 hover:bg-cyan-500/20 text-left text-[10px] text-white truncate transition">
+            ${a.name}
+          </button>`).join('');
+        listEl.querySelectorAll('[data-pick-pkg]').forEach(b => {
+          b.addEventListener('click', () => {
+            const nf = document.getElementById('afName');
+            const uf = document.getElementById('afUrl');
+            if (nf) nf.value = b.dataset.pickName.slice(0, 20);
+            if (uf) uf.value = 'pkg:' + b.dataset.pickPkg;
+            toast(`Dipilih: ${b.dataset.pickName} — tekan Simpan`);
+          });
+        });
+      }
+
+      scanBtn.addEventListener('click', () => {
+        wrap.classList.remove('hidden');
+        if (window.AndroidLauncher && typeof window.AndroidLauncher.getInstalledApps === 'function') {
+          try {
+            scannedCache = JSON.parse(window.AndroidLauncher.getInstalledApps() || '[]')
+              .sort((a, b) => a.name.localeCompare(b.name));
+            renderScanned(searchEl ? searchEl.value : '');
+            toast(`Ditemukan ${scannedCache.length} aplikasi terinstal!`);
+          } catch (e) {
+            listEl.innerHTML = '<p class="col-span-2 text-[10px] text-rose-300 py-2">Gagal memindai aplikasi.</p>';
+          }
+        } else {
+          scannedCache = [
+            { name: 'WhatsApp', pkg: 'com.whatsapp' },
+            { name: 'YouTube', pkg: 'com.google.android.youtube' },
+            { name: 'Chrome', pkg: 'com.android.chrome' },
+            { name: 'Google Gemini', pkg: 'com.google.android.apps.bard' },
+            { name: 'Pengaturan', pkg: 'com.android.settings' },
+            { name: 'Kamera', pkg: 'com.android.camera2' }
+          ];
+          renderScanned(searchEl ? searchEl.value : '');
+          toast('Mode pratinjau: pemindai penuh aktif di dalam APK tablet.');
+        }
+      });
+
+      if (searchEl) searchEl.addEventListener('input', () => renderScanned(searchEl.value));
+    })();
+
+    // Intercept pkg:<packageName> launches to open native Android apps seamlessly
+    if (typeof launchApp === 'function') {
+      const _origLaunchApp = launchApp;
+      launchApp = function(app) {
+        if (app && typeof app.url === 'string' && app.url.startsWith('pkg:')) {
+          const pkg = app.url.slice(4).trim();
+          if (window.AndroidLauncher && typeof window.AndroidLauncher.openApp === 'function') {
+            const ok = window.AndroidLauncher.openApp(pkg);
+            if (!ok) toast('Aplikasi ' + (app.name || pkg) + ' tidak ditemukan di tablet.');
+            return;
+          }
+          toast('Aplikasi Android "' + (app.name || pkg) + '" akan terbuka langsung di APK.');
+          return;
+        }
+        return _origLaunchApp.apply(this, arguments);
+      };
+    }
 
 </script>
 
