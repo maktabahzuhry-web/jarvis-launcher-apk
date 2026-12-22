@@ -9,6 +9,7 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.hardware.camera2.CameraManager;
+import android.media.AudioManager;
 import android.net.ConnectivityManager;
 import android.net.NetworkCapabilities;
 import android.net.Uri;
@@ -43,7 +44,6 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         applyImmersiveFullscreen();
 
-        // Request microphone permission cleanly on Android 6+
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
                 != PackageManager.PERMISSION_GRANTED) {
             ActivityCompat.requestPermissions(
@@ -75,7 +75,6 @@ public class MainActivity extends BridgeActivity {
         } catch (Exception ignored) {
         }
     }
-
 
     private void applyImmersiveFullscreen() {
         try {
@@ -112,6 +111,61 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public boolean isNativeAndroid() {
             return true;
+        }
+
+        @JavascriptInterface
+        public int getVolume() {
+            try {
+                AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+                if (am == null) return 50;
+                int cur = am.getStreamVolume(AudioManager.STREAM_MUSIC);
+                int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+                return max > 0 ? Math.round((cur * 100f) / max) : 50;
+            } catch (Exception e) {
+                return 50;
+            }
+        }
+
+        @JavascriptInterface
+        public void setVolume(final int pct) {
+            runOnUiThread(() -> {
+                try {
+                    AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+                    if (am == null) return;
+                    int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+                    int target = Math.max(0, Math.min(max, Math.round((pct / 100f) * max)));
+                    am.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0);
+                } catch (Exception ignored) {}
+            });
+        }
+
+        @JavascriptInterface
+        public int getBrightness() {
+            try {
+                int val = Settings.System.getInt(getContentResolver(), Settings.System.SCREEN_BRIGHTNESS);
+                return Math.round((val / 255f) * 100f);
+            } catch (Exception e) {
+                return 70;
+            }
+        }
+
+        @JavascriptInterface
+        public boolean setBrightness(final int pct) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.System.canWrite(MainActivity.this)) {
+                runOnUiThread(() -> {
+                    Toast.makeText(MainActivity.this, "Izinkan Ubah Setelan Sistem untuk mengatur kecerahan.", Toast.LENGTH_LONG).show();
+                    Intent i = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + getPackageName()));
+                    startActivity(i);
+                });
+                return false;
+            }
+            try {
+                int clamped = Math.max(10, Math.min(255, Math.round((pct / 100f) * 255f)));
+                Settings.System.putInt(getContentResolver(), Settings.System.SCREEN_BRIGHTNESS, clamped);
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
         }
 
         @JavascriptInterface
@@ -165,8 +219,8 @@ public class MainActivity extends BridgeActivity {
         public String getStorageInfo() {
             try {
                 StatFs stat = new StatFs(Environment.getDataDirectory().getPath());
-                double totalGb = (stat.getTotalBytes()) / (1024.0 * 1024.0 * 1024.0);
-                double availGb = (stat.getAvailableBytes()) / (1024.0 * 1024.0 * 1024.0);
+                double totalGb = stat.getTotalBytes() / (1024.0 * 1024.0 * 1024.0);
+                double availGb = stat.getAvailableBytes() / (1024.0 * 1024.0 * 1024.0);
                 double usedGb = Math.max(0, totalGb - availGb);
                 JSONObject o = new JSONObject();
                 o.put("totalGb", Math.round(totalGb * 10.0) / 10.0);
@@ -238,7 +292,7 @@ public class MainActivity extends BridgeActivity {
         }
 
         @JavascriptInterface
-        public void openAndroidSetting(String key) {
+        public void openAndroidSetting(final String key) {
             runOnUiThread(() -> {
                 String action = Settings.ACTION_SETTINGS;
                 final String k = (key == null ? "" : key).toLowerCase();
@@ -255,14 +309,12 @@ public class MainActivity extends BridgeActivity {
                 else if (k.contains("aksesib")) action = Settings.ACTION_ACCESSIBILITY_SETTINGS;
                 else if (k.contains("tentang") || k.contains("sistem") || k.contains("update")) action = Settings.ACTION_DEVICE_INFO_SETTINGS;
                 try {
+                    // Open inside the SAME task stack so pressing Back returns seamlessly to JARVIS
                     Intent i = new Intent(action);
-                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     startActivity(i);
                 } catch (Exception e) {
                     try {
-                        Intent fallback = new Intent(Settings.ACTION_SETTINGS);
-                        fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                        startActivity(fallback);
+                        startActivity(new Intent(Settings.ACTION_SETTINGS));
                     } catch (Exception ignored) {}
                 }
             });
@@ -295,11 +347,11 @@ public class MainActivity extends BridgeActivity {
         }
 
         @JavascriptInterface
-        public boolean openApp(String packageName) {
+        public boolean openApp(final String packageName) {
             try {
                 Intent intent = getPackageManager().getLaunchIntentForPackage(packageName);
                 if (intent != null) {
-                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    // Launch cleanly so Back returns to launcher stack when possible
                     startActivity(intent);
                     return true;
                 }
