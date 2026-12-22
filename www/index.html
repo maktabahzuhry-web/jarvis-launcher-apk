@@ -4558,23 +4558,24 @@
     /* === NATIVE ANDROID SYSTEM SYNC === */
     (function initNativeAndroidSync() {
       if (!window.AndroidLauncher || typeof window.AndroidLauncher.isNativeAndroid !== 'function') return;
+      function setTxt(id, val) {
+        const el = document.getElementById(id);
+        if (el && val !== undefined && val !== null) el.textContent = String(val);
+      }
       function syncNativeStats() {
         try {
           if (window.AndroidLauncher.getBatteryInfo) {
             const bi = JSON.parse(window.AndroidLauncher.getBatteryInfo() || '{}');
-            const bv = document.getElementById('sigBattVal');
-            if (bv && bi.level !== undefined) bv.textContent = bi.level + '%' + (bi.charging ? ' ⚡' : '');
+            if (bi.level !== undefined) {
+              setTxt('sigBatText', bi.level + '%' + (bi.charging ? ' ⚡' : ''));
+            }
           }
           if (window.AndroidLauncher.getStorageInfo) {
             const si = JSON.parse(window.AndroidLauncher.getStorageInfo() || '{}');
-            const sp = document.getElementById('storPct');
-            const st = document.getElementById('storTotal');
-            const su = document.getElementById('storUsed');
-            const sf = document.getElementById('storFree');
-            if (sp && si.usedPct !== undefined) sp.textContent = si.usedPct + '%';
-            if (st && si.totalGb !== undefined) st.textContent = si.totalGb + ' GB';
-            if (su && si.usedGb !== undefined) su.textContent = si.usedGb + ' GB';
-            if (sf && si.availGb !== undefined) sf.textContent = si.availGb + ' GB';
+            if (si.usedPct !== undefined) setTxt('storagePct', si.usedPct + '%');
+            if (si.totalGb !== undefined) setTxt('storageTotal', si.totalGb + ' GB');
+            if (si.usedGb !== undefined) setTxt('storageUsed', si.usedGb + ' GB');
+            if (si.availGb !== undefined) setTxt('storageFree', si.availGb + ' GB');
           }
           if (window.AndroidLauncher.getDeviceInfo) {
             const di = JSON.parse(window.AndroidLauncher.getDeviceInfo() || '{}');
@@ -4589,32 +4590,25 @@
           }
           if (window.AndroidLauncher.getNetworkType) {
             const nt = window.AndroidLauncher.getNetworkType();
-            const nv = document.getElementById('sigNetVal');
-            if (nv && nt) nv.textContent = nt;
+            if (nt) setTxt('sigNetText', nt);
           }
         } catch (e) {}
       }
       setTimeout(syncNativeStats, 400);
       setInterval(syncNativeStats, 12000);
 
-      // Delegate Android Settings / Control Panel opens natively
+      // Keep ALL Pengaturan & Bilah Kontrol buttons INSIDE JARVIS (no forced exit to Android Settings!)
+      // Only toggle physical camera flashlight directly without leaving JARVIS.
       document.addEventListener('click', (e) => {
-        const sBtn = e.target.closest('.set-pill-3d');
-        if (sBtn && window.AndroidLauncher.openAndroidSetting) {
-          window.AndroidLauncher.openAndroidSetting(sBtn.textContent || '');
-        }
         const cBtn = e.target.closest('.ctrl-tile-3d');
         if (cBtn) {
           const txt = (cBtn.textContent || '').toLowerCase();
           if (txt.includes('senter') && window.AndroidLauncher.toggleFlashlight) {
             window.AndroidLauncher.toggleFlashlight();
-          } else if (window.AndroidLauncher.openAndroidSetting) {
-            window.AndroidLauncher.openAndroidSetting(txt);
           }
         }
       }, true);
     })();
-
 
     /* === PLUS BUTTON INSTALLED APP SCANNER === */
     (function initPlusAppScanner() {
