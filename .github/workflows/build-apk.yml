@@ -24,8 +24,13 @@ jobs:
           distribution: 'temurin'
           java-version: 17
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Accept preinstalled Android SDK licenses
+        run: |
+          SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK_DIR" >> $GITHUB_ENV
+          if [ -x "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          fi
 
       - name: Install dependencies
         run: npm install
@@ -39,11 +44,18 @@ jobs:
 
       - name: Install native MainActivity.java
         run: |
-          mkdir -p android/app/src/main/java/com/maktabahzuhry/jarvislauncher
-          cp native/MainActivity.java android/app/src/main/java/com/maktabahzuhry/jarvislauncher/MainActivity.java
+          if [ -f "native/MainActivity.java" ]; then
+            mkdir -p android/app/src/main/java/com/maktabahzuhry/jarvislauncher
+            cp native/MainActivity.java android/app/src/main/java/com/maktabahzuhry/jarvislauncher/MainActivity.java
+          fi
 
       - name: Configure AndroidManifest as Tablet Home Launcher
-        run: python3 patch_manifest.py
+        run: |
+          if [ -f "patch_manifest.py" ]; then
+            python3 patch_manifest.py
+          else
+            echo "patch_manifest.py tidak ditemukan, melewati patch manifest."
+          fi
 
       - name: Build Debug APK with Gradle
         working-directory: android
