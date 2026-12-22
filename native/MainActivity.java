@@ -2,6 +2,9 @@ package com.maktabahzuhry.jarvislauncher;
 
 import android.Manifest;
 import android.app.ActivityManager;
+import android.app.ActivityOptions;
+import android.graphics.Rect;
+import android.util.DisplayMetrics;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -351,7 +354,28 @@ public class MainActivity extends BridgeActivity {
             try {
                 Intent intent = getPackageManager().getLaunchIntentForPackage(packageName);
                 if (intent != null) {
-                    // Launch cleanly so Back returns to launcher stack when possible
+                    // Request Windows-style Freeform floating window centered over JARVIS (Android 9+)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        try {
+                            DisplayMetrics dm = getResources().getDisplayMetrics();
+                            int w = dm.widthPixels;
+                            int h = dm.heightPixels;
+                            Rect bounds = new Rect(
+                                Math.round(w * 0.14f),
+                                Math.round(h * 0.08f),
+                                Math.round(w * 0.86f),
+                                Math.round(h * 0.88f)
+                            );
+                            ActivityOptions opts = ActivityOptions.makeBasic();
+                            opts.setLaunchBounds(bounds);
+                            try {
+                                java.lang.reflect.Method m = ActivityOptions.class.getMethod("setLaunchWindowingMode", int.class);
+                                m.invoke(opts, 5); // WINDOWING_MODE_FREEFORM
+                            } catch (Exception ignored) {}
+                            startActivity(intent, opts.toBundle());
+                            return true;
+                        } catch (Exception ignored) {}
+                    }
                     startActivity(intent);
                     return true;
                 }
