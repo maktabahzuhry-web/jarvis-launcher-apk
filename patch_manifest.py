@@ -9,6 +9,7 @@ perms = [
     '<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',
     '<uses-permission android:name="android.permission.CAMERA" />',
     '<uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />',
+    '<uses-permission android:name="android.permission.WRITE_SETTINGS" />',
 ]
 for perm in perms:
     if perm not in s:
