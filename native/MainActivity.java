@@ -241,8 +241,7 @@ public class MainActivity extends BridgeActivity {
         public void openAndroidSetting(String key) {
             runOnUiThread(() -> {
                 String action = Settings.ACTION_SETTINGS;
-                if (key == null) key = "";
-                String k = key.toLowerCase();
+                final String k = (key == null ? "" : key).toLowerCase();
                 if (k.contains("wifi") || k.contains("wi-fi") || k.contains("jaringan")) action = Settings.ACTION_WIFI_SETTINGS;
                 else if (k.contains("bluetooth") || k.contains("perangkat")) action = Settings.ACTION_BLUETOOTH_SETTINGS;
                 else if (k.contains("pesawat") || k.contains("seluler") || k.contains("data")) action = Settings.ACTION_WIRELESS_SETTINGS;
