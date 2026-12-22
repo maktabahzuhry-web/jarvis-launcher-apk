@@ -30,60 +30,20 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Add Android platform & sync web assets
+      - name: Add Android platform and sync web assets
         run: |
           if [ ! -d "android" ]; then
             npx cap add android
           fi
           npx cap sync android
 
-      - name: Install native MainActivity.java (Gemini Live + Mic Bridge)
+      - name: Install native MainActivity.java
         run: |
           mkdir -p android/app/src/main/java/com/maktabahzuhry/jarvislauncher
           cp native/MainActivity.java android/app/src/main/java/com/maktabahzuhry/jarvislauncher/MainActivity.java
 
-      - name: Configure AndroidManifest as real Tablet Home Launcher
-        run: |
-          python3 - << 'PYEOF'
-          p = "android/app/src/main/AndroidManifest.xml"
-          s = open(p).read()
-
-          # Add required permissions
-          perms = [
-              '<uses-permission android:name="android.permission.INTERNET" />',
-              '<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />',
-              '<uses-permission android:name="android.permission.RECORD_AUDIO" />',
-              '<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />'
-          ]
-          for perm in perms:
-              if perm not in s:
-                  s = s.replace('<application', perm + '\n    <application', 1)
-
-          # Add package queries for Android 11+ (Gemini & Google Assistant)
-          queries_block = '''<queries>
-        <package android:name="com.google.android.apps.bard" />
-        <package android:name="com.google.android.googlequicksearchbox" />
-        <intent>
-            <action android:name="android.intent.action.VOICE_COMMAND" />
-        </intent>
-    </queries>
-    '''
-          if '<queries>' not in s:
-              s = s.replace('<application', queries_block + '<application', 1)
-
-          # Add HOME + DEFAULT intent categories so Android recognizes it as a real Home Launcher
-          home_cats = '''<category android:name="android.intent.category.HOME" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.LAUNCHER" />'''
-          if 'android.intent.category.HOME' not in s:
-              s = s.replace('<category android:name="android.intent.category.LAUNCHER" />', home_cats, 1)
-
-          # Add stateNotNeeded so launcher stays clean
-          if 'android:stateNotNeeded=' not in s:
-              s = s.replace('android:launchMode="singleTask"', 'android:launchMode="singleTask" android:stateNotNeeded="true"', 1)
-
-          open(p, 'w').write(s)
-          PYEOF
+      - name: Configure AndroidManifest as Tablet Home Launcher
+        run: python3 patch_manifest.py
 
       - name: Build Debug APK with Gradle
         working-directory: android
@@ -97,4 +57,3 @@ jobs:
           name: JARVIS-Launcher-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
-          
