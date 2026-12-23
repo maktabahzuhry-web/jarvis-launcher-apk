@@ -216,6 +216,42 @@ public class MainActivity extends BridgeActivity {
         }
 
         @JavascriptInterface
+        public boolean openFileManager() {
+            String[] fmPkgs = new String[] {
+                "com.google.android.apps.nbu.files",
+                "com.sec.android.app.myfiles",
+                "com.mi.android.globalFileexplorer",
+                "com.android.fileexplorer",
+                "com.coloros.filemanager",
+                "com.oneplus.filemanager",
+                "com.vivo.filemanager",
+                "com.huawei.hidisk",
+                "com.asus.filemanager",
+                "com.google.android.documentsui",
+                "com.android.documentsui"
+            };
+            for (String pkg : fmPkgs) {
+                try {
+                    Intent launch = getPackageManager().getLaunchIntentForPackage(pkg);
+                    if (launch != null) {
+                        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(launch);
+                        return true;
+                    }
+                } catch (Exception ignored) {}
+            }
+            try {
+                Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("*/*");
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+                return true;
+            } catch (Exception ignored) {}
+            return openDownloadsFolder();
+        }
+
+        @JavascriptInterface
         public boolean openDownloadsFolder() {
             try {
                 Intent i = new Intent(DownloadManager.ACTION_VIEW_DOWNLOADS);
