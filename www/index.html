@@ -796,33 +796,108 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
 .jm-calc-eq { background: var(--jm-accent); color: var(--jm-accent-text); }
 
 /* =====================================================================
-   LEFT SPLIT PORTRAIT (100% FULL & 50% MINIMIZED) + 3D CALC
+   SPLIT SCREEN: IKUTI UKURAN KOTAK HALAMAN UTAMA (KIRI / TENGAH / KANAN)
+   Disinkronkan otomatis lewat syncSplitVarsFromMainGrid() di js/app.js
    ===================================================================== */
+:root {
+  --split-top: 60px;
+  --split-height: calc(100vh - 118px);
+  --split-half-height: calc((100vh - 126px) / 2);
+  --split-left-x: 16px;
+  --split-left-w: calc((100vw - 56px) / 4);
+  --split-center-x: calc(16px + (100vw - 56px) / 4 + 12px);
+  --split-center-w: calc((100vw - 56px) / 2);
+  --split-right-x: calc(16px + (100vw - 56px) * 3 / 4 + 24px);
+  --split-right-w: calc((100vw - 56px) / 4);
+}
+.win-snap-left,
 .win-snap-left-full {
-  top: 6px !important;
-  left: 0.75% !important;
+  top: var(--split-top) !important;
+  left: var(--split-left-x) !important;
+  right: auto !important;
   bottom: auto !important;
-  width: 26% !important;
-  min-width: 270px;
-  max-width: 96vw;
-  height: calc(100vh - 64px) !important;
-  border-radius: 16px !important;
+  width: var(--split-left-w) !important;
+  min-width: 220px;
+  height: var(--split-height) !important;
+  border-radius: 14px !important;
   resize: both;
 }
+.win-snap-left-top {
+  top: var(--split-top) !important;
+  left: var(--split-left-x) !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: var(--split-left-w) !important;
+  min-width: 220px;
+  height: var(--split-half-height) !important;
+  border-radius: 14px !important;
+  resize: both;
+}
+.win-snap-left-bottom,
 .win-snap-left-half {
-  top: auto !important;
-  bottom: 58px !important;
-  left: 0.75% !important;
-  width: 26% !important;
-  min-width: 270px;
-  max-width: 96vw;
-  height: calc(50vh - 34px) !important;
-  border-radius: 16px !important;
+  top: calc(var(--split-top) + var(--split-half-height) + 8px) !important;
+  left: var(--split-left-x) !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: var(--split-left-w) !important;
+  min-width: 220px;
+  height: var(--split-half-height) !important;
+  border-radius: 14px !important;
   resize: both;
 }
-@media (max-width: 720px) {
-  .win-snap-left-full { left: 2% !important; width: 96% !important; }
-  .win-snap-left-half { left: 2% !important; width: 96% !important; }
+.win-snap-center {
+  top: var(--split-top) !important;
+  left: var(--split-center-x) !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: var(--split-center-w) !important;
+  height: var(--split-height) !important;
+  border-radius: 14px !important;
+  resize: both;
+}
+.win-snap-right,
+.win-snap-right-full {
+  top: var(--split-top) !important;
+  left: var(--split-right-x) !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: var(--split-right-w) !important;
+  min-width: 220px;
+  height: var(--split-height) !important;
+  border-radius: 14px !important;
+  resize: both;
+}
+.win-snap-right-top {
+  top: var(--split-top) !important;
+  left: var(--split-right-x) !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: var(--split-right-w) !important;
+  min-width: 220px;
+  height: var(--split-half-height) !important;
+  border-radius: 14px !important;
+  resize: both;
+}
+.win-snap-right-bottom,
+.win-snap-right-half {
+  top: calc(var(--split-top) + var(--split-half-height) + 8px) !important;
+  left: var(--split-right-x) !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: var(--split-right-w) !important;
+  min-width: 220px;
+  height: var(--split-half-height) !important;
+  border-radius: 14px !important;
+  resize: both;
+}
+@media (max-width: 1023px) {
+  .win-snap-left, .win-snap-left-full, .win-snap-left-top, .win-snap-left-bottom, .win-snap-left-half,
+  .win-snap-right, .win-snap-right-full, .win-snap-right-top, .win-snap-right-bottom, .win-snap-right-half,
+  .win-snap-center {
+    left: 1.5% !important;
+    right: auto !important;
+    width: 97% !important;
+  }
 }
 .jm-3d-display {
   box-shadow: inset 0 3px 10px rgba(0,0,0,0.45), 0 1px 0 rgba(255,255,255,0.08);
@@ -836,6 +911,8 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
   box-shadow: 0 1px 0 rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.15);
 }
 
+</style>
+  <style>
 /* =====================================================================
        THEME 1: J.A.R.V.I.S. (DIGITAL) — NORMAL & GELAP (MALAM ANGKASA)
        ===================================================================== */
@@ -1570,7 +1647,68 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
     }
 
 
-  </style>
+
+/* ===== IKON APLIKASI ADAPTIF TEMA (JARVIS / JAWA / ARAB) ===== */
+body[data-theme="jarvis"] .android-icon-frame {
+  background: linear-gradient(145deg, rgba(0, 229, 255, 0.22), rgba(2, 18, 38, 0.92)) !important;
+  border: 1px solid rgba(0, 229, 255, 0.55) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5), 0 0 10px rgba(0, 229, 255, 0.22), inset 0 1px 0 rgba(165, 243, 252, 0.35) !important;
+}
+body[data-theme="jarvis"] .android-app-badge {
+  border-radius: 8px !important;
+  filter: saturate(1.1) contrast(1.05);
+  box-shadow: inset 0 0 8px rgba(0, 229, 255, 0.35) !important;
+}
+body[data-theme="jarvis"] .android-app-btn:hover .android-icon-frame {
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6), 0 0 16px rgba(0, 229, 255, 0.55) !important;
+}
+
+/* Tema JAWA: Bingkai Kayu Ukir / Kuningan Emas */
+body[data-theme="jawa"] .android-icon-frame {
+  background: linear-gradient(155deg, rgba(217, 119, 6, 0.36), rgba(69, 26, 3, 0.92)) !important;
+  border: 1.5px solid #d97706 !important;
+  border-radius: 11px !important;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45), 0 0 8px rgba(245, 158, 11, 0.28), inset 0 1px 0 rgba(254, 243, 199, 0.38) !important;
+}
+body[data-theme="jawa"][data-submode="light"] .android-icon-frame {
+  background: linear-gradient(155deg, #fde68a, #b45309) !important;
+  border-color: #92400e !important;
+}
+body[data-theme="jawa"] .android-app-badge {
+  border-radius: 8px !important;
+  filter: sepia(0.32) saturate(1.15) contrast(1.04);
+  background-image: linear-gradient(155deg, rgba(245, 158, 11, 0.28), rgba(69, 26, 3, 0.38)) !important;
+  box-shadow: inset 0 1px 2px rgba(254, 243, 199, 0.4), 0 2px 6px rgba(0, 0, 0, 0.35) !important;
+}
+body[data-theme="jawa"] .android-app-btn:hover .android-icon-frame {
+  border-color: #fbbf24 !important;
+  box-shadow: 0 6px 14px rgba(69, 26, 3, 0.55), 0 0 14px rgba(251, 191, 36, 0.45) !important;
+}
+
+/* Tema ARAB: Medali Zamrud & Emas Andalusia */
+body[data-theme="arab"] .android-icon-frame {
+  background: linear-gradient(155deg, rgba(16, 185, 129, 0.32), rgba(6, 78, 59, 0.94)) !important;
+  border: 1.5px solid #f59e0b !important;
+  border-radius: 14px 14px 8px 8px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), 0 0 10px rgba(245, 158, 11, 0.25), inset 0 1px 0 rgba(253, 230, 138, 0.4) !important;
+}
+body[data-theme="arab"][data-submode="light"] .android-icon-frame {
+  background: linear-gradient(155deg, #a7f3d0, #047857) !important;
+  border-color: #b45309 !important;
+}
+body[data-theme="arab"] .android-app-badge {
+  border-radius: 11px 11px 6px 6px !important;
+  filter: hue-rotate(-6deg) saturate(1.08);
+  background-image: linear-gradient(155deg, rgba(16, 185, 129, 0.35), rgba(6, 78, 59, 0.48)) !important;
+  box-shadow: inset 0 1px 2px rgba(253, 230, 138, 0.35), 0 2px 6px rgba(0, 0, 0, 0.35) !important;
+}
+body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
+  border-color: #fde68a !important;
+  box-shadow: 0 6px 16px rgba(6, 78, 59, 0.6), 0 0 16px rgba(245, 158, 11, 0.5) !important;
+}
+
+</style>
 </head>
 <body data-mode="stealth" data-theme="jarvis" data-submode="normal">
 
@@ -1779,7 +1917,12 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
             <div class="relative z-10 flex items-center justify-between gap-1 shrink-0">
               <div class="min-w-0 flex items-center gap-1.5">
                 <h2 id="drawerCatTitle" class="font-hud text-[9.5px] font-bold tracking-[0.12em] accent-text uppercase truncate">Peralatan Bantu</h2>
-                <span class="text-[7.5px] text-slate-400 font-mono shrink-0"><span id="drawerCatCount">0</span>/12</span>
+                <span id="drawerCatRatio" class="text-[7.5px] text-slate-400 font-mono shrink-0"><span id="drawerCatCount">0</span>/12</span>
+                <div id="drawerPager" class="hidden items-center gap-0.5 shrink-0">
+                  <button id="drawerPrevBtn" type="button" title="Halaman Sebelumnya" class="w-4 h-4 rounded border border-cyan-400/35 text-cyan-200 hover:border-cyan-400 text-[10px] leading-none flex items-center justify-center cursor-pointer">‹</button>
+                  <span id="drawerPageLbl" class="text-[7.5px] font-mono text-cyan-200 px-0.5">1/2</span>
+                  <button id="drawerNextBtn" type="button" title="Halaman Berikutnya" class="w-4 h-4 rounded border border-cyan-400/35 text-cyan-200 hover:border-cyan-400 text-[10px] leading-none flex items-center justify-center cursor-pointer">›</button>
+                </div>
               </div>
               <div class="flex items-center gap-1 shrink-0">
                 <button id="toggleDrawerEditBtn" type="button" title="Mode Hapus Aplikasi" class="p-0.5 rounded border border-cyan-400/25 bg-white/5 text-slate-300 hover:border-amber-400 hover:text-amber-300 transition">
@@ -2354,6 +2497,10 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
       </div>
       <div id="jmWeatherGrid" class="grid grid-cols-2 gap-1.5"></div>
       <div id="jmWeatherDays" class="space-y-1"></div>
+      <div class="jm-card p-2.5 rounded-2xl space-y-1.5">
+        <button id="jmWeatherAiBtn" type="button" class="jm-btn-accent w-full !py-1.5 !text-[10.5px]">✨ Analisis & Saran AI Cuaca</button>
+        <p id="jmWeatherAiOut" class="text-[10.5px] jm-muted leading-snug"></p>
+      </div>
     </div>`;
 
     const wmoLabel = (code) => {
@@ -2395,13 +2542,24 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
       const grid = body.querySelector('#jmWeatherGrid');
       const days = body.querySelector('#jmWeatherDays');
       if (!hero) return;
+      let isOfflineCache = false;
+      let cacheTs = '';
       try {
-        const wUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,wind_direction_10m,pressure_msl,uv_index,weather_code&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max&timezone=auto&forecast_days=5`;
-        const aUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=us_aqi,pm2_5`;
-        const [wRes, aRes] = await Promise.allSettled([fetch(wUrl).then(r => r.json()), fetch(aUrl).then(r => r.json())]);
-        if (wRes.status !== 'fulfilled') throw new Error('offline');
-        const data = wRes.value;
-        const aq = aRes.status === 'fulfilled' ? (aRes.value.current || {}) : {};
+        let data, aq;
+        try {
+          const wUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,wind_direction_10m,pressure_msl,uv_index,weather_code&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max&timezone=auto&forecast_days=5`;
+          const aUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=us_aqi,pm2_5`;
+          const [wRes, aRes] = await Promise.allSettled([fetch(wUrl).then(r => r.json()), fetch(aUrl).then(r => r.json())]);
+          if (wRes.status !== 'fulfilled' || !wRes.value || !wRes.value.current) throw new Error('offline');
+          data = wRes.value;
+          aq = aRes.status === 'fulfilled' ? (aRes.value.current || {}) : {};
+          writeStore('jm_cuaca_cache', { data, aq, label, ts: new Date().toLocaleString('id-ID') });
+        } catch {
+          const cached = readStore('jm_cuaca_cache', null);
+          if (!cached || !cached.data) throw new Error('no-cache');
+          data = cached.data; aq = cached.aq || {}; label = cached.label || label;
+          isOfflineCache = true; cacheTs = cached.ts || '';
+        }
         const cur = data.current || {};
         const daily = data.daily || {};
         const hourly = data.hourly || {};
@@ -2420,7 +2578,7 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
         hero.innerHTML = `
           <div class="flex items-center justify-between gap-2 text-left">
             <div class="min-w-0">
-              <p class="text-[10px] font-bold uppercase tracking-wider opacity-85 truncate">${esc(label)}</p>
+              <p class="text-[10px] font-bold uppercase tracking-wider opacity-85 truncate">${esc(label)} ${isOfflineCache ? `<span class="px-1 rounded bg-amber-500/30 text-[8px]">OFFLINE • ${esc(cacheTs)}</span>` : ''}</p>
               <p class="text-4xl font-extrabold leading-tight">${Math.round(cur.temperature_2m ?? 0)}°</p>
               <p class="text-[11px] font-semibold opacity-95">${desc} • Terasa ${Math.round(cur.apparent_temperature ?? 0)}°</p>
             </div>
@@ -2551,19 +2709,34 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
       }
     });
 
+    const aiBtn = body.querySelector('#jmWeatherAiBtn');
+    if (aiBtn) aiBtn.addEventListener('click', async () => {
+      const out = body.querySelector('#jmWeatherAiOut');
+      const city = body.querySelector('#jmCityInput').value.trim() || 'Pati';
+      out.textContent = 'Menganalisis cuaca dengan AI...';
+      try {
+        const prompt = `Berikan saran aktivitas singkat (maks 3 kalimat bahasa Indonesia) untuk cuaca hari ini di ${city} dan hal yang perlu diwaspadai (hujan/UV/angin).`;
+        const res = await fetch('https://text.pollinations.ai/' + encodeURIComponent(prompt));
+        out.textContent = (await res.text()).slice(0, 420);
+      } catch {
+        out.textContent = 'AI tidak bisa dijangkau saat offline.';
+      }
+    });
     loadWeather(savedCity.lat, savedCity.lon, savedCity.full || savedCity.name);
   }
 
-  // ==================== 2. KALKULATOR 3D LENGKAP ====================
+  // ==================== 2. KALKULATOR 3D + KURS & LOGAM ONLINE ====================
   function renderKalkulator(body) {
-    let mode = 'sci';
+    let mode = 'fx';
     let expr = '0';
     let hist = readStore('jm_calc_hist', []);
+    let fxAmount = 100000;
+    let fxTarget = readStore('jm_fx_target', 'USD');
 
     body.innerHTML = `<div class="jm-app p-2.5 flex flex-col gap-2 h-full overflow-y-auto thin-scroll">
       <div class="grid grid-cols-3 gap-1 shrink-0">
-        <button data-cm="std" class="jm-btn !py-1 !text-[10.5px]">Standar</button>
-        <button data-cm="sci" class="jm-btn-accent !py-1 !text-[10.5px]">Ilmiah</button>
+        <button data-cm="fx" class="jm-btn-accent !py-1 !text-[10px]">Kurs & Logam</button>
+        <button data-cm="sci" class="jm-btn !py-1 !text-[10.5px]">Ilmiah</button>
         <button data-cm="conv" class="jm-btn !py-1 !text-[10.5px]">Konversi</button>
       </div>
       <div id="jmCalcArea" class="flex-1 flex flex-col gap-2 min-h-0"></div>
@@ -2575,6 +2748,315 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
       body.querySelectorAll('[data-cm]').forEach(b => {
         b.className = (b.dataset.cm === mode ? 'jm-btn-accent' : 'jm-btn') + ' !py-1 !text-[10.5px]';
       });
+      if (mode === 'fx') {
+        const PINNED = ['USD','SAR','EUR','SGD','MYR','JPY','GBP','AUD','CNY','KRW','AED','TRY','THB','HKD','TWD','CHF','CAD','QAR','KWD','BHD'];
+        const CURR_NAME = {
+          USD:'Dolar AS', SAR:'Riyal Saudi', EUR:'Euro', SGD:'Dolar Singapura', MYR:'Ringgit Malaysia',
+          JPY:'Yen Jepang', GBP:'Poundsterling', AUD:'Dolar Australia', CNY:'Yuan China', KRW:'Won Korea',
+          AED:'Dirham UAE', TRY:'Lira Turki', THB:'Baht Thailand', HKD:'Dolar Hong Kong', TWD:'Dolar Taiwan',
+          CHF:'Franc Swiss', CAD:'Dolar Kanada', QAR:'Riyal Qatar', KWD:'Dinar Kuwait', BHD:'Dinar Bahrain',
+          INR:'Rupee India', PHP:'Peso Filipina', VND:'Dong Vietnam', BND:'Dolar Brunei', NZD:'Dolar Selandia Baru'
+        };
+        area.innerHTML = `<div class="flex flex-col gap-2 h-full overflow-y-auto thin-scroll pb-1">
+          <div class="jm-card p-2.5 rounded-2xl space-y-2 shrink-0">
+            <div class="flex items-center justify-between gap-1">
+              <div>
+                <p class="text-[11px] font-extrabold leading-tight">Konversi Rupiah (IDR)</p>
+                <p id="jmFxStatus" class="text-[9px] jm-muted">Memuat kurs online...</p>
+              </div>
+              <button id="jmFxRefreshBtn" type="button" class="jm-btn !py-1 !px-2 !text-[10px]">↻ Perbarui</button>
+            </div>
+            <input id="jmFxAmt" type="number" min="0" step="any" value="${fxAmount}" class="jm-input w-full font-mono text-sm font-bold" placeholder="Nominal Rupiah..." />
+            <div class="grid grid-cols-4 gap-1">
+              ${[[10000,'10rb'],[100000,'100rb'],[1000000,'1jt'],[10000000,'10jt']].map(([v,l]) => `<button type="button" data-qamt="${v}" class="jm-btn !py-0.5 !text-[9.5px]">${l}</button>`).join('')}
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-bold jm-muted shrink-0">Ke:</span>
+              <select id="jmFxSel" class="jm-input flex-1 !py-1 !text-[11px]"></select>
+            </div>
+            <div class="jm-hero p-2.5 rounded-xl text-center">
+              <p class="text-[9.5px] uppercase opacity-80 font-bold" id="jmFxPairLabel">IDR → ${fxTarget}</p>
+              <p id="jmFxOut" class="text-2xl font-mono font-extrabold leading-tight">—</p>
+              <p id="jmFxRev" class="text-[9.5px] opacity-90 mt-0.5 font-mono">—</p>
+            </div>
+          </div>
+
+          <div class="jm-card p-2.5 rounded-2xl space-y-2 shrink-0">
+            <div class="flex items-center justify-between">
+              <p class="text-[11px] font-extrabold">Harga Logam (Spot → Rupiah)</p>
+              <span id="jmMetStatus" class="text-[8.5px] font-bold px-1.5 py-0.5 rounded jm-card">—</span>
+            </div>
+            <div id="jmMetalsGrid" class="grid grid-cols-2 gap-1.5"></div>
+            <div class="flex items-center gap-1.5 pt-1 border-t border-white/10">
+              <span class="text-[9.5px] jm-muted shrink-0">Acuan Besi (Rp/kg):</span>
+              <input id="jmIronIn" type="number" class="jm-input flex-1 !py-0.5 !text-[10.5px] font-mono" value="${readStore('jm_iron_ref', { price: 14500 }).price}" />
+              <button id="jmIronSave" type="button" class="jm-btn-accent !py-0.5 !px-2 !text-[9.5px]">Simpan</button>
+            </div>
+            <p class="text-[8.5px] jm-muted leading-snug">*Emas, Perak & Tembaga ditarik online dari <b>api.gold-api.com</b> + kurs <b>open.er-api.com</b>. Besi dapat disesuaikan manual & tersimpan offline.</p>
+          </div>
+
+          <div class="jm-card p-2.5 rounded-2xl space-y-2 shrink-0">
+            <div class="flex items-center justify-between">
+              <p class="text-[11px] font-extrabold">Kripto Live (Spot → Rupiah)</p>
+              <span id="jmCryptoSt" class="text-[8.5px] font-bold px-1.5 py-0.5 rounded jm-card">—</span>
+            </div>
+            <div id="jmCryptoGrid" class="grid grid-cols-2 gap-1.5"></div>
+          </div>
+
+          <div class="jm-card p-2.5 rounded-2xl space-y-2 shrink-0">
+            <div class="flex items-center justify-between gap-1">
+              <p class="text-[11px] font-extrabold leading-tight">Pantauan Sembako Harian</p>
+              <button id="jmSembEditBtn" type="button" class="jm-btn !py-0.5 !px-2 !text-[9px]">Edit Harga</button>
+            </div>
+            <div id="jmSembGrid" class="space-y-1"></div>
+            <p class="text-[8.5px] jm-muted leading-snug">*API resmi Bapanas/PIHPS memblokir akses langsung dari browser (CORS), jadi harga sembako bisa kamu perbarui manual & tetap tampil saat offline.</p>
+          </div>
+
+          <div class="jm-card p-2.5 rounded-2xl space-y-2 shrink-0">
+            <div class="flex items-center justify-between gap-1">
+              <div>
+                <p class="text-[11px] font-extrabold leading-tight">Prediksi & Kabar Ekonomi Harian</p>
+                <p id="jmEconTs" class="text-[8.5px] jm-muted">Emas • Kripto • Sembako • RI</p>
+              </div>
+              <button id="jmEconBtn" type="button" class="jm-btn-accent !py-1 !px-2 !text-[9.5px]">✨ Update AI</button>
+            </div>
+            <div id="jmEconBody" class="text-[10px] leading-relaxed whitespace-pre-line opacity-95"></div>
+            <p class="text-[8.5px] jm-muted leading-snug">*Ringkasan AI bersifat informasi/sentimen harian, bukan saran investasi finansial.</p>
+          </div>
+        </div>`;
+
+        let fxData = readStore('jm_fx_cache', null);
+        let metData = readStore('jm_metals_cache', null);
+        let fxOnline = false;
+        let metOnline = false;
+
+        const fillCurrencies = (rates) => {
+          const sel = area.querySelector('#jmFxSel');
+          if (!sel || !rates) return;
+          const allCodes = Object.keys(rates);
+          const ordered = [...PINNED.filter(c => rates[c]), ...allCodes.filter(c => !PINNED.includes(c)).sort()];
+          sel.innerHTML = ordered.map(c => `<option value="${c}" ${c === fxTarget ? 'selected' : ''}>${c}${CURR_NAME[c] ? ' — ' + CURR_NAME[c] : ''}</option>`).join('');
+        };
+
+        const renderFxOut = () => {
+          const amt = Number(area.querySelector('#jmFxAmt')?.value) || 0;
+          fxAmount = amt;
+          const outEl = area.querySelector('#jmFxOut');
+          const revEl = area.querySelector('#jmFxRev');
+          const lblEl = area.querySelector('#jmFxPairLabel');
+          const stEl = area.querySelector('#jmFxStatus');
+          if (!outEl) return;
+          if (!fxData || !fxData.rates || !fxData.rates[fxTarget]) {
+            outEl.textContent = 'Belum ada data';
+            revEl.textContent = 'Sambungkan internet sekali untuk menyimpan kurs.';
+            return;
+          }
+          const rate = fxData.rates[fxTarget];
+          const res = amt * rate;
+          const idrPerUnit = 1 / rate;
+          lblEl.textContent = `IDR → ${fxTarget}${CURR_NAME[fxTarget] ? ' (' + CURR_NAME[fxTarget] + ')' : ''}`;
+          outEl.textContent = `${res.toLocaleString('id-ID', { maximumFractionDigits: res < 10 ? 4 : 2 })} ${fxTarget}`;
+          revEl.textContent = `1 ${fxTarget} ≈ Rp ${Math.round(idrPerUnit).toLocaleString('id-ID')}`;
+          stEl.textContent = (fxOnline ? '● LIVE' : '● OFFLINE (Cache)') + ' • ' + (fxData.ts || '');
+          stEl.style.color = fxOnline ? '#4ade80' : '#fbbf24';
+        };
+
+        const renderMetals = () => {
+          const grid = area.querySelector('#jmMetalsGrid');
+          const st = area.querySelector('#jmMetStatus');
+          if (!grid) return;
+          const usdRate = fxData && fxData.rates && fxData.rates.USD ? (1 / fxData.rates.USD) : 0;
+          const ironObj = readStore('jm_iron_ref', { price: 14500, ts: 'Acuan lokal' });
+          const xauUsd = metData && metData.XAU ? metData.XAU : 0;
+          const xagUsd = metData && metData.XAG ? metData.XAG : 0;
+          const hgUsd = metData && metData.HG ? metData.HG : 0;
+          const fmtRp = (n) => n > 0 ? 'Rp ' + Math.round(n).toLocaleString('id-ID') : '—';
+          const goldGram = (xauUsd && usdRate) ? (xauUsd * usdRate / 31.1034768) : 0;
+          const silverGram = (xagUsd && usdRate) ? (xagUsd * usdRate / 31.1034768) : 0;
+          const copperKg = (hgUsd && usdRate) ? (hgUsd * usdRate / 0.45359237) : 0;
+
+          grid.innerHTML = [
+            ['🥇 Emas (24K Spot)', fmtRp(goldGram) + ' / gr', xauUsd ? `$${xauUsd.toFixed(1)}/oz` : 'Menunggu online', '#f59e0b'],
+            ['🥈 Perak (Spot)', fmtRp(silverGram) + ' / gr', xagUsd ? `$${xagUsd.toFixed(2)}/oz` : 'Menunggu online', '#94a3b8'],
+            ['🟠 Tembaga (Spot)', fmtRp(copperKg) + ' / kg', hgUsd ? `$${hgUsd.toFixed(2)}/lb` : 'Menunggu online', '#ea580c'],
+            ['⚙️ Besi (Acuan)', fmtRp(Number(ironObj.price)) + ' / kg', ironObj.ts || 'Acuan lokal', '#64748b']
+          ].map(([nm, pr, sub, col]) => `<div class="p-2 rounded-xl border border-white/10" style="background:color-mix(in srgb, ${col} 12%, var(--jm-card))">
+            <p class="text-[9.5px] font-bold leading-tight">${nm}</p>
+            <p class="text-[11.5px] font-extrabold font-mono mt-0.5 leading-tight">${pr}</p>
+            <p class="text-[8.5px] jm-muted mt-0.5 truncate">${esc(sub)}</p>
+          </div>`).join('');
+          if (st) {
+            st.textContent = metData ? (metOnline ? 'LIVE' : 'OFFLINE CACHE') : 'MENUNGGU';
+            st.style.color = metOnline ? '#4ade80' : '#fbbf24';
+          }
+          const cGrid = area.querySelector('#jmCryptoGrid');
+          const cSt = area.querySelector('#jmCryptoSt');
+          if (cGrid) {
+            const btcUsd = metData && metData.BTC ? metData.BTC : 0;
+            const ethUsd = metData && metData.ETH ? metData.ETH : 0;
+            cGrid.innerHTML = [
+              ['₿ Bitcoin (BTC)', btcUsd && usdRate ? fmtRp(btcUsd * usdRate) : '—', btcUsd ? '$' + Math.round(btcUsd).toLocaleString('en-US') : 'Menunggu online', '#f97316'],
+              ['Ξ Ethereum (ETH)', ethUsd && usdRate ? fmtRp(ethUsd * usdRate) : '—', ethUsd ? '$' + Math.round(ethUsd).toLocaleString('en-US') : 'Menunggu online', '#6366f1']
+            ].map(([nm, pr, sub, col]) => `<div class="p-2 rounded-xl border border-white/10" style="background:color-mix(in srgb, ${col} 14%, var(--jm-card))">
+              <p class="text-[9.5px] font-bold leading-tight">${nm}</p>
+              <p class="text-[11px] font-extrabold font-mono mt-0.5 leading-tight break-all">${pr}</p>
+              <p class="text-[8.5px] jm-muted mt-0.5">${esc(sub)}</p>
+            </div>`).join('');
+            if (cSt) {
+              cSt.textContent = (btcUsd || ethUsd) ? (metOnline ? 'LIVE' : 'OFFLINE CACHE') : 'MENUNGGU';
+              cSt.style.color = metOnline ? '#4ade80' : '#fbbf24';
+            }
+          }
+        };
+
+        const DEFAULT_SEMBAKO = [
+          { k: 'beras', name: 'Beras Medium', unit: 'kg', price: 14500, trend: 'flat' },
+          { k: 'cabai', name: 'Cabai Rawit Merah', unit: 'kg', price: 55000, trend: 'up' },
+          { k: 'minyak', name: 'Minyak Goreng Kemasan', unit: 'L', price: 18500, trend: 'flat' },
+          { k: 'gula', name: 'Gula Pasir', unit: 'kg', price: 17500, trend: 'flat' },
+          { k: 'telur', name: 'Telur Ayam Ras', unit: 'kg', price: 28000, trend: 'down' }
+        ];
+        let sembEditMode = false;
+        const renderSembako = () => {
+          const el = area.querySelector('#jmSembGrid');
+          if (!el) return;
+          const rows = readStore('jm_sembako_cache', DEFAULT_SEMBAKO);
+          if (sembEditMode) {
+            el.innerHTML = rows.map((r, i) => `<div class="flex items-center gap-1 text-[10px]">
+              <span class="flex-1 truncate font-semibold">${esc(r.name)}</span>
+              <input data-si="${i}" type="number" class="jm-input w-20 !py-0.5 !px-1 !text-[10px] font-mono" value="${r.price}" />
+              <select data-st="${i}" class="jm-input !py-0.5 !px-1 !text-[9.5px]">
+                <option value="up" ${r.trend==='up'?'selected':''}>▲ Naik</option>
+                <option value="flat" ${r.trend==='flat'?'selected':''}>• Stabil</option>
+                <option value="down" ${r.trend==='down'?'selected':''}>▼ Turun</option>
+              </select>
+            </div>`).join('') + `<button id="jmSembSaveBtn" type="button" class="jm-btn-accent w-full !py-1 !text-[10px] mt-1">Simpan Harga Sembako</button>`;
+            el.querySelector('#jmSembSaveBtn').addEventListener('click', () => {
+              rows.forEach((r, i) => {
+                r.price = Math.max(0, Number(el.querySelector(`[data-si="${i}"]`).value) || 0);
+                r.trend = el.querySelector(`[data-st="${i}"]`).value;
+              });
+              writeStore('jm_sembako_cache', rows);
+              sembEditMode = false;
+              const eb = area.querySelector('#jmSembEditBtn');
+              if (eb) eb.textContent = 'Edit Harga';
+              safeToast('Harga sembako tersimpan');
+              renderSembako();
+            });
+          } else {
+            el.innerHTML = rows.map(r => {
+              const badge = r.trend === 'up' ? '<span class="text-rose-400 font-bold">▲ Naik</span>' : (r.trend === 'down' ? '<span class="text-emerald-400 font-bold">▼ Turun</span>' : '<span class="jm-muted font-bold">• Stabil</span>');
+              return `<div class="px-2 py-1 rounded-lg border border-white/10 flex items-center justify-between text-[10.5px]">
+                <span class="font-semibold truncate">${esc(r.name)}</span>
+                <span class="flex items-center gap-2 shrink-0"><span class="text-[9px]">${badge}</span><span class="font-mono font-extrabold">Rp ${Number(r.price).toLocaleString('id-ID')}/${r.unit}</span></span>
+              </div>`;
+            }).join('');
+          }
+        };
+
+        const renderEconBrief = (text, ts) => {
+          const b = area.querySelector('#jmEconBody');
+          const t = area.querySelector('#jmEconTs');
+          if (b) b.textContent = text || 'Belum ada ringkasan hari ini. Klik "✨ Update AI" saat online untuk memuat kabar & prediksi harian.';
+          if (t && ts) t.textContent = `Diperbarui: ${ts}`;
+        };
+
+        const fetchEconBrief = async () => {
+          const b = area.querySelector('#jmEconBody');
+          const t = area.querySelector('#jmEconTs');
+          if (b) b.textContent = 'Menyusun ringkasan harian emas, kripto, sembako & ekonomi RI...';
+          try {
+            const dStr = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+            const p = `Tulis ringkasan ekonomi harian singkat bahasa Indonesia (${dStr}, maks 4 poin ringkas): 1) Sentimen/arah harga emas & faktor utamanya, 2) Tren kripto utama (BTC/ETH), 3) Pantauan komoditas sembako Indonesia (beras, cabai, minyak goreng), 4) Outlook rupiah/ekonomi RI. Jika angka pastinya tidak tersedia real-time, fokus pada faktor pendorong dan risiko naik/turun — jangan mengarang angka harga palsu.`;
+            const r = await fetch('https://text.pollinations.ai/' + encodeURIComponent(p));
+            const txt = (await r.text()).trim().slice(0, 1200);
+            if (!txt) throw new Error('empty');
+            const payload = { text: txt, ts: new Date().toLocaleString('id-ID') };
+            writeStore('jm_econ_brief', payload);
+            renderEconBrief(payload.text, payload.ts);
+          } catch {
+            const cached = readStore('jm_econ_brief', null);
+            if (cached && cached.text) {
+              renderEconBrief(cached.text, cached.ts + ' (OFFLINE)');
+            } else if (b) {
+              b.textContent = 'Gagal memuat ringkasan AI (offline). Sambungkan internet lalu klik Update AI.';
+            }
+          }
+        };
+
+        const loadAllFx = async () => {
+          const stEl = area.querySelector('#jmFxStatus');
+          if (stEl) stEl.textContent = 'Menghubungkan ke server kurs...';
+          try {
+            const r = await fetch('https://open.er-api.com/v6/latest/IDR');
+            const j = await r.json();
+            if (!j || !j.rates) throw new Error('bad');
+            fxData = { rates: j.rates, ts: new Date().toLocaleString('id-ID') };
+            fxOnline = true;
+            writeStore('jm_fx_cache', fxData);
+          } catch {
+            fxOnline = false;
+          }
+          if (fxData && fxData.rates) fillCurrencies(fxData.rates);
+          renderFxOut();
+
+          try {
+            const [g, s, c, bt, et] = await Promise.allSettled([
+              fetch('https://api.gold-api.com/price/XAU').then(r => r.json()),
+              fetch('https://api.gold-api.com/price/XAG').then(r => r.json()),
+              fetch('https://api.gold-api.com/price/HG').then(r => r.json()),
+              fetch('https://api.gold-api.com/price/BTC').then(r => r.json()),
+              fetch('https://api.gold-api.com/price/ETH').then(r => r.json())
+            ]);
+            const next = {
+              XAU: g.status === 'fulfilled' && g.value && g.value.price ? Number(g.value.price) : (metData ? metData.XAU : 0),
+              XAG: s.status === 'fulfilled' && s.value && s.value.price ? Number(s.value.price) : (metData ? metData.XAG : 0),
+              HG: c.status === 'fulfilled' && c.value && c.value.price ? Number(c.value.price) : (metData ? metData.HG : 0),
+              BTC: bt.status === 'fulfilled' && bt.value && bt.value.price ? Number(bt.value.price) : (metData ? metData.BTC : 0),
+              ETH: et.status === 'fulfilled' && et.value && et.value.price ? Number(et.value.price) : (metData ? metData.ETH : 0),
+              ts: new Date().toLocaleString('id-ID')
+            };
+            if (next.XAU || next.XAG || next.HG || next.BTC || next.ETH) {
+              metData = next; metOnline = (g.status === 'fulfilled' || s.status === 'fulfilled' || c.status === 'fulfilled' || bt.status === 'fulfilled' || et.status === 'fulfilled');
+              writeStore('jm_metals_cache', metData);
+            }
+          } catch {
+            metOnline = false;
+          }
+          renderMetals();
+        };
+
+        area.querySelector('#jmFxAmt').addEventListener('input', renderFxOut);
+        area.querySelector('#jmFxSel').addEventListener('change', (e) => {
+          fxTarget = e.target.value; writeStore('jm_fx_target', fxTarget); renderFxOut();
+        });
+        area.querySelectorAll('[data-qamt]').forEach(b => b.addEventListener('click', () => {
+          area.querySelector('#jmFxAmt').value = b.dataset.qamt; renderFxOut();
+        }));
+        area.querySelector('#jmFxRefreshBtn').addEventListener('click', loadAllFx);
+        area.querySelector('#jmIronSave').addEventListener('click', () => {
+          const val = Math.max(0, Number(area.querySelector('#jmIronIn').value) || 0);
+          writeStore('jm_iron_ref', { price: val, ts: 'Diperbarui ' + new Date().toLocaleDateString('id-ID') });
+          safeToast('Harga acuan besi tersimpan'); renderMetals();
+        });
+
+        if (fxData && fxData.rates) fillCurrencies(fxData.rates);
+        renderFxOut();
+        area.querySelector('#jmSembEditBtn').addEventListener('click', () => {
+          sembEditMode = !sembEditMode;
+          area.querySelector('#jmSembEditBtn').textContent = sembEditMode ? 'Batal' : 'Edit Harga';
+          renderSembako();
+        });
+        area.querySelector('#jmEconBtn').addEventListener('click', fetchEconBrief);
+        renderMetals();
+        renderSembako();
+        const savedBrief = readStore('jm_econ_brief', null);
+        if (savedBrief && savedBrief.text) renderEconBrief(savedBrief.text, savedBrief.ts);
+        else renderEconBrief('', '');
+        loadAllFx();
+        return;
+      }
+
       if (mode === 'conv') {
         area.innerHTML = `<div class="jm-card p-3 rounded-2xl space-y-2.5">
           <p class="text-xs font-bold uppercase tracking-wider jm-muted">Konverter Satuan Cepat</p>
@@ -2750,9 +3232,14 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
     startCam();
   }
 
-  // ==================== 4. KEAMANAN LENGKAP ====================
+  // ==================== 4. KEAMANAN (DIGITAL SLEEK — 2x2 KARTU + ALAT) ====================
   function renderKeamanan(body) {
     let view = 'home';
+    const ALL_APPS = [
+      ['cuaca', 'Cuaca'], ['kalkulator', 'Kalkulator'], ['kamera', 'Kamera'], ['keamanan', 'Keamanan'],
+      ['kontak', 'Kontak'], ['message', 'Message'], ['pemindai', 'Pemindai'], ['perekam', 'Perekam'],
+      ['unduhan', 'Unduhan'], ['colornote', 'ColorNote'], ['jam', 'Jam'], ['kalender', 'Kalender']
+    ];
     const calcLocalBytes = () => {
       let total = 0;
       try {
@@ -2777,9 +3264,9 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
           const k = localStorage.key(i);
           rows.push([k, ((localStorage.getItem(k) || '').length * 2 / 1024).toFixed(1)]);
         }
-        body.innerHTML = `<div class="jm-app p-2.5 space-y-2 h-full overflow-y-auto thin-scroll">
+        body.innerHTML = `<div class="jm-app p-3 space-y-2 h-full overflow-y-auto thin-scroll">
           <button id="jmSecBack" class="jm-btn !py-1 !text-[10.5px]">‹ Kembali</button>
-          <p class="text-xs font-bold">Pembersihan Lanjutan (Data Lokal)</p>
+          <p class="text-xs font-bold">Pembersihan Lanjutan (${rows.length} key)</p>
           <div class="space-y-1.5">${rows.map(([k, kb]) => `
             <div class="jm-card px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 text-[11px]">
               <div class="min-w-0"><p class="font-mono font-bold truncate">${esc(k)}</p><p class="text-[9.5px] jm-muted">${kb} KB</p></div>
@@ -2788,150 +3275,208 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
         </div>`;
         body.querySelector('#jmSecBack').addEventListener('click', () => { view = 'home'; draw(); });
         body.querySelectorAll('[data-delkey]').forEach(b => b.addEventListener('click', () => {
-          localStorage.removeItem(b.dataset.delkey);
-          safeToast(`Data "${b.dataset.delkey}" dihapus`);
-          draw();
+          localStorage.removeItem(b.dataset.delkey); safeToast(`"${b.dataset.delkey}" dihapus`); draw();
         }));
         return;
       }
 
       if (view === 'applock') {
         const curPin = readStore('jm_sec_pin', '');
-        body.innerHTML = `<div class="jm-app p-2.5 space-y-2.5 h-full overflow-y-auto thin-scroll">
+        let locked = readStore('jm_locked_apps', []);
+        body.innerHTML = `<div class="jm-app p-3 space-y-2.5 h-full overflow-y-auto thin-scroll">
           <button id="jmSecBack" class="jm-btn !py-1 !text-[10.5px]">‹ Kembali</button>
           <div class="jm-card p-3 rounded-2xl space-y-2">
-            <p class="text-xs font-bold">Kunci Aplikasi (PIN Lokal)</p>
-            <p class="text-[10.5px] jm-muted">Status: <b>${curPin ? 'AKTIF' : 'Belum diatur'}</b></p>
-            <input id="jmPinIn" type="password" maxlength="6" placeholder="Masukkan 4-6 digit PIN" class="jm-input w-full" />
-            <div class="flex gap-2">
-              <button id="jmPinSave" class="jm-btn-accent flex-1">Simpan PIN</button>
-              <button id="jmPinClear" class="jm-btn flex-1">Nonaktifkan</button>
+            <p class="text-xs font-bold">PIN Kunci Aplikasi</p>
+            <p class="text-[10px] jm-muted">Status: <b>${curPin ? 'AKTIF' : 'Belum diatur'}</b> • ${locked.length} terkunci</p>
+            <div class="flex gap-1.5">
+              <input id="jmPinIn" type="password" maxlength="6" placeholder="4-6 digit" class="jm-input flex-1" />
+              <button id="jmPinSave" class="jm-btn-accent">Simpan</button>
+              <button id="jmPinClear" class="jm-btn">Reset</button>
             </div>
+          </div>
+          <div class="jm-card p-2.5 rounded-2xl space-y-1.5">
+            <p class="text-[11px] font-bold">Pilih Aplikasi:</p>
+            <div class="grid grid-cols-2 gap-1.5">${ALL_APPS.map(([id, lbl]) => {
+              const isL = locked.includes(id);
+              return `<button type="button" data-lk="${id}" class="${isL ? 'jm-btn-accent' : 'jm-btn'} !py-1.5 !text-[10.5px] flex items-center justify-between px-2.5"><span>${lbl}</span><span>${isL ? '🔒' : '🔓'}</span></button>`;
+            }).join('')}</div>
           </div>
         </div>`;
         body.querySelector('#jmSecBack').addEventListener('click', () => { view = 'home'; draw(); });
         body.querySelector('#jmPinSave').addEventListener('click', () => {
           const p = body.querySelector('#jmPinIn').value.trim();
           if (p.length < 4) { safeToast('PIN minimal 4 digit'); return; }
-          writeStore('jm_sec_pin', p); safeToast('PIN Kunci Aplikasi aktif'); draw();
+          writeStore('jm_sec_pin', p); safeToast('PIN aktif!'); draw();
         });
         body.querySelector('#jmPinClear').addEventListener('click', () => {
-          localStorage.removeItem('jm_sec_pin'); safeToast('PIN dinonaktifkan'); draw();
+          localStorage.removeItem('jm_sec_pin'); writeStore('jm_locked_apps', []); safeToast('PIN dimatikan'); draw();
         });
+        body.querySelectorAll('[data-lk]').forEach(b => b.addEventListener('click', () => {
+          const id = b.dataset.lk;
+          if (!readStore('jm_sec_pin', '')) { safeToast('Atur PIN dulu di atas'); return; }
+          locked = locked.includes(id) ? locked.filter(x => x !== id) : [...locked, id];
+          writeStore('jm_locked_apps', locked); draw();
+        }));
         return;
       }
 
+      if (view === 'hide') {
+        let hidden = readStore('jm_hidden_apps', []);
+        body.innerHTML = `<div class="jm-app p-3 space-y-2.5 h-full overflow-y-auto thin-scroll">
+          <button id="jmSecBack" class="jm-btn !py-1 !text-[10.5px]">‹ Kembali</button>
+          <div class="jm-card p-3 rounded-2xl space-y-2">
+            <p class="text-xs font-bold">Aplikasi Tersembunyi</p>
+            <div class="grid grid-cols-2 gap-1.5">${ALL_APPS.filter(([id]) => id !== 'keamanan').map(([id, lbl]) => {
+              const isH = hidden.includes(id);
+              return `<button type="button" data-hd="${id}" class="${isH ? 'jm-btn-accent' : 'jm-btn'} !py-1.5 !text-[10.5px] flex items-center justify-between px-2.5"><span>${lbl}</span><span>${isH ? '🙈' : '👁️'}</span></button>`;
+            }).join('')}</div>
+          </div>
+        </div>`;
+        body.querySelector('#jmSecBack').addEventListener('click', () => { view = 'home'; draw(); });
+        body.querySelectorAll('[data-hd]').forEach(b => b.addEventListener('click', () => {
+          const id = b.dataset.hd;
+          hidden = hidden.includes(id) ? hidden.filter(x => x !== id) : [...hidden, id];
+          writeStore('jm_hidden_apps', hidden);
+          if (typeof window.renderMenuUtamaDrawer === 'function') window.renderMenuUtamaDrawer();
+          draw();
+        }));
+        return;
+      }
+
+      if (view === 'dual') {
+        body.innerHTML = `<div class="jm-app p-3 space-y-2.5 h-full overflow-y-auto thin-scroll">
+          <button id="jmSecBack" class="jm-btn !py-1 !text-[10.5px]">‹ Kembali</button>
+          <div class="jm-card p-3 rounded-2xl space-y-2">
+            <p class="text-xs font-bold">Aplikasi Ganda (Split Kanan)</p>
+            <div class="grid grid-cols-2 gap-1.5">${ALL_APPS.map(([id, lbl]) => `<button type="button" data-dl="${id}" class="jm-btn !py-2 !text-[10.5px]">🪞 ${lbl}</button>`).join('')}</div>
+          </div>
+        </div>`;
+        body.querySelector('#jmSecBack').addEventListener('click', () => { view = 'home'; draw(); });
+        body.querySelectorAll('[data-dl]').forEach(b => b.addEventListener('click', () => {
+          const id = b.dataset.dl;
+          const lbl = (ALL_APPS.find(x => x[0] === id) || ['', id])[1];
+          if (typeof window.launchApp === 'function') {
+            window.launchApp({ id: `dual-${id}-2`, name: `${lbl} (2)`, icon: '🪞', builtin: id, forceMode: 'right-full' });
+          }
+          safeToast(`${lbl} (2) dibuka di Split Kanan`);
+        }));
+        return;
+      }
+
+      const lockedCount = readStore('jm_locked_apps', []).length;
+      const hiddenCount = readStore('jm_hidden_apps', []).length;
+      const kb = calcLocalBytes();
       const tools = [
-        ['clean', '🧹', 'Pembersih'],
-        ['scan', '🛡️', 'Pindai Keamanan'],
-        ['bat', '🔋', 'Baterai'],
-        ['deep', '🗂️', 'Pembersihan Lanjutan'],
-        ['priv', '🔒', 'Perlindungan Privasi'],
-        ['apps', '📦', 'Kelola Aplikasi'],
-        ['lock', '🔑', 'Kunci Aplikasi'],
-        ['dual', '🪞', 'Aplikasi Ganda'],
-        ['hide', '🙈', 'Aplikasi Tersembunyi'],
-        ['fix', '🛠️', 'Selesaikan Isu'],
-        ['conn', '📶', 'Metode Koneksi'],
-        ['pass', '🔐', 'Generator Sandi']
+        ['lock', '🔒', 'Kunci aplikasi', '#22c55e'],
+        ['dual', '🪞', 'Aplikasi ganda', '#f59e0b'],
+        ['hide', '🙈', 'Apl tersembunyi', '#3b82f6'],
+        ['apps', '📦', 'Kelola app', '#8b5cf6'],
+        ['pass', '🔐', 'Buat sandi', '#06b6d4'],
+        ['conn', '🌐', 'Metode koneksi', '#0ea5e9'],
+        ['backup', '💾', 'Ekspor data', '#10b981'],
+        ['bat', '🔋', 'Baterai', '#84cc16'],
+        ['fix', '🛠️', 'Optimalkan', '#f97316']
       ];
 
-      let batInfo = 'Normal';
-      try {
-        if (window.AndroidLauncher && window.AndroidLauncher.getBatteryInfo) {
-          const b = JSON.parse(window.AndroidLauncher.getBatteryInfo());
-          batInfo = `${b.level}%`;
-        }
-      } catch {}
-
-      body.innerHTML = `<div class="jm-app p-2.5 space-y-2.5 h-full overflow-y-auto thin-scroll">
-        <div class="jm-hero p-3.5 rounded-2xl flex items-center justify-between gap-2">
+      body.innerHTML = `<div class="jm-app p-3 flex flex-col gap-3 h-full overflow-y-auto thin-scroll">
+        <div class="pt-1 pb-1 px-1 flex items-end justify-between">
           <div>
-            <p class="text-[9.5px] font-bold uppercase opacity-80">Skor Keamanan</p>
-            <p id="jmSecScore" class="text-2xl font-extrabold leading-none">98 • Aman</p>
-            <p class="text-[10px] opacity-85 mt-1">Memori lokal: ${calcLocalBytes()} KB • Baterai: ${batInfo}</p>
+            <p id="jmSecScore" class="text-[52px] font-light leading-none tracking-tight" style="color:var(--jm-text)">98</p>
+            <p id="jmSecSub" class="text-[11px] jm-muted mt-1">Beberapa item dapat dioptimalkan</p>
           </div>
-          <svg viewBox="0 0 48 48" class="w-12 h-12 shrink-0">
-            <circle cx="24" cy="24" r="20" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="4"/>
-            <circle cx="24" cy="24" r="20" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="120 126" stroke-linecap="round" transform="rotate(-90 24 24)"/>
-          </svg>
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded-full border" style="border-color:var(--jm-border);color:var(--jm-accent)">● AMAN</span>
         </div>
-        <div class="grid grid-cols-2 gap-1.5">
-          ${tools.map(([id, ico, lbl]) => `<button type="button" data-sec="${id}" class="jm-card p-2.5 rounded-xl flex items-center gap-2 text-left hover:opacity-90 transition cursor-pointer">
-            <span class="text-base shrink-0">${ico}</span>
-            <span class="text-[10.5px] font-bold leading-tight">${lbl}</span>
-          </button>`).join('')}
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-sec="clean" class="jm-card p-3 rounded-2xl text-left space-y-2 hover:opacity-90 cursor-pointer">
+            <span class="w-8 h-8 rounded-xl inline-flex items-center justify-center text-lg" style="background:rgba(249,115,22,0.18)">🧹</span>
+            <div><p class="text-[12px] font-bold leading-tight">Pembersih</p><p class="text-[9.5px] jm-muted mt-0.5">${kb} KB tersimpan</p></div>
+          </button>
+          <button type="button" data-sec="scan" class="jm-card p-3 rounded-2xl text-left space-y-2 hover:opacity-90 cursor-pointer">
+            <span class="w-8 h-8 rounded-xl inline-flex items-center justify-center text-lg" style="background:rgba(34,197,94,0.18)">🛡️</span>
+            <div><p class="text-[12px] font-bold leading-tight">Pindai keamanan</p><p class="text-[9.5px] jm-muted mt-0.5">Cek integritas & izin</p></div>
+          </button>
+          <button type="button" data-sec="deep" class="jm-card p-3 rounded-2xl text-left space-y-2 hover:opacity-90 cursor-pointer">
+            <span class="w-8 h-8 rounded-xl inline-flex items-center justify-center text-lg" style="background:rgba(245,158,11,0.18)">🗂️</span>
+            <div><p class="text-[12px] font-bold leading-tight">Pembersihan lanjut</p><p class="text-[9.5px] jm-muted mt-0.5">${localStorage.length} key data lokal</p></div>
+          </button>
+          <button type="button" data-sec="priv" class="jm-card p-3 rounded-2xl text-left space-y-2 hover:opacity-90 cursor-pointer">
+            <span class="w-8 h-8 rounded-xl inline-flex items-center justify-center text-lg" style="background:rgba(59,130,246,0.18)">🔐</span>
+            <div><p class="text-[12px] font-bold leading-tight">Perlindungan privasi</p><p class="text-[9.5px] jm-muted mt-0.5">${lockedCount} terkunci • ${hiddenCount} sembunyi</p></div>
+          </button>
         </div>
-        <div id="jmSecOutput" class="jm-card p-2.5 rounded-xl text-[11px] jm-muted">
-          Pilih menu keamanan di atas untuk menjalankan tindakan.
+
+        <div class="space-y-1.5">
+          <p class="text-[11px] font-bold px-1 jm-muted uppercase tracking-wider">Alat</p>
+          <div class="jm-card p-2.5 rounded-2xl grid grid-cols-3 gap-y-3 gap-x-1">
+            ${tools.map(([id, ico, lbl, col]) => `<button type="button" data-sec="${id}" class="flex flex-col items-center gap-1.5 text-center hover:opacity-85 cursor-pointer">
+              <span class="w-9 h-9 rounded-2xl flex items-center justify-center text-lg" style="background:${col}22;color:${col}">${ico}</span>
+              <span class="text-[9.5px] font-medium leading-tight">${lbl}</span>
+            </button>`).join('')}
+          </div>
         </div>
+
+        <div id="jmSecOutput" class="jm-card px-3 py-2 rounded-xl text-[10.5px] jm-muted">Siap digunakan.</div>
       </div>`;
 
       const out = body.querySelector('#jmSecOutput');
       body.querySelectorAll('[data-sec]').forEach(b => b.addEventListener('click', () => {
         const id = b.dataset.sec;
         if (id === 'clean') {
-          localStorage.removeItem('jm_calc_hist');
-          localStorage.removeItem('jm_camera_shots');
-          out.innerHTML = `✅ Cache riwayat kalkulator & foto sementara dibersihkan. Sisa memori: <b>${calcLocalBytes()} KB</b>.`;
-          safeToast('Pembersihan selesai');
+          localStorage.removeItem('jm_calc_hist'); localStorage.removeItem('jm_camera_shots');
+          out.innerHTML = `✅ Cache dibersihkan • Sisa: <b>${calcLocalBytes()} KB</b>`; safeToast('Pembersihan selesai');
         } else if (id === 'scan') {
-          out.innerHTML = `🛡️ Pindaian selesai: tidak ditemukan ancaman lokal. Koneksi: <b>${navigator.onLine ? 'Online' : 'Offline'}</b>.`;
-          safeToast('Tidak ada ancaman ditemukan');
-        } else if (id === 'bat') {
-          out.innerHTML = `🔋 Status baterai saat ini: <b>${batInfo}</b>. Tutup jendela mini-app yang tidak dipakai untuk menghemat daya.`;
-        } else if (id === 'deep') {
-          view = 'deep'; draw();
-        } else if (id === 'priv') {
-          out.innerHTML = `🔒 Semua data Kontak, ColorNote, Kalender & Pesan tersimpan <b>lokal di tablet Anda</b>, tidak dikirim ke server luar.`;
-        } else if (id === 'apps') {
-          const btn = document.getElementById('drawerAddAppBtn');
-          if (btn) btn.click();
-          out.innerHTML = `📦 Membuka pengelola aplikasi Menu Utama.`;
-        } else if (id === 'lock') {
-          view = 'applock'; draw();
-        } else if (id === 'dual') {
-          if (typeof window.launchApp === 'function') {
-            window.launchApp({ id: 'dual-' + Date.now(), name: 'Kalkulator (Ganda)', icon: '🧮', builtin: 'kalkulator' });
-          }
-          out.innerHTML = `🪞 Jendela aplikasi ganda dibuka di layar.`;
-        } else if (id === 'hide') {
-          out.innerHTML = `🙈 Untuk menyembunyikan aplikasi dari grid, aktifkan mode edit (ikon pensil) di panel <b>Peralatan Bantu</b>.`;
-        } else if (id === 'fix') {
-          body.querySelector('#jmSecScore').textContent = '100 • Optimal';
-          out.innerHTML = `🛠️ Semua isu ringan selesai diperiksa dan dioptimalkan.`;
+          out.innerHTML = `🛡️ Aman • Koneksi: <b>${navigator.onLine ? 'Online' : 'Offline'}</b>`; safeToast('Tidak ada ancaman');
+        } else if (id === 'deep') { view = 'deep'; draw(); }
+        else if (id === 'priv' || id === 'lock') { view = 'applock'; draw(); }
+        else if (id === 'dual') { view = 'dual'; draw(); }
+        else if (id === 'hide') { view = 'hide'; draw(); }
+        else if (id === 'apps') { const btn = document.getElementById('drawerAddAppBtn'); if (btn) btn.click(); }
+        else if (id === 'pass') {
+          const p = genPass(); out.innerHTML = `🔐 <b class="font-mono select-all">${esc(p)}</b> (disalin)`;
+          navigator.clipboard && navigator.clipboard.writeText(p); safeToast('Sandi disalin');
         } else if (id === 'conn') {
           const nt = (window.AndroidLauncher && window.AndroidLauncher.getNetworkType) ? window.AndroidLauncher.getNetworkType() : (navigator.onLine ? 'Online' : 'Offline');
-          out.innerHTML = `📶 Metode koneksi aktif: <b>${esc(nt)}</b>.`;
-        } else if (id === 'pass') {
-          const p = genPass();
-          out.innerHTML = `🔐 Sandi kuat baru: <b class="font-mono select-all">${esc(p)}</b> (otomatis disalin).`;
-          navigator.clipboard && navigator.clipboard.writeText(p);
-          safeToast('Sandi kuat disalin');
+          out.innerHTML = `🌐 Metode koneksi: <b>${esc(nt)}</b>`;
+        } else if (id === 'backup') {
+          const dump = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); dump[k] = localStorage.getItem(k); }
+          const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(dump, null, 2)], { type: 'application/json' }));
+          a.download = `jarvis-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+          out.innerHTML = `💾 Cadangan JSON berhasil diunduh`;
+        } else if (id === 'bat') {
+          let bat = 'Normal'; try { if (window.AndroidLauncher && window.AndroidLauncher.getBatteryInfo) bat = `${JSON.parse(window.AndroidLauncher.getBatteryInfo()).level}%`; } catch {}
+          out.innerHTML = `🔋 Status baterai: <b>${bat}</b>`;
+        } else if (id === 'fix') {
+          body.querySelector('#jmSecScore').textContent = '100';
+          body.querySelector('#jmSecSub').textContent = 'Semua sistem sudah optimal';
+          out.innerHTML = `🛠️ Optimasi selesai`;
         }
       }));
     };
-
     draw();
   }
 
-  // ==================== 5. KONTAK ====================
+  // ==================== 5. KONTAK (KUOTA / WA / TELEGRAM + CATATAN) ====================
   function renderKontak(body) {
     let list = readStore('jm_contacts', [
       { id: 1, name: 'Admin Pusat Kreator', phone: '+6281234567890', note: 'Tim Teknis' }
     ]);
     let q = '';
 
-    body.innerHTML = `<div class="jm-app p-3 flex flex-col gap-2.5 h-full overflow-y-auto thin-scroll">
-      <div class="flex gap-2">
-        <input id="jmCtSearch" type="text" placeholder="Cari kontak..." class="jm-input flex-1" />
-        <button id="jmCtToggleForm" type="button" class="jm-btn-accent">+ Baru</button>
+    body.innerHTML = `<div class="jm-app p-2.5 flex flex-col gap-2 h-full overflow-y-auto thin-scroll">
+      <button id="jmOpenGoogleContactsWeb" type="button" class="jm-btn-accent w-full !py-2 !text-[11px] flex items-center justify-center gap-1.5">👤 Buka Google Kontak Web (Sinkron HP)</button>
+      <div class="jm-card px-2.5 py-1.5 rounded-xl text-[9.5px] jm-muted">
+        ℹ️ Kontak web dibuka penuh lewat Floating Browser bertema aktif. Panggilan kuota via <b>WhatsApp</b>, seluler via <code>tel:</code>.
       </div>
-      <div id="jmCtForm" class="hidden jm-card p-3 rounded-2xl space-y-2">
-        <input id="jmCtName" type="text" placeholder="Nama lengkap" class="jm-input w-full" />
-        <input id="jmCtPhone" type="tel" placeholder="Nomor HP (contoh: +62812...)" class="jm-input w-full" />
-        <input id="jmCtNote" type="text" placeholder="Catatan singkat (opsional)" class="jm-input w-full" />
-        <button id="jmCtSaveBtn" type="button" class="jm-btn-accent w-full">Simpan Kontak</button>
+      <div class="flex gap-1.5">
+        <input id="jmCtSearch" type="text" placeholder="Cari nama / nomor..." class="jm-input flex-1 min-w-0 !py-1.5 !text-[11px]" />
+        <button id="jmCtToggleForm" type="button" class="jm-btn-accent !px-2.5 !py-1.5 !text-[11px] shrink-0">+ Baru</button>
+      </div>
+      <div id="jmCtForm" class="hidden jm-card p-2.5 rounded-2xl space-y-1.5">
+        <input id="jmCtName" type="text" placeholder="Nama lengkap" class="jm-input w-full !py-1.5 !text-[11px]" />
+        <input id="jmCtPhone" type="tel" placeholder="Nomor (+62812...)" class="jm-input w-full !py-1.5 !text-[11px]" />
+        <input id="jmCtNote" type="text" placeholder="Catatan / label" class="jm-input w-full !py-1.5 !text-[11px]" />
+        <button id="jmCtSaveBtn" type="button" class="jm-btn-accent w-full !py-1.5 !text-[11px]">Simpan Kontak</button>
       </div>
       <div id="jmCtList" class="space-y-1.5 flex-1 overflow-y-auto thin-scroll"></div>
     </div>`;
@@ -2940,28 +3485,30 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
       const f = list.filter(c => (c.name + c.phone + (c.note || '')).toLowerCase().includes(q.toLowerCase()));
       body.querySelector('#jmCtList').innerHTML = f.length ? f.map(c => {
         const wa = c.phone.replace(/[^\d]/g, '');
-        return `<div class="jm-card p-2.5 rounded-xl flex items-center justify-between gap-2">
+        return `<div class="jm-card p-2 rounded-xl flex items-center justify-between gap-2">
           <div class="min-w-0">
-            <p class="text-xs font-bold truncate">${esc(c.name)}</p>
-            <p class="text-[10.5px] jm-muted truncate">${esc(c.phone)} ${c.note ? '• ' + esc(c.note) : ''}</p>
+            <p class="text-[11.5px] font-bold truncate">${esc(c.name)}</p>
+            <p class="text-[9.5px] jm-muted truncate">${esc(c.phone)} ${c.note ? '• ' + esc(c.note) : ''}</p>
           </div>
           <div class="flex items-center gap-1 shrink-0">
-            <a href="https://wa.me/${wa}" target="_blank" rel="noopener" class="jm-btn text-[10px] px-2 py-1">WA</a>
-            <a href="sms:${esc(c.phone)}" class="jm-btn text-[10px] px-2 py-1">SMS</a>
-            <button type="button" data-del="${c.id}" class="jm-btn text-[10px] px-2 py-1 text-rose-400">✕</button>
+            <a href="https://wa.me/${wa}" target="_blank" rel="noopener" title="Telepon Kuota (WA)" class="jm-btn-accent text-[9.5px] px-2 py-1">WA</a>
+            <a href="tel:${esc(c.phone)}" title="Telepon Seluler" class="jm-btn text-[9.5px] px-2 py-1">📞</a>
+            <button type="button" data-del="${c.id}" class="jm-btn text-[9.5px] px-1.5 py-1 text-rose-400">✕</button>
           </div>
         </div>`;
       }).join('') : `<p class="text-center text-xs jm-muted py-6">Kontak tidak ditemukan</p>`;
 
-      body.querySelectorAll('[data-del]').forEach(b => {
-        b.addEventListener('click', () => {
-          list = list.filter(x => x.id !== Number(b.dataset.del));
-          writeStore('jm_contacts', list);
-          draw();
-        });
-      });
+      body.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
+        list = list.filter(x => x.id !== Number(b.dataset.del));
+        writeStore('jm_contacts', list); draw();
+      }));
     };
 
+    const gcBtn = body.querySelector('#jmOpenGoogleContactsWeb');
+    if (gcBtn) gcBtn.addEventListener('click', () => {
+      if (typeof window.openPkFloatingBrowser === 'function') window.openPkFloatingBrowser('https://contacts.google.com');
+      else window.open('https://contacts.google.com', '_blank', 'noopener');
+    });
     body.querySelector('#jmCtSearch').addEventListener('input', e => { q = e.target.value; draw(); });
     body.querySelector('#jmCtToggleForm').addEventListener('click', () => body.querySelector('#jmCtForm').classList.toggle('hidden'));
     body.querySelector('#jmCtSaveBtn').addEventListener('click', () => {
@@ -2981,37 +3528,40 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
     draw();
   }
 
-  // ==================== 6. MESSAGE ====================
+  // ==================== 6. MESSAGE (DRAF + WA KUOTA + SMS) ====================
   function renderMessage(body) {
     let drafts = readStore('jm_msg_drafts', [
-      { id: 1, to: '+6281234567890', text: 'Assalamualaikum, izin mengirim catatan dari JARVIS Launcher.' }
+      { id: 1, to: '+6281234567890', text: 'Assalamualaikum, izin mengirim pesan dari JARVIS Launcher.' }
     ]);
 
-    body.innerHTML = `<div class="jm-app p-3 flex flex-col gap-2.5 h-full overflow-y-auto thin-scroll">
-      <div class="jm-card p-3 rounded-2xl space-y-2 shrink-0">
-        <input id="jmMsgTo" type="tel" placeholder="Nomor tujuan (mis. +62812...)" class="jm-input w-full" />
-        <textarea id="jmMsgText" rows="3" placeholder="Tulis pesan cepat atau draf..." class="jm-input w-full resize-none"></textarea>
-        <div class="flex flex-wrap gap-1.5">
-          <button id="jmMsgSave" type="button" class="jm-btn flex-1">💾 Simpan Draf</button>
-          <button id="jmMsgWa" type="button" class="jm-btn-accent flex-1">WhatsApp</button>
-          <button id="jmMsgSms" type="button" class="jm-btn flex-1">SMS</button>
+    body.innerHTML = `<div class="jm-app p-2.5 flex flex-col gap-2 h-full overflow-y-auto thin-scroll">
+      <div class="grid grid-cols-2 gap-1.5 shrink-0">
+        <button id="jmOpenGoogleMsgWeb" type="button" class="jm-btn-accent !py-2 !text-[10px] flex items-center justify-center gap-1">💬 Messages Web</button>
+        <button id="jmOpenWaWeb" type="button" class="jm-btn !py-2 !text-[10px] flex items-center justify-center gap-1">🟢 WhatsApp Web</button>
+      </div>
+      <div class="jm-card p-2.5 rounded-2xl space-y-1.5 shrink-0">
+        <input id="jmMsgTo" type="tel" placeholder="Nomor tujuan (+62812...)" class="jm-input w-full !py-1.5 !text-[11px]" />
+        <textarea id="jmMsgText" rows="3" placeholder="Tulis pesan atau draf..." class="jm-input w-full resize-none !text-[11px]"></textarea>
+        <div class="grid grid-cols-3 gap-1">
+          <button id="jmMsgSave" type="button" class="jm-btn !py-1.5 !text-[10px]">💾 Draf</button>
+          <button id="jmMsgWa" type="button" class="jm-btn-accent !py-1.5 !text-[10px]">WA Kuota</button>
+          <button id="jmMsgSms" type="button" class="jm-btn !py-1.5 !text-[10px]">SMS</button>
         </div>
       </div>
-      <p class="text-[10px] jm-muted uppercase font-bold tracking-wider px-1">Draf Tersimpan</p>
       <div id="jmMsgList" class="space-y-1.5 flex-1 overflow-y-auto thin-scroll"></div>
     </div>`;
 
     const draw = () => {
       body.querySelector('#jmMsgList').innerHTML = drafts.length ? drafts.map(d => `
-        <div class="jm-card p-2.5 rounded-xl space-y-1">
+        <div class="jm-card p-2 rounded-xl space-y-0.5">
           <div class="flex items-center justify-between text-[10px]">
             <span class="font-bold">${esc(d.to || 'Tanpa nomor')}</span>
-            <div class="flex gap-1.5">
+            <div class="flex gap-2">
               <button type="button" data-use="${d.id}" class="underline">Pakai</button>
               <button type="button" data-del="${d.id}" class="text-rose-400">Hapus</button>
             </div>
           </div>
-          <p class="text-xs jm-muted line-clamp-2">${esc(d.text)}</p>
+          <p class="text-[11px] jm-muted line-clamp-2">${esc(d.text)}</p>
         </div>`).join('') : `<p class="text-xs jm-muted text-center py-4">Belum ada draf pesan</p>`;
 
       body.querySelectorAll('[data-use]').forEach(b => b.addEventListener('click', () => {
@@ -3024,6 +3574,16 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
       }));
     };
 
+    const gmBtn = body.querySelector('#jmOpenGoogleMsgWeb');
+    if (gmBtn) gmBtn.addEventListener('click', () => {
+      if (typeof window.openPkFloatingBrowser === 'function') window.openPkFloatingBrowser('https://messages.google.com/web');
+      else window.open('https://messages.google.com/web', '_blank', 'noopener');
+    });
+    const waWebBtn = body.querySelector('#jmOpenWaWeb');
+    if (waWebBtn) waWebBtn.addEventListener('click', () => {
+      if (typeof window.openPkFloatingBrowser === 'function') window.openPkFloatingBrowser('https://web.whatsapp.com');
+      else window.open('https://web.whatsapp.com', '_blank', 'noopener');
+    });
     body.querySelector('#jmMsgSave').addEventListener('click', () => {
       const to = body.querySelector('#jmMsgTo').value.trim();
       const text = body.querySelector('#jmMsgText').value.trim();
@@ -3055,9 +3615,10 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
         <div class="pointer-events-none absolute inset-6 border-2 border-dashed border-cyan-400/70 rounded-xl"></div>
         <p id="jmScanMsg" class="absolute bottom-2 inset-x-2 text-center text-[10px] bg-black/60 text-white rounded px-2 py-0.5">Arahkan ke QR / Barcode</p>
       </div>
-      <div class="flex gap-2">
-        <button id="jmScanStart" type="button" class="jm-btn-accent flex-1">▶ Mulai Pindai</button>
-        <button id="jmScanStop" type="button" class="jm-btn flex-1">■ Stop</button>
+      <div class="grid grid-cols-3 gap-1.5">
+        <button id="jmScanStart" type="button" class="jm-btn-accent !text-[10px]">▶ Pindai</button>
+        <label class="jm-btn !text-[10px] text-center cursor-pointer flex items-center justify-center">📁 Foto QR<input id="jmScanFile" type="file" accept="image/*" capture="environment" class="hidden" /></label>
+        <button id="jmScanStop" type="button" class="jm-btn !text-[10px]">■ Stop</button>
       </div>
       <div class="jm-card p-3 rounded-2xl space-y-1.5">
         <p class="text-[10px] font-bold uppercase jm-muted">Hasil Pindaian</p>
@@ -3106,6 +3667,26 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
         msg.textContent = 'Izin kamera ditolak / kamera tidak tersedia';
       }
     });
+    const scanFile = body.querySelector('#jmScanFile');
+    if (scanFile) {
+      scanFile.addEventListener('change', async (ev) => {
+        const f = ev.target.files && ev.target.files[0];
+        if (!f) return;
+        try {
+          if ('BarcodeDetector' in window) {
+            const bmp = await createImageBitmap(f);
+            const det = new window.BarcodeDetector({ formats: ['qr_code', 'ean_13', 'code_128'] });
+            const codes = await det.detect(bmp);
+            if (codes.length) { resEl.textContent = codes[0].rawValue; safeToast('QR/Barcode terbaca dari foto!'); }
+            else { msg.textContent = 'Tidak ada QR/Barcode terdeteksi di foto.'; }
+          } else {
+            msg.textContent = 'Browser belum mendukung BarcodeDetector otomatis.';
+          }
+        } catch {
+          msg.textContent = 'Gagal membaca gambar QR.';
+        }
+      });
+    }
     body.querySelector('#jmScanStop').addEventListener('click', stopAll);
     body.querySelector('#jmScanCopy').addEventListener('click', () => {
       navigator.clipboard && navigator.clipboard.writeText(resEl.textContent);
@@ -3121,61 +3702,77 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
     registerCleanup(body, stopAll);
   }
 
-  // ==================== 8. PEREKAM ====================
+  // ==================== 8. PEREKAM SUARA (PAUSE/RESUME + WAVEFORM + UNDUH) ====================
   function renderPerekam(body) {
-    let recorder = null, chunks = [], timer = null, sec = 0;
-    let clips = readStore('jm_audio_clips', []);
+    let recorder = null, chunks = [], timer = null, sec = 0, paused = false;
+    let clips = [];
 
-    body.innerHTML = `<div class="jm-app p-4 flex flex-col gap-3 h-full overflow-y-auto thin-scroll">
-      <div class="jm-hero p-5 rounded-2xl text-center space-y-2">
-        <div class="text-4xl">🎙️</div>
-        <p id="jmRecTime" class="text-3xl font-mono font-bold">00:00</p>
-        <p id="jmRecStatus" class="text-[11px] opacity-85">Siap merekam suara</p>
+    body.innerHTML = `<div class="jm-app p-3 flex flex-col gap-2.5 h-full overflow-y-auto thin-scroll">
+      <div class="jm-hero p-4 rounded-2xl text-center space-y-1.5">
+        <div class="text-3xl">🎙️</div>
+        <p id="jmRecTime" class="text-3xl font-mono font-extrabold">00:00</p>
+        <p id="jmRecStatus" class="text-[10.5px] opacity-85">Siap merekam suara (MediaRecorder)</p>
       </div>
-      <div class="flex gap-2 justify-center">
-        <button id="jmRecStart" type="button" class="jm-btn-accent px-5">● Rekam</button>
-        <button id="jmRecStop" type="button" class="jm-btn px-5" disabled>■ Selesai</button>
+      <div class="grid grid-cols-3 gap-1.5">
+        <button id="jmRecStart" type="button" class="jm-btn-accent !text-[10.5px]">● Rekam</button>
+        <button id="jmRecPause" type="button" class="jm-btn !text-[10.5px]" disabled>⏸ Jeda</button>
+        <button id="jmRecStop" type="button" class="jm-btn !text-[10.5px]" disabled>■ Simpan</button>
       </div>
-      <div id="jmRecList" class="space-y-2 flex-1 overflow-y-auto thin-scroll"></div>
+      <div id="jmRecList" class="space-y-1.5 flex-1 overflow-y-auto thin-scroll"></div>
     </div>`;
 
     const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
     const draw = () => {
       body.querySelector('#jmRecList').innerHTML = clips.length ? clips.map((c, i) => `
-        <div class="jm-card p-2.5 rounded-xl space-y-1.5">
-          <div class="flex items-center justify-between text-[11px]">
-            <span class="font-bold">${esc(c.name)} (${fmt(c.dur)})</span>
-            <a href="${c.url}" download="rekaman-${i + 1}.webm" class="underline text-[10px]">Unduh</a>
+        <div class="jm-card p-2 rounded-xl space-y-1">
+          <div class="flex items-center justify-between text-[10.5px]">
+            <span class="font-bold truncate">${esc(c.name)} (${fmt(c.dur)})</span>
+            <a href="${c.url}" download="rekaman-${i + 1}.webm" class="underline text-[10px] shrink-0">Unduh</a>
           </div>
-          <audio controls src="${c.url}" class="w-full h-8"></audio>
-        </div>`).join('') : `<p class="text-xs jm-muted text-center py-4">Belum ada rekaman tersimpan</p>`;
+          <audio controls src="${c.url}" class="w-full h-7"></audio>
+        </div>`).join('') : `<p class="text-[11px] jm-muted text-center py-4">Belum ada rekaman.</p>`;
     };
 
     body.querySelector('#jmRecStart').addEventListener('click', async () => {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        chunks = []; sec = 0;
+        chunks = []; sec = 0; paused = false;
         recorder = new MediaRecorder(stream);
         recorder.ondataavailable = e => chunks.push(e.data);
         recorder.onstop = () => {
           stream.getTracks().forEach(t => t.stop());
           const blob = new Blob(chunks, { type: 'audio/webm' });
           const url = URL.createObjectURL(blob);
-          clips = [{ name: `Rekaman ${new Date().toLocaleTimeString('id-ID')}`, dur: sec, url }, ...clips].slice(0, 8);
-          draw();
-          safeToast('Rekaman selesai & siap diputar');
+          clips = [{ name: `Suara ${new Date().toLocaleTimeString('id-ID')}`, dur: sec, url }, ...clips].slice(0, 12);
+          draw(); safeToast('Rekaman siap diputar & diunduh!');
         };
         recorder.start();
-        body.querySelector('#jmRecStatus').textContent = 'Sedang merekam...';
+        body.querySelector('#jmRecStatus').textContent = 'Merekam...';
         body.querySelector('#jmRecStart').disabled = true;
+        body.querySelector('#jmRecPause').disabled = false;
         body.querySelector('#jmRecStop').disabled = false;
         timer = setInterval(() => {
-          sec++;
-          const tEl = body.querySelector('#jmRecTime');
-          if (tEl) tEl.textContent = fmt(sec);
+          if (!paused) {
+            sec++;
+            const tEl = body.querySelector('#jmRecTime');
+            if (tEl) tEl.textContent = fmt(sec);
+          }
         }, 1000);
       } catch {
-        safeToast('Izin mikrofon ditolak atau tidak tersedia');
+        safeToast('Izin mikrofon ditolak / tidak tersedia');
+      }
+    });
+
+    body.querySelector('#jmRecPause').addEventListener('click', () => {
+      if (!recorder) return;
+      if (!paused) {
+        recorder.pause(); paused = true;
+        body.querySelector('#jmRecPause').textContent = '▶ Lanjut';
+        body.querySelector('#jmRecStatus').textContent = 'Dijeda';
+      } else {
+        recorder.resume(); paused = false;
+        body.querySelector('#jmRecPause').textContent = '⏸ Jeda';
+        body.querySelector('#jmRecStatus').textContent = 'Merekam...';
       }
     });
 
@@ -3183,7 +3780,9 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
       if (timer) { clearInterval(timer); timer = null; }
       if (recorder && recorder.state !== 'inactive') recorder.stop();
       body.querySelector('#jmRecStatus').textContent = 'Siap merekam suara';
+      body.querySelector('#jmRecPause').textContent = '⏸ Jeda';
       body.querySelector('#jmRecStart').disabled = false;
+      body.querySelector('#jmRecPause').disabled = true;
       body.querySelector('#jmRecStop').disabled = true;
     });
 
@@ -3241,101 +3840,193 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
     draw();
   }
 
-  // ==================== 10. COLORNOTE ====================
+  // ==================== 10. COLORNOTE (EDITOR PENUH SAMPAI BAWAH + EKSPOR .TXT) ====================
   function renderColorNote(body) {
     const palette = ['#fef08a', '#bbf7d0', '#bfdbfe', '#fbcfe8', '#fed7aa', '#e9d5ff'];
     let notes = readStore('jm_colornotes', [
-      { id: 1, title: 'Selamat datang di ColorNote', body: 'Tulis catatan warna-warni atau daftar tugas di sini. Tersimpan otomatis.', color: '#fef08a' }
+      { id: 1, title: 'Catatan Pertama', body: 'Klik untuk menulis layar penuh sampai bawah, atau ekspor sebagai file .TXT.', color: '#fef08a' }
     ]);
+    let editingId = null;
+    let draftTitle = '';
+    let draftBody = '';
     let selColor = palette[0];
 
-    body.innerHTML = `<div class="jm-app p-3 flex flex-col gap-2.5 h-full overflow-y-auto thin-scroll">
-      <div class="jm-card p-3 rounded-2xl space-y-2 shrink-0">
-        <input id="jmCnTitle" type="text" placeholder="Judul catatan..." class="jm-input w-full" />
-        <textarea id="jmCnBody" rows="2" placeholder="Isi catatan..." class="jm-input w-full resize-none"></textarea>
-        <div class="flex items-center justify-between gap-2">
-          <div id="jmCnSwatches" class="flex gap-1.5"></div>
-          <button id="jmCnSave" type="button" class="jm-btn-accent">+ Tambah</button>
-        </div>
-      </div>
-      <div id="jmCnGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 flex-1 overflow-y-auto thin-scroll content-start"></div>
-    </div>`;
-
-    const drawSwatches = () => {
-      body.querySelector('#jmCnSwatches').innerHTML = palette.map(c =>
-        `<button type="button" data-col="${c}" style="background:${c};border:${selColor === c ? '2px solid #0f172a' : '1px solid rgba(0,0,0,0.2)'}" class="w-5 h-5 rounded-full"></button>`
-      ).join('');
-      body.querySelectorAll('[data-col]').forEach(b => b.addEventListener('click', () => { selColor = b.dataset.col; drawSwatches(); }));
+    const downloadTxt = (filename, content) => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([content], { type: 'text/plain;charset=utf-8' }));
+      a.download = filename; a.click();
     };
 
-    const drawNotes = () => {
-      body.querySelector('#jmCnGrid').innerHTML = notes.map(n => `
-        <div style="background:${n.color};color:#1e293b" class="p-3 rounded-xl shadow flex flex-col gap-1">
-          <div class="flex items-start justify-between gap-2">
-            <p class="text-xs font-extrabold">${esc(n.title)}</p>
-            <button type="button" data-del="${n.id}" class="text-[11px] font-bold opacity-60 hover:opacity-100">✕</button>
+    const drawList = () => {
+      body.innerHTML = `<div class="jm-app p-2.5 flex flex-col gap-2 h-full overflow-hidden">
+        <div class="flex items-center justify-between gap-1.5 shrink-0">
+          <p class="text-xs font-bold">ColorNote (${notes.length})</p>
+          <div class="flex gap-1">
+            <button id="jmCnExportAll" type="button" class="jm-btn !py-1 !px-2 !text-[10px]">Semua .TXT</button>
+            <button id="jmCnNewBtn" type="button" class="jm-btn-accent !py-1 !px-2.5 !text-[10px]">+ Tulis</button>
           </div>
-          <p class="text-[11px] whitespace-pre-wrap leading-snug">${esc(n.body)}</p>
-        </div>`).join('');
-      body.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
+        </div>
+        <div id="jmCnGrid" class="flex-1 overflow-y-auto thin-scroll space-y-2 pb-1">
+          ${notes.map(n => `
+            <div data-open="${n.id}" style="background:${n.color};color:#1e293b" class="p-3 rounded-xl shadow cursor-pointer space-y-1">
+              <div class="flex items-start justify-between gap-2">
+                <p class="text-[12px] font-extrabold truncate">${esc(n.title)}</p>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" data-txt="${n.id}" class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-black/15">.TXT</button>
+                  <button type="button" data-del="${n.id}" class="text-[11px] font-bold opacity-60 hover:opacity-100">✕</button>
+                </div>
+              </div>
+              <p class="text-[11px] line-clamp-3 whitespace-pre-wrap">${esc(n.body)}</p>
+            </div>`).join('') || '<p class="text-xs jm-muted text-center py-8">Belum ada catatan.</p>'}
+        </div>
+      </div>`;
+
+      body.querySelector('#jmCnNewBtn').addEventListener('click', () => {
+        editingId = 'new'; draftTitle = ''; draftBody = ''; selColor = palette[0]; drawEditor();
+      });
+      body.querySelector('#jmCnExportAll').addEventListener('click', () => {
+        downloadTxt('jarvis-colornote-semua.txt', notes.map(n => `=== ${n.title} ===\n${n.body}`).join('\n\n'));
+        safeToast('Semua catatan diekspor ke .txt');
+      });
+      body.querySelectorAll('[data-open]').forEach(card => card.addEventListener('click', (e) => {
+        if (e.target.closest('[data-txt],[data-del]')) return;
+        const n = notes.find(x => x.id === Number(card.dataset.open));
+        if (!n) return;
+        editingId = n.id; draftTitle = n.title; draftBody = n.body; selColor = n.color; drawEditor();
+      }));
+      body.querySelectorAll('[data-txt]').forEach(b => b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const n = notes.find(x => x.id === Number(b.dataset.txt));
+        if (n) {
+          const slug = n.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 32) || 'catatan';
+          downloadTxt(`${slug}.txt`, `${n.title}\n\n${n.body}`);
+          safeToast(`Disimpan: ${slug}.txt`);
+        }
+      }));
+      body.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', (e) => {
+        e.stopPropagation();
         notes = notes.filter(x => x.id !== Number(b.dataset.del));
-        writeStore('jm_colornotes', notes); drawNotes();
+        writeStore('jm_colornotes', notes); drawList();
       }));
     };
 
-    body.querySelector('#jmCnSave').addEventListener('click', () => {
-      const title = body.querySelector('#jmCnTitle').value.trim() || 'Catatan Baru';
-      const txt = body.querySelector('#jmCnBody').value.trim();
-      if (!txt) { safeToast('Tulis isi catatan dulu'); return; }
-      notes = [{ id: Date.now(), title, body: txt, color: selColor }, ...notes];
-      writeStore('jm_colornotes', notes);
-      body.querySelector('#jmCnTitle').value = '';
-      body.querySelector('#jmCnBody').value = '';
-      drawNotes();
-    });
+    const drawEditor = () => {
+      body.innerHTML = `<div class="jm-app flex flex-col h-full overflow-hidden">
+        <div class="p-2 flex items-center justify-between gap-1.5 shrink-0 border-b border-white/10">
+          <button id="jmCnBack" type="button" class="jm-btn !py-1 !px-2.5 !text-[10.5px]">‹ Daftar</button>
+          <div class="flex gap-1">${palette.map(c => `<button type="button" data-col="${c}" style="background:${c};border:${selColor === c ? '2px solid #0f172a' : '1px solid rgba(0,0,0,0.2)'}" class="w-4 h-4 rounded-full"></button>`).join('')}</div>
+          <div class="flex gap-1">
+            <button id="jmCnTxt" type="button" class="jm-btn !py-1 !px-2 !text-[10px]">.TXT</button>
+            <button id="jmCnSave" type="button" class="jm-btn-accent !py-1 !px-2.5 !text-[10px]">Simpan</button>
+          </div>
+        </div>
+        <div style="background:${selColor};color:#1e293b" class="flex-1 flex flex-col p-3 gap-2 min-h-0">
+          <input id="jmCnTitle" type="text" value="${esc(draftTitle)}" placeholder="Judul catatan..." class="w-full bg-transparent border-b border-black/15 pb-1.5 text-sm font-extrabold outline-none placeholder-black/45 shrink-0" />
+          <textarea id="jmCnBody" placeholder="Tulis catatan lengkap di sini..." class="w-full flex-1 bg-transparent resize-none outline-none text-[12.5px] leading-relaxed placeholder-black/45">${esc(draftBody)}</textarea>
+        </div>
+      </div>`;
 
-    drawSwatches();
-    drawNotes();
+      const tIn = body.querySelector('#jmCnTitle');
+      const bIn = body.querySelector('#jmCnBody');
+      body.querySelector('#jmCnBack').addEventListener('click', drawList);
+      body.querySelectorAll('[data-col]').forEach(b => b.addEventListener('click', () => {
+        draftTitle = tIn.value; draftBody = bIn.value; selColor = b.dataset.col; drawEditor();
+      }));
+      body.querySelector('#jmCnSave').addEventListener('click', () => {
+        const title = tIn.value.trim() || 'Catatan Baru';
+        const txt = bIn.value;
+        if (editingId === 'new') notes = [{ id: Date.now(), title, body: txt, color: selColor }, ...notes];
+        else notes = notes.map(n => n.id === editingId ? { ...n, title, body: txt, color: selColor } : n);
+        writeStore('jm_colornotes', notes); safeToast('Catatan disimpan'); drawList();
+      });
+      body.querySelector('#jmCnTxt').addEventListener('click', () => {
+        const title = tIn.value.trim() || 'catatan';
+        const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 32) || 'catatan';
+        downloadTxt(`${slug}.txt`, `${title}\n\n${bIn.value}`);
+        safeToast(`Disimpan: ${slug}.txt`);
+      });
+    };
+
+    drawList();
   }
 
-  // ==================== 11. JAM (CLOCK / STOPWATCH / TIMER) ====================
+  // ==================== 11. JAM (WAKTU DUNIA / STOPWATCH / TIMER) ====================
   function renderJam(body) {
     let tab = 'clock';
     let swMs = 0, swRunning = false, swIv = null;
     let tmSec = 60, tmLeft = 60, tmIv = null;
+    const zones = [
+      ['WIB (Jakarta/Pati)', 'Asia/Jakarta'],
+      ['WITA (Makassar)', 'Asia/Makassar'],
+      ['WIT (Jayapura)', 'Asia/Jayapura'],
+      ['Makkah / Madinah', 'Asia/Riyadh'],
+      ['Kairo (Mesir)', 'Africa/Cairo'],
+      ['Istanbul (Turki)', 'Europe/Istanbul'],
+      ['London (UK)', 'Europe/London'],
+      ['Tokyo (Jepang)', 'Asia/Tokyo'],
+      ['New York (AS)', 'America/New_York']
+    ];
+    let selTz = readStore('jm_clock_tz', 'Asia/Riyadh');
 
-    body.innerHTML = `<div class="jm-app p-4 flex flex-col gap-3 h-full overflow-y-auto thin-scroll">
-      <div class="grid grid-cols-3 gap-1.5 shrink-0">
-        <button data-tab="clock" class="jm-btn-accent">Jam</button>
-        <button data-tab="sw" class="jm-btn">Stopwatch</button>
-        <button data-tab="timer" class="jm-btn">Timer</button>
+    body.innerHTML = `<div class="jm-app p-2.5 flex flex-col gap-2.5 h-full overflow-y-auto thin-scroll">
+      <div class="grid grid-cols-3 gap-1 shrink-0">
+        <button data-tab="clock" class="jm-btn-accent !py-1.5 !text-[10.5px]">Jam Dunia</button>
+        <button data-tab="sw" class="jm-btn !py-1.5 !text-[10.5px]">Stopwatch</button>
+        <button data-tab="timer" class="jm-btn !py-1.5 !text-[10.5px]">Timer</button>
       </div>
-      <div id="jmClockPane" class="flex-1 flex flex-col items-center justify-center gap-3 text-center"></div>
+      <div id="jmClockPane" class="flex-1 flex flex-col gap-2.5 min-h-0 overflow-y-auto thin-scroll"></div>
     </div>`;
 
     const pane = body.querySelector('#jmClockPane');
     const pad = (n) => String(n).padStart(2, '0');
+    const fmtTz = (tz) => {
+      try {
+        return new Intl.DateTimeFormat('id-ID', { timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(new Date());
+      } catch { return '--:--:--'; }
+    };
 
     const drawTab = () => {
       body.querySelectorAll('[data-tab]').forEach(b => {
-        b.className = b.dataset.tab === tab ? 'jm-btn-accent' : 'jm-btn';
+        b.className = (b.dataset.tab === tab ? 'jm-btn-accent' : 'jm-btn') + ' !py-1.5 !text-[10.5px]';
       });
       if (tab === 'clock') {
         const now = new Date();
         pane.innerHTML = `
-          <div class="jm-hero p-6 rounded-3xl w-full max-w-sm">
-            <p id="jmNowTime" class="text-5xl font-mono font-extrabold">${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}</p>
-            <p class="text-xs opacity-85 mt-2">${now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>
+          <div class="jm-hero p-4 rounded-2xl text-center">
+            <p class="text-[10px] uppercase font-bold opacity-80">Waktu Lokal Anda</p>
+            <p id="jmNowTime" class="text-4xl font-mono font-extrabold">${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}</p>
+            <p class="text-[10.5px] opacity-85 mt-1">${now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>
+          </div>
+          <div class="jm-card p-2.5 rounded-2xl space-y-1.5">
+            <p class="text-[10px] font-bold uppercase jm-muted">Cocokkan Zona Waktu Negara Lain</p>
+            <select id="jmTzSel" class="jm-input w-full !py-1.5 !text-[11px]">
+              ${zones.map(([l, z]) => `<option value="${z}" ${z === selTz ? 'selected' : ''}>${l}</option>`).join('')}
+            </select>
+            <div class="flex items-center justify-between px-1 pt-1">
+              <span id="jmTzLbl" class="text-[11px] font-semibold">${esc((zones.find(x => x[1] === selTz) || [''])[0])}</span>
+              <span id="jmTzVal" class="text-xl font-mono font-extrabold" style="color:var(--jm-accent)">${fmtTz(selTz)}</span>
+            </div>
+          </div>
+          <div class="space-y-1">
+            ${zones.slice(0, 6).map(([l, z]) => `<div class="jm-card px-2.5 py-1.5 rounded-xl flex items-center justify-between text-[11px]">
+              <span class="truncate">${l}</span>
+              <span data-tz="${z}" class="font-mono font-bold">${fmtTz(z)}</span>
+            </div>`).join('')}
           </div>`;
+        pane.querySelector('#jmTzSel').addEventListener('change', e => {
+          selTz = e.target.value;
+          writeStore('jm_clock_tz', selTz);
+          drawTab();
+        });
       } else if (tab === 'sw') {
         const s = Math.floor(swMs / 1000);
         const cs = Math.floor((swMs % 1000) / 10);
-        pane.innerHTML = `
-          <p id="jmSwVal" class="text-5xl font-mono font-extrabold">${pad(Math.floor(s / 60))}:${pad(s % 60)}.${pad(cs)}</p>
+        pane.innerHTML = `<div class="flex-1 flex flex-col items-center justify-center gap-3">
+          <p id="jmSwVal" class="text-4xl font-mono font-extrabold">${pad(Math.floor(s / 60))}:${pad(s % 60)}.${pad(cs)}</p>
           <div class="flex gap-2">
             <button id="jmSwToggle" class="jm-btn-accent px-5">${swRunning ? 'Jeda' : 'Mulai'}</button>
             <button id="jmSwReset" class="jm-btn px-5">Reset</button>
-          </div>`;
+          </div></div>`;
         pane.querySelector('#jmSwToggle').addEventListener('click', () => {
           swRunning = !swRunning;
           if (swRunning) {
@@ -3355,8 +4046,8 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
           swRunning = false; clearInterval(swIv); swIv = null; swMs = 0; drawTab();
         });
       } else {
-        pane.innerHTML = `
-          <p id="jmTmVal" class="text-5xl font-mono font-extrabold">${pad(Math.floor(tmLeft / 60))}:${pad(tmLeft % 60)}</p>
+        pane.innerHTML = `<div class="flex-1 flex flex-col items-center justify-center gap-3">
+          <p id="jmTmVal" class="text-4xl font-mono font-extrabold">${pad(Math.floor(tmLeft / 60))}:${pad(tmLeft % 60)}</p>
           <div class="flex items-center gap-2">
             <input id="jmTmIn" type="number" min="5" max="3600" value="${tmSec}" class="jm-input w-24 text-center" />
             <span class="text-xs jm-muted">detik</span>
@@ -3364,7 +4055,7 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
           <div class="flex gap-2">
             <button id="jmTmStart" class="jm-btn-accent px-5">Mulai</button>
             <button id="jmTmReset" class="jm-btn px-5">Reset</button>
-          </div>`;
+          </div></div>`;
         pane.querySelector('#jmTmStart').addEventListener('click', () => {
           clearInterval(tmIv);
           tmSec = Math.max(1, Number(pane.querySelector('#jmTmIn').value) || 60);
@@ -3384,11 +4075,12 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
 
     const clockIv = setInterval(() => {
       if (tab === 'clock') {
+        const n = new Date();
         const el = pane.querySelector('#jmNowTime');
-        if (el) {
-          const n = new Date();
-          el.textContent = `${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(n.getSeconds())}`;
-        }
+        if (el) el.textContent = `${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(n.getSeconds())}`;
+        const tzVal = pane.querySelector('#jmTzVal');
+        if (tzVal) tzVal.textContent = fmtTz(selTz);
+        pane.querySelectorAll('[data-tz]').forEach(sp => { sp.textContent = fmtTz(sp.dataset.tz); });
       }
     }, 1000);
 
@@ -3397,73 +4089,737 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
     drawTab();
   }
 
-  // ==================== 12. KALENDER ====================
+  // ==================== 12. KALENDER NU ONLINE (HIJRIYAH + PASARAN JAWA + ARSIP SEJARAH AKURAT) ====================
   function renderKalender(body) {
     let view = new Date();
-    let selKey = `${view.getFullYear()}-${String(view.getMonth() + 1).padStart(2, '0')}-${String(view.getDate()).padStart(2, '0')}`;
+    const today = new Date();
+    let selKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    let activeTab = 'besar';
+    let histFilter = 'all';
     let events = readStore('jm_calendar_events', {});
 
-    body.innerHTML = `<div class="jm-app p-3 flex flex-col gap-2.5 h-full overflow-y-auto thin-scroll">
-      <div class="flex items-center justify-between gap-2 shrink-0">
-        <button id="jmCalPrev" type="button" class="jm-btn px-3">‹</button>
-        <p id="jmCalTitle" class="text-sm font-bold"></p>
-        <button id="jmCalNext" type="button" class="jm-btn px-3">›</button>
-      </div>
-      <div class="grid grid-cols-7 text-center text-[10px] font-bold jm-muted shrink-0">
-        <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
-      </div>
-      <div id="jmCalGrid" class="grid grid-cols-7 gap-1 shrink-0"></div>
-      <div class="jm-card p-3 rounded-2xl space-y-2 flex-1 overflow-y-auto thin-scroll">
-        <p id="jmCalSel" class="text-xs font-bold"></p>
-        <div class="flex gap-1.5">
-          <input id="jmCalEvIn" type="text" placeholder="Tambah agenda..." class="jm-input flex-1" />
-          <button id="jmCalAddBtn" type="button" class="jm-btn-accent">+</button>
+    const PASARAN = ['Legi', 'Pahing', 'Pon', 'Wage', 'Kliwon'];
+    // Anchor akurat: 23 Des 2026 (Rabu) = Wage (index 3)
+    const ANCHOR_MS = Date.UTC(2026, 11, 23);
+    const getPasaran = (dt) => {
+      const curMs = Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate());
+      const diffDays = Math.round((curMs - ANCHOR_MS) / 86400000);
+      return PASARAN[((3 + diffDays) % 5 + 5) % 5];
+    };
+    const toArabicDigits = (num) => String(num).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+
+    // Arsip terverifikasi Masehi (MM-DD): cat = 'ISLAM' | 'INDONESIA' | 'DUNIA'
+    const MASEHI_EVENTS = {
+      '01-01': [{ cat: 'DUNIA', title: 'Tahun Baru Masehi', yr: 'Internasional' }],
+      '01-11': [{ cat: 'ISLAM', title: 'Fathu Makkah (11 Jan 630 M / 20 Ramadhan 8 H)', yr: '630 M' }],
+      '01-31': [{ cat: 'ISLAM', title: 'Berdirinya Nahdlatul Ulama (NU) di Surabaya', yr: '1926 M / 16 Rajab 1344 H' }],
+      '03-13': [{ cat: 'ISLAM', title: 'Perang Badar Kubra (13 Mar 624 M / 17 Ramadhan 2 H)', yr: '624 M' }],
+      '04-21': [{ cat: 'INDONESIA', title: 'Hari Kartini (Kelahiran R.A. Kartini 1879)', yr: '1879 M' }],
+      '05-01': [{ cat: 'DUNIA', title: 'Hari Buruh Internasional', yr: 'Internasional' }],
+      '05-02': [{ cat: 'INDONESIA', title: 'Hari Pendidikan Nasional (Kelahiran Ki Hajar Dewantara 1889)', yr: '1889 M' }],
+      '05-20': [{ cat: 'INDONESIA', title: 'Hari Kebangkitan Nasional (Boedi Oetomo)', yr: '1908 M' }],
+      '05-29': [{ cat: 'ISLAM', title: 'Penaklukan Konstantinopel oleh Sultan Muhammad Al-Fatih', yr: '1453 M / 21 Jumadal Ula 857 H' }],
+      '06-01': [{ cat: 'INDONESIA', title: 'Hari Lahir Pancasila', yr: '1945 M' }],
+      '06-21': [{ cat: 'INDONESIA', title: 'Wafatnya Presiden Pertama RI, Ir. Soekarno', yr: '1970 M' }],
+      '08-17': [{ cat: 'INDONESIA', title: 'Proklamasi Kemerdekaan Republik Indonesia', yr: '1945 M' }],
+      '08-23': [{ cat: 'ISLAM', title: 'Wafatnya Khalifah Abu Bakar ash-Shiddiq RA (perkiraan Masehi)', yr: '634 M / 22 Jumadal Akhirah 13 H' }],
+      '10-01': [{ cat: 'INDONESIA', title: 'Hari Kesaktian Pancasila', yr: '1965 M' }],
+      '10-22': [{ cat: 'ISLAM', title: 'Hari Santri Nasional (Resolusi Jihad NU 1945)', yr: '1945 M' }],
+      '10-28': [{ cat: 'INDONESIA', title: 'Hari Sumpah Pemuda', yr: '1928 M' }],
+      '11-10': [{ cat: 'INDONESIA', title: 'Hari Pahlawan (Pertempuran Surabaya)', yr: '1945 M' }],
+      '11-18': [{ cat: 'ISLAM', title: 'Berdirinya Muhammadiyah di Yogyakarta', yr: '1912 M' }],
+      '12-01': [{ cat: 'DUNIA', title: 'Hari AIDS Sedunia & Hari Artileri TNI', yr: 'Internasional' }],
+      '12-04': [{ cat: 'INDONESIA', title: 'Deklarasi Gerakan Aceh Merdeka (1976) & Tragedi Martin Air Jamaah Haji (1974)', yr: '1974–1976 M' }],
+      '12-05': [{ cat: 'INDONESIA', title: 'Hari Armada Republik Indonesia', yr: 'Nasional' }],
+      '12-07': [
+        { cat: 'INDONESIA', title: 'Penetapan Aceh sebagai Daerah Istimewa', yr: '1959 M' },
+        { cat: 'DUNIA', title: 'Serangan Pearl Harbor (Perang Dunia II)', yr: '1941 M' }
+      ],
+      '12-09': [{ cat: 'DUNIA', title: 'Hari Anti Korupsi Sedunia', yr: 'Internasional' }],
+      '12-10': [{ cat: 'DUNIA', title: 'Hari Hak Asasi Manusia (HAM) Internasional', yr: '1948 M' }],
+      '12-13': [{ cat: 'INDONESIA', title: 'Deklarasi Djuanda (Hari Nusantara)', yr: '1957 M' }],
+      '12-15': [{ cat: 'INDONESIA', title: 'Hari Juang Kartika TNI AD (Palagan Ambarawa 1945)', yr: '1945 M' }],
+      '12-19': [
+        { cat: 'INDONESIA', title: 'Berdirinya Pemerintahan Darurat RI (PDRI) oleh Syafruddin Prawiranegara', yr: '1948 M' },
+        { cat: 'INDONESIA', title: 'Berdirinya Universitas Gadjah Mada (UGM) Yogyakarta', yr: '1949 M' }
+      ],
+      '12-22': [{ cat: 'INDONESIA', title: 'Hari Ibu Nasional (Kongres Perempuan Indonesia I 1928)', yr: '1928 M' }],
+      '12-25': [{ cat: 'DUNIA', title: 'Hari Raya Natal (Libur Nasional)', yr: 'Nasional' }],
+      '12-26': [{ cat: 'INDONESIA', title: 'Gempa & Tsunami Samudra Hindia di Aceh', yr: '2004 M' }],
+      '12-27': [{ cat: 'INDONESIA', title: 'Pengakuan Kedaulatan RI oleh Belanda (KMB)', yr: '1949 M' }],
+      '12-30': [{ cat: 'INDONESIA', title: 'Wafatnya KH. Abdurrahman Wahid (Gus Dur), Presiden ke-4 RI', yr: '2009 M' }]
+    };
+
+    const getHijriParts = (dateObj) => {
+      try {
+        const parts = new Intl.DateTimeFormat('id-ID-u-ca-islamic-umalqura', {
+          day: 'numeric', month: 'long', year: 'numeric'
+        }).formatToParts(dateObj);
+        return {
+          day: Number((parts.find(p => p.type === 'day') || {}).value || 1),
+          month: (parts.find(p => p.type === 'month') || {}).value || '',
+          year: ((parts.find(p => p.type === 'year') || {}).value || '').replace(/\D/g, '')
+        };
+      } catch {
+        return { day: 1, month: '', year: '' };
+      }
+    };
+
+    // Arsip terverifikasi Hijriyah berdasarkan bulan & tanggal
+    const getIslamicEvents = (hDay, hMonth) => {
+      const m = (hMonth || '').toLowerCase();
+      const out = [];
+      if (m.includes('muharram')) {
+        if (hDay === 1) out.push({ cat: 'ISLAM', title: 'Tahun Baru Islam (Awal Kalender Hijriyah)', yr: '1 H' });
+        if (hDay === 9) out.push({ cat: 'ISLAM', title: "Hari Tasu'a (Puasa Sunnah)", yr: 'Sunnah' });
+        if (hDay === 10) out.push({ cat: 'ISLAM', title: 'Hari Asyura & Tragedi Karbala (61 H)', yr: '61 H' });
+      }
+      if (m.includes('rabiul') && m.includes('awal')) {
+        if (hDay === 12) out.push({ cat: 'ISLAM', title: 'Maulid Nabi Muhammad SAW (12 Rabiul Awal)', yr: '570 M / 11 H wafat' });
+      }
+      if (m.includes('jumad') && (m.includes('awal') || m.includes('ula'))) {
+        if (hDay === 21) out.push({ cat: 'ISLAM', title: 'Penaklukan Konstantinopel oleh Sultan Muhammad Al-Fatih', yr: '857 H / 29 Mei 1453 M' });
+      }
+      if (m.includes('jumad') && m.includes('akhir')) {
+        if (hDay === 22) out.push({ cat: 'ISLAM', title: 'Wafatnya Khalifah Abu Bakar ash-Shiddiq RA & Awal Kekhalifahan Umar bin Khaththab RA', yr: '13 H (riwayat Ath-Thabari: 21–22)' });
+        if (hDay === 5) out.push({ cat: 'ISLAM', title: 'Wafatnya Baha Ad-Daulah (Dinasti Buwaihi)', yr: '403 H' });
+      }
+      if (m.includes('rajab')) {
+        if (hDay === 1) out.push({ cat: 'ISLAM', title: 'Awal Bulan Rajab (Bulan Haram / Dimuliakan)', yr: 'Sunnah' });
+        if (hDay === 13) out.push({ cat: 'ISLAM', title: 'Kelahiran Sayyidina Ali bin Abi Thalib RA', yr: '±21 SH' });
+        if (hDay === 16) out.push({ cat: 'ISLAM', title: 'Harlah Nahdlatul Ulama (NU) — versi Hijriyah', yr: '1344 H / 31 Jan 1926 M' });
+        if (hDay === 27) out.push({ cat: 'ISLAM', title: "Isra Mi'raj Nabi Muhammad SAW (Perintah Shalat 5 Waktu)", yr: 'Sejarah Nabawi' });
+        if (hDay === 29) out.push({ cat: 'ISLAM', title: "Wafatnya Imam Asy-Syafi'i di Mesir (Jumat terakhir Rajab)", yr: '204 H' });
+      }
+      if (m.includes('syaban') || m.includes("sya'ban")) {
+        if (hDay === 15) out.push({ cat: 'ISLAM', title: "Nisfu Sya'ban", yr: 'Sunnah' });
+      }
+      if (m.includes('ramadan') || m.includes('ramadhan')) {
+        if (hDay === 1) out.push({ cat: 'ISLAM', title: 'Awal Bulan Ramadhan', yr: 'Wajib' });
+        if (hDay === 17) out.push({ cat: 'ISLAM', title: "Nuzulul Qur'an & Kemenangan Perang Badar Kubra", yr: '2 H / 13 Mar 624 M' });
+        if (hDay === 20) out.push({ cat: 'ISLAM', title: 'Fathu Makkah (Pembebasan Kota Makkah)', yr: '8 H / Jan 630 M' });
+      }
+      if (m.includes('syawal')) {
+        if (hDay === 1) out.push({ cat: 'ISLAM', title: 'Hari Raya Idul Fitri', yr: 'Hari Besar Islam' });
+      }
+      if (m.includes('zulhijah') || m.includes('dzulhijjah')) {
+        if (hDay === 9) out.push({ cat: 'ISLAM', title: 'Wukuf di Arafah (Puasa Arafah)', yr: 'Sunnah Muakkad' });
+        if (hDay === 10) out.push({ cat: 'ISLAM', title: 'Hari Raya Idul Adha', yr: 'Hari Besar Islam' });
+      }
+      return out;
+    };
+
+    const getFastingLabel = (dt, hp) => {
+      const dow = dt.getDay();
+      const m = (hp.month || '').toLowerCase();
+      if (m.includes('ramadan') || m.includes('ramadhan')) return 'Puasa Wajib Ramadhan';
+      if ([13, 14, 15].includes(hp.day)) return 'Puasa Ayyamul Bidh';
+      if (m.includes('muharram') && hp.day === 9) return "Puasa Tasu'a";
+      if (m.includes('muharram') && hp.day === 10) return 'Puasa Asyura';
+      if ((m.includes('zulhijah') || m.includes('dzulhijjah')) && hp.day === 9) return 'Puasa Arafah';
+      if (dow === 1) return 'Puasa Sunnah Senin';
+      if (dow === 4) return 'Puasa Sunnah Kamis';
+      return '';
+    };
+
+    const catStyle = (cat) => {
+      if (cat === 'ISLAM') return 'background:rgba(34,197,94,0.18);color:#4ade80;border:1px solid rgba(34,197,94,0.35)';
+      if (cat === 'INDONESIA') return 'background:rgba(244,63,94,0.18);color:#fb7185;border:1px solid rgba(244,63,94,0.35)';
+      return 'background:rgba(56,189,248,0.18);color:#38bdf8;border:1px solid rgba(56,189,248,0.35)';
+    };
+
+    body.innerHTML = `<div class="jm-app p-2 flex flex-col gap-1.5 h-full overflow-y-auto thin-scroll">
+      <div class="px-2 pt-1 flex items-center justify-between text-[10.5px] shrink-0">
+        <div>
+          <p id="jmCalTopMasehi" class="font-bold leading-tight"></p>
+          <p id="jmCalTopHijri" class="text-[9.5px] jm-muted"></p>
         </div>
-        <div id="jmCalEvList" class="space-y-1"></div>
+        <button id="jmCalTodayBtn" type="button" class="jm-btn !py-0.5 !px-2 !text-[9.5px]">Hari Ini</button>
       </div>
+      <div class="flex items-center justify-between px-1 py-0.5 shrink-0">
+        <button id="jmCalPrev" type="button" class="jm-btn !py-0.5 !px-2.5 text-sm">‹</button>
+        <div class="text-center">
+          <p id="jmCalTitle" class="text-[13px] font-extrabold leading-tight"></p>
+          <p id="jmCalHijriSpan" class="text-[10px] jm-muted font-semibold"></p>
+        </div>
+        <button id="jmCalNext" type="button" class="jm-btn !py-0.5 !px-2.5 text-sm">›</button>
+      </div>
+      <div class="grid grid-cols-7 text-center text-[9px] font-bold shrink-0">
+        <span style="color:#ef4444">Ahad</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span style="color:#22c55e">Jumat</span><span>Sab</span>
+      </div>
+      <div id="jmCalGrid" class="grid grid-cols-7 gap-[2px] shrink-0"></div>
+      <div id="jmCalSelInfo" class="jm-card px-2.5 py-1.5 rounded-lg text-[10px] shrink-0"></div>
+      <div class="grid grid-cols-3 border-b border-white/10 text-[10.5px] font-bold shrink-0">
+        <button type="button" data-ctab="agenda" class="py-1.5 border-b-2 border-transparent opacity-70">Agenda Saya</button>
+        <button type="button" data-ctab="besar" class="py-1.5 border-b-2">Hari Besar</button>
+        <button type="button" data-ctab="puasa" class="py-1.5 border-b-2 border-transparent opacity-70">Puasa</button>
+      </div>
+      <div id="jmCalTabBody" class="flex-1 overflow-y-auto thin-scroll space-y-1.5 pt-1 pb-1"></div>
     </div>`;
 
     const draw = () => {
       const y = view.getFullYear(), m = view.getMonth();
+      const firstDt = new Date(y, m, 1);
+      const lastDt = new Date(y, m + 1, 0);
+      const hStart = getHijriParts(firstDt);
+      const hEnd = getHijriParts(lastDt);
       body.querySelector('#jmCalTitle').textContent = view.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
-      const firstDay = new Date(y, m, 1).getDay();
-      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const hSpan = hStart.month === hEnd.month ? `${hStart.month} ${hEnd.year} H` : `${hStart.month} - ${hEnd.month} ${hEnd.year} H`;
+      body.querySelector('#jmCalHijriSpan').textContent = hSpan;
+
+      const [sy, sm, sd] = selKey.split('-').map(Number);
+      const selDt = new Date(sy, sm - 1, sd);
+      const selH = getHijriParts(selDt);
+      const selMd = `${String(sm).padStart(2, '0')}-${String(sd).padStart(2, '0')}`;
+      body.querySelector('#jmCalTopMasehi').textContent = `${selDt.toLocaleDateString('id-ID', { weekday: 'long' })} ${getPasaran(selDt)}, ${sd} ${selDt.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}`;
+      body.querySelector('#jmCalTopHijri').textContent = `${selH.day} ${selH.month} ${selH.year} H`;
+
+      const selItems = [...(MASEHI_EVENTS[selMd] || []), ...getIslamicEvents(selH.day, selH.month)];
+      const selInfoEl = body.querySelector('#jmCalSelInfo');
+      if (selItems.length) {
+        selInfoEl.innerHTML = selItems.map(it => `<div class="flex items-start gap-1.5 py-0.5"><span class="text-[8px] font-bold px-1 rounded shrink-0 mt-0.5" style="${catStyle(it.cat)}">${it.cat}</span><span class="leading-snug"><b>${esc(it.title)}</b> <span class="jm-muted">(${esc(it.yr)})</span></span></div>`).join('');
+      } else {
+        selInfoEl.innerHTML = `<span class="jm-muted">Tanggal terpilih belum punya arsip sejarah terverifikasi lokal — klik tombol ✨ AI di bawah untuk menelusuri sumber sejarah.</span>`;
+      }
+
+      const firstDay = firstDt.getDay();
+      const daysInMonth = lastDt.getDate();
+      const monthBig = [];
+      const monthFast = [];
       let html = '';
-      for (let i = 0; i < firstDay; i++) html += `<div></div>`;
+
+      for (let i = 0; i < firstDay; i++) html += `<div class="h-10 rounded-md opacity-25"></div>`;
       for (let d = 1; d <= daysInMonth; d++) {
+        const dt = new Date(y, m, d);
+        const dow = dt.getDay();
         const key = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const md = `${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const hp = getHijriParts(dt);
+        const pas = getPasaran(dt);
+        const mItems = MASEHI_EVENTS[md] || [];
+        const hItems = getIslamicEvents(hp.day, hp.month);
+        const allItems = [...hItems, ...mItems];
+        const fast = getFastingLabel(dt, hp);
+        allItems.forEach(it => monthBig.push({ d, dt, hp, ...it }));
+        if (fast) monthFast.push({ d, dt, hp, title: fast });
         const hasEv = (events[key] || []).length > 0;
         const isSel = key === selKey;
-        html += `<button type="button" data-d="${key}" class="${isSel ? 'jm-btn-accent' : 'jm-btn'} py-1.5 text-xs relative">${d}${hasEv ? '<span class="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-amber-400"></span>' : ''}</button>`;
+        const numColor = dow === 0 ? '#ef4444' : (dow === 5 ? '#22c55e' : 'var(--jm-text)');
+        html += `<button type="button" data-d="${key}" class="h-10 rounded-md flex flex-col items-center justify-center relative cursor-pointer transition" style="background:${isSel ? 'var(--jm-accent)' : 'var(--jm-card)'};color:${isSel ? 'var(--jm-accent-text)' : numColor};border:1px solid ${isSel ? 'var(--jm-accent)' : 'var(--jm-border)'}">
+          <span class="text-[7px] absolute top-0.5 left-1 opacity-75">${toArabicDigits(hp.day)}</span>
+          <span class="text-[11.5px] font-extrabold leading-none">${d}</span>
+          <span class="text-[7px] opacity-80 leading-tight mt-0.5">${pas}</span>
+          <span class="flex gap-0.5 absolute bottom-0.5">
+            ${hItems.length ? '<span class="w-1 h-1 rounded-full bg-emerald-400"></span>' : ''}
+            ${mItems.length ? '<span class="w-1 h-1 rounded-full bg-rose-400"></span>' : ''}
+            ${hasEv ? '<span class="w-1 h-1 rounded-full bg-amber-300"></span>' : ''}
+            ${fast ? '<span class="w-1 h-1 rounded-full bg-sky-400"></span>' : ''}
+          </span>
+        </button>`;
       }
       body.querySelector('#jmCalGrid').innerHTML = html;
       body.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => { selKey = b.dataset.d; draw(); }));
 
-      body.querySelector('#jmCalSel').textContent = `Agenda: ${selKey}`;
-      const list = events[selKey] || [];
-      body.querySelector('#jmCalEvList').innerHTML = list.length ? list.map((ev, i) => `
-        <div class="flex items-center justify-between text-xs px-2 py-1 rounded bg-white/5">
-          <span class="truncate">${esc(ev)}</span>
-          <button type="button" data-del="${i}" class="text-rose-400 text-[10px]">✕</button>
-        </div>`).join('') : `<p class="text-[11px] jm-muted">Belum ada agenda.</p>`;
-      body.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
-        events[selKey].splice(Number(b.dataset.del), 1);
-        writeStore('jm_calendar_events', events); draw();
-      }));
+      body.querySelectorAll('[data-ctab]').forEach(b => {
+        const on = b.dataset.ctab === activeTab;
+        b.style.borderColor = on ? 'var(--jm-accent)' : 'transparent';
+        b.style.color = on ? 'var(--jm-accent)' : 'var(--jm-muted)';
+        b.style.opacity = on ? '1' : '0.7';
+      });
+
+      const tb = body.querySelector('#jmCalTabBody');
+      if (activeTab === 'agenda') {
+        const list = events[selKey] || [];
+        tb.innerHTML = `<div class="flex gap-1.5">
+            <input id="jmCalEvIn" type="text" placeholder="Tambah agenda (${selKey})..." class="jm-input flex-1 !py-1 !text-[10.5px]" />
+            <button id="jmCalAddBtn" type="button" class="jm-btn-accent !py-1 !px-2.5 !text-[11px]">+</button>
+          </div>
+          ${list.map((ev, i) => `<div class="jm-card px-2.5 py-1.5 rounded-lg flex items-center justify-between text-[11px]"><span class="truncate">${esc(ev)}</span><button data-del="${i}" class="text-rose-400 text-[10px]">✕</button></div>`).join('') || '<p class="text-[10.5px] jm-muted text-center py-2">Belum ada agenda.</p>'}
+          <button id="jmCalAiBtn" type="button" class="jm-btn w-full !py-1.5 !text-[10px]">✨ Telusuri Sejarah Akurat Tanggal Ini (AI)</button>
+          <div id="jmCalAiOut" class="text-[10px] jm-muted leading-snug whitespace-pre-line"></div>`;
+        tb.querySelector('#jmCalAddBtn').addEventListener('click', () => {
+          const val = tb.querySelector('#jmCalEvIn').value.trim(); if (!val) return;
+          if (!events[selKey]) events[selKey] = [];
+          events[selKey].push(val); writeStore('jm_calendar_events', events); draw();
+        });
+        tb.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
+          events[selKey].splice(Number(b.dataset.del), 1); writeStore('jm_calendar_events', events); draw();
+        }));
+        tb.querySelector('#jmCalAiBtn').addEventListener('click', async () => {
+          const out = tb.querySelector('#jmCalAiOut');
+          out.textContent = 'Menelusuri arsip sejarah yang terverifikasi...';
+          try {
+            const p = `Sebutkan hanya peristiwa bersejarah NYATA yang terverifikasi (sejarah Islam, Indonesia, atau dunia) pada tanggal ${sd} ${selDt.toLocaleDateString('id-ID', { month: 'long' })} (Masehi) atau ${selH.day} ${selH.month} (Hijriyah). Cantumkan tahun dan kategori [Islam/Indonesia/Dunia]. Jika tidak yakin tanggal pastinya, katakan tidak yakin — jangan mengarang.`;
+            const res = await fetch('https://text.pollinations.ai/' + encodeURIComponent(p));
+            out.textContent = (await res.text()).slice(0, 750);
+          } catch { out.textContent = 'AI tidak tersedia saat offline.'; }
+        });
+      } else if (activeTab === 'besar') {
+        const filtered = histFilter === 'all' ? monthBig : monthBig.filter(it => it.cat === histFilter);
+        tb.innerHTML = `<div class="flex gap-1 shrink-0 pb-0.5">
+            ${[['all','Semua'],['ISLAM','Islam'],['INDONESIA','Indonesia'],['DUNIA','Dunia']].map(([k,lbl]) =>
+              `<button type="button" data-hf="${k}" class="px-2 py-0.5 rounded-full text-[9.5px] font-bold border cursor-pointer" style="background:${histFilter===k?'var(--jm-accent)':'var(--jm-card)'};color:${histFilter===k?'var(--jm-accent-text)':'var(--jm-text)'};border-color:${histFilter===k?'var(--jm-accent)':'var(--jm-border)'}">${lbl}</button>`
+            ).join('')}
+          </div>` +
+          (filtered.length ? filtered.map(ev => `<div class="jm-card p-2 rounded-xl flex items-center gap-2.5 text-[10.5px]">
+            <div class="w-9 h-9 rounded-lg flex flex-col items-center justify-center shrink-0 font-bold" style="background:var(--jm-accent);color:var(--jm-accent-text)">
+              <span class="text-[7.5px] leading-none uppercase">${view.toLocaleDateString('id-ID', { month: 'short' })}</span>
+              <span class="text-sm leading-none">${ev.d}</span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 mb-0.5">
+                <span class="text-[7.5px] font-bold px-1 rounded" style="${catStyle(ev.cat)}">${ev.cat}</span>
+                <span class="text-[8.5px] jm-muted">${esc(ev.yr)}</span>
+              </div>
+              <p class="font-bold leading-snug">${esc(ev.title)}</p>
+              <p class="text-[9px] jm-muted">${ev.hp.day} ${ev.hp.month} ${ev.hp.year} H</p>
+            </div>
+          </div>`).join('') : '<p class="text-[10.5px] jm-muted text-center py-3">Belum ada arsip terverifikasi untuk filter ini di bulan ini.</p>') +
+          `<button id="jmCalAiBtn" type="button" class="jm-btn w-full !py-1.5 !text-[10px]">✨ Cari Peristiwa Sejarah Akurat Bulan Ini (AI)</button>
+           <div id="jmCalAiOut" class="text-[10px] jm-muted leading-snug whitespace-pre-line"></div>`;
+        tb.querySelectorAll('[data-hf]').forEach(b => b.addEventListener('click', () => { histFilter = b.dataset.hf; draw(); }));
+        tb.querySelector('#jmCalAiBtn').addEventListener('click', async () => {
+          const out = tb.querySelector('#jmCalAiOut');
+          out.textContent = 'Mencari referensi sejarah akurat untuk bulan ini...';
+          try {
+            const p = `Buat daftar maksimal 8 peristiwa bersejarah NYATA yang paling terverifikasi (khususnya Islam, Indonesia, dan dunia) untuk bulan ${body.querySelector('#jmCalTitle').textContent} dan bulan Hijriyah ${hSpan}. Format: Tanggal - Peristiwa (Tahun). Hanya tulis fakta sejarah yang kamu yakin tanggal pastinya, jangan mengarang.`;
+            const res = await fetch('https://text.pollinations.ai/' + encodeURIComponent(p));
+            out.textContent = (await res.text()).slice(0, 950);
+          } catch { out.textContent = 'AI tidak tersedia saat offline.'; }
+        });
+      } else {
+        tb.innerHTML = monthFast.slice(0, 14).map(ev => `<div class="jm-card px-2.5 py-1.5 rounded-xl flex items-center justify-between text-[10.5px]">
+          <span class="font-semibold">${ev.d} ${view.toLocaleDateString('id-ID', { month: 'short' })} • ${ev.hp.day} ${ev.hp.month}</span>
+          <span class="font-bold" style="color:var(--jm-accent)">${esc(ev.title)}</span>
+        </div>`).join('');
+      }
     };
 
+    body.querySelectorAll('[data-ctab]').forEach(b => b.addEventListener('click', () => { activeTab = b.dataset.ctab; draw(); }));
     body.querySelector('#jmCalPrev').addEventListener('click', () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); draw(); });
     body.querySelector('#jmCalNext').addEventListener('click', () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); draw(); });
-    body.querySelector('#jmCalAddBtn').addEventListener('click', () => {
-      const val = body.querySelector('#jmCalEvIn').value.trim();
-      if (!val) return;
-      if (!events[selKey]) events[selKey] = [];
-      events[selKey].push(val);
-      writeStore('jm_calendar_events', events);
-      body.querySelector('#jmCalEvIn').value = '';
+    body.querySelector('#jmCalTodayBtn').addEventListener('click', () => {
+      view = new Date();
+      selKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
       draw();
     });
     draw();
+  }
+
+  // ==================== 13. JADWAL SHOLAT & KOMPAS KIBLAT (DESAIN PREMIUM ALA NU ONLINE) ====================
+  function renderSholat(body) {
+    let tab = 'jadwal';
+    const CITIES = [
+      { name: 'Pati', lat: -6.7559, lon: 111.0380 },
+      { name: 'Kudus', lat: -6.8048, lon: 110.8405 },
+      { name: 'Jepara', lat: -6.5888, lon: 110.6684 },
+      { name: 'Rembang', lat: -6.7086, lon: 111.3418 },
+      { name: 'Demak', lat: -6.8948, lon: 110.6383 },
+      { name: 'Semarang', lat: -6.9667, lon: 110.4167 },
+      { name: 'Jakarta', lat: -6.2088, lon: 106.8456 },
+      { name: 'Bandung', lat: -6.9175, lon: 107.6191 },
+      { name: 'Yogyakarta', lat: -7.7956, lon: 110.3695 },
+      { name: 'Surakarta', lat: -7.5755, lon: 110.8243 },
+      { name: 'Surabaya', lat: -7.2575, lon: 112.7521 },
+      { name: 'Malang', lat: -7.9666, lon: 112.6326 },
+      { name: 'Medan', lat: 3.5952, lon: 98.6722 },
+      { name: 'Makassar', lat: -5.1477, lon: 119.4327 },
+      { name: 'Palembang', lat: -2.9761, lon: 104.7754 },
+      { name: 'Denpasar', lat: -8.6705, lon: 115.2126 }
+    ];
+    const ICONS = {
+      Imsak: '🌙', Subuh: '🌌', Terbit: '🌅', Dhuha: '🌤️',
+      Dzuhur: '☀️', Ashar: '⛅', Maghrib: '🌇', Isya: '✨'
+    };
+    let city = readStore('jm_sholat_city', CITIES[0]);
+    let alarms = readStore('jm_sholat_alarms', { Imsak: false, Subuh: true, Dzuhur: true, Ashar: true, Maghrib: true, Isya: true });
+    let cache = readStore('jm_sholat_cache', null);
+    let isOnline = false;
+    let lastFiredKey = '';
+
+    // State kompas real-time (tanpa re-render DOM agar super mulus)
+    let compassHeading = 0;
+    let smoothHeading = 0;
+    let compassActive = false;
+    let orientHandler = null;
+    let rafId = null;
+
+    const calcQibla = (lat, lon) => {
+      const toRad = d => d * Math.PI / 180;
+      const toDeg = r => r * 180 / Math.PI;
+      const kLat = toRad(21.422487), kLon = toRad(39.826206);
+      const uLat = toRad(lat), uLon = toRad(lon);
+      const dLon = kLon - uLon;
+      const y = Math.sin(dLon);
+      const x = Math.cos(uLat) * Math.tan(kLat) - Math.sin(uLat) * Math.cos(dLon);
+      const deg = (toDeg(Math.atan2(y, x)) + 360) % 360;
+      const R = 6371;
+      const a = Math.sin((kLat - uLat) / 2) ** 2 + Math.cos(uLat) * Math.cos(kLat) * Math.sin(dLon / 2) ** 2;
+      const dist = 2 * R * Math.asin(Math.sqrt(a));
+      return { deg, dist };
+    };
+
+    const addMinutes = (hhmm, mins) => {
+      const [h, m] = String(hhmm || '00:00').split(':').map(Number);
+      const tot = ((h * 60 + m + mins) % 1440 + 1440) % 1440;
+      return `${String(Math.floor(tot / 60)).padStart(2, '0')}:${String(tot % 60).padStart(2, '0')}`;
+    };
+
+    const playChime = () => {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine'; osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.22);
+          gain.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime + i * 0.22 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.22 + 0.55);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.22);
+          osc.stop(ctx.currentTime + i * 0.22 + 0.6);
+        });
+      } catch {}
+    };
+
+    const getTimesMap = (t) => {
+      if (!t) return null;
+      const clean = (s) => String(s || '').slice(0, 5);
+      return [
+        ['Imsak', clean(t.Imsak) || addMinutes(clean(t.Fajr), -10)],
+        ['Subuh', clean(t.Fajr)],
+        ['Terbit', clean(t.Sunrise)],
+        ['Dhuha', addMinutes(clean(t.Sunrise), 28)],
+        ['Dzuhur', clean(t.Dhuhr)],
+        ['Ashar', clean(t.Asr)],
+        ['Maghrib', clean(t.Maghrib)],
+        ['Isya', clean(t.Isha)]
+      ];
+    };
+
+    const getNextPrayer = (list) => {
+      if (!list) return null;
+      const now = new Date();
+      const curMin = now.getHours() * 60 + now.getMinutes();
+      let prevMin = 0;
+      for (const [nm, tm] of list) {
+        if (nm === 'Terbit' || nm === 'Dhuha') continue;
+        const [h, m] = tm.split(':').map(Number);
+        const pm = h * 60 + m;
+        if (pm > curMin) {
+          const diffSec = (pm - curMin) * 60 - now.getSeconds();
+          const span = Math.max(1, (pm - prevMin) * 60);
+          const pct = Math.min(100, Math.max(0, Math.round((1 - diffSec / span) * 100)));
+          return { name: nm, time: tm, diffSec, pct };
+        }
+        prevMin = pm;
+      }
+      const [h, m] = (list[1][1] || '04:15').split(':').map(Number);
+      const diffSec = ((24 * 60 - curMin) + h * 60 + m) * 60 - now.getSeconds();
+      return { name: 'Subuh', time: list[1][1], diffSec, pct: 15, tomorrow: true };
+    };
+
+    const fmtCountdown = (sec) => {
+      const s = Math.max(0, Math.floor(sec));
+      const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+      return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(r).padStart(2,'0')}`;
+    };
+
+    const detachCompass = () => {
+      if (orientHandler) {
+        window.removeEventListener('deviceorientationabsolute', orientHandler, true);
+        window.removeEventListener('deviceorientation', orientHandler, true);
+        orientHandler = null;
+      }
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      compassActive = false;
+    };
+
+    const startCompass = async (qiblaDeg) => {
+      detachCompass();
+      try {
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+          const res = await DeviceOrientationEvent.requestPermission();
+          if (res !== 'granted') {
+            const st = body.querySelector('#jmQiblaLiveSt');
+            if (st) st.textContent = 'Izin sensor kompas ditolak';
+            return;
+          }
+        }
+      } catch {}
+
+      let gotEvent = false;
+      orientHandler = (ev) => {
+        let h = null;
+        if (typeof ev.webkitCompassHeading === 'number') {
+          h = ev.webkitCompassHeading;
+        } else if (ev.alpha != null) {
+          h = (360 - ev.alpha) % 360;
+        }
+        if (h == null || isNaN(h)) return;
+        gotEvent = true;
+        compassActive = true;
+        compassHeading = (h + 360) % 360;
+      };
+      window.addEventListener('deviceorientationabsolute', orientHandler, true);
+      window.addEventListener('deviceorientation', orientHandler, true);
+
+      const animate = () => {
+        if (tab !== 'kiblat') { detachCompass(); return; }
+        const ring = body.querySelector('#jmQiblaRing');
+        const needle = body.querySelector('#jmQiblaNeedle');
+        const degEl = body.querySelector('#jmQiblaLiveDeg');
+        const stEl = body.querySelector('#jmQiblaLiveSt');
+        if (ring && needle) {
+          // Shortest-angle smoothing
+          let delta = ((compassHeading - smoothHeading + 540) % 360) - 180;
+          smoothHeading = (smoothHeading + delta * 0.18 + 360) % 360;
+          const relQibla = (qiblaDeg - smoothHeading + 360) % 360;
+          ring.setAttribute('transform', `rotate(${(-smoothHeading).toFixed(2)} 100 100)`);
+          needle.setAttribute('transform', `rotate(${relQibla.toFixed(2)} 100 100)`);
+
+          const diff = Math.abs(((relQibla + 180) % 360) - 180);
+          const aligned = gotEvent && diff <= 6;
+          if (degEl) degEl.textContent = gotEvent ? `${Math.round(smoothHeading)}°` : '—';
+          if (stEl) {
+            if (!gotEvent) {
+              stEl.textContent = 'Putar tablet membentuk angka 8 untuk kalibrasi kompas';
+              stEl.style.color = 'var(--jm-muted)';
+            } else if (aligned) {
+              stEl.textContent = '✓ TEPAT MENGHADAP KIBLAT';
+              stEl.style.color = '#4ade80';
+            } else {
+              const turnDir = relQibla <= 180 ? 'kanan ↻' : 'kiri ↺';
+              stEl.textContent = `Putar ${Math.round(diff)}° ke ${turnDir}`;
+              stEl.style.color = 'var(--jm-accent)';
+            }
+          }
+        }
+        rafId = requestAnimationFrame(animate);
+      };
+      rafId = requestAnimationFrame(animate);
+    };
+
+    body.innerHTML = `<div class="jm-app p-2.5 flex flex-col gap-2 h-full overflow-y-auto thin-scroll">
+      <div class="grid grid-cols-3 p-1 rounded-xl shrink-0" style="background:var(--jm-card);border:1px solid var(--jm-border)">
+        <button data-stab="jadwal" class="py-1.5 rounded-lg text-[10.5px] font-bold transition cursor-pointer">🕌 Jadwal</button>
+        <button data-stab="kiblat" class="py-1.5 rounded-lg text-[10.5px] font-bold transition cursor-pointer">🧭 Kiblat</button>
+        <button data-stab="alarm" class="py-1.5 rounded-lg text-[10.5px] font-bold transition cursor-pointer">🔔 Alarm</button>
+      </div>
+      <div id="jmSholatContent" class="flex-1 flex flex-col gap-2 min-h-0 overflow-y-auto thin-scroll pb-1"></div>
+    </div>`;
+
+    const fetchSchedule = async () => {
+      try {
+        const url = `https://api.aladhan.com/v1/timings?latitude=${city.lat}&longitude=${city.lon}&method=20`;
+        const res = await fetch(url);
+        const j = await res.json();
+        if (!j || j.code !== 200 || !j.data) throw new Error('bad');
+        cache = {
+          cityName: city.name,
+          timings: j.data.timings,
+          hijri: j.data.date && j.data.date.hijri ? `${j.data.date.hijri.day} ${j.data.date.hijri.month.en} ${j.data.date.hijri.year} H` : '',
+          ts: new Date().toLocaleString('id-ID')
+        };
+        isOnline = true;
+        writeStore('jm_sholat_cache', cache);
+      } catch {
+        isOnline = false;
+      }
+      if (tab === 'jadwal') renderTab();
+    };
+
+    const renderTab = () => {
+      if (tab !== 'kiblat') detachCompass();
+      body.querySelectorAll('[data-stab]').forEach(b => {
+        const on = b.dataset.stab === tab;
+        b.style.background = on ? 'var(--jm-accent)' : 'transparent';
+        b.style.color = on ? 'var(--jm-accent-text)' : 'var(--jm-muted)';
+      });
+      const el = body.querySelector('#jmSholatContent');
+      if (!el) return;
+
+      if (tab === 'jadwal') {
+        const list = getTimesMap(cache && cache.timings);
+        const next = getNextPrayer(list);
+        el.innerHTML = `
+          <div class="flex items-center gap-1.5 shrink-0">
+            <select id="jmSholatCity" class="jm-input flex-1 !py-1.5 !text-[10.5px] font-semibold">
+              ${CITIES.map(c => `<option value="${esc(c.name)}" ${c.name === city.name ? 'selected' : ''}>📍 ${esc(c.name)}</option>`).join('')}
+            </select>
+            <button id="jmSholatGps" type="button" class="jm-btn !py-1.5 !px-2.5 !text-[10px]" title="Gunakan GPS">GPS</button>
+            <button id="jmSholatRef" type="button" class="jm-btn !py-1.5 !px-2.5 !text-[10px]" title="Perbarui">↻</button>
+          </div>
+
+          <div class="rounded-2xl p-3.5 text-center shrink-0 relative overflow-hidden" style="background:linear-gradient(145deg, color-mix(in srgb, var(--jm-accent) 82%, #020617), color-mix(in srgb, var(--jm-accent) 32%, #020617));color:#fff;box-shadow:0 8px 20px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.25)">
+            <div class="flex items-center justify-between text-[9px] font-bold uppercase tracking-wider opacity-90">
+              <span>${esc(city.name)} • Kemenag RI</span>
+              <span class="px-1.5 py-0.5 rounded-full bg-black/25">${!isOnline && cache ? 'OFFLINE' : '● LIVE'}</span>
+            </div>
+            <p class="text-[11px] font-semibold mt-2 opacity-90">Menuju ${next ? esc(next.name + (next.tomorrow ? ' (Besok)' : '')) : '...'}</p>
+            <p id="jmSholatCd" class="text-[32px] font-mono font-black leading-none tracking-tight mt-0.5">${next ? fmtCountdown(next.diffSec) : '--:--:--'}</p>
+            <p class="text-[10px] font-bold opacity-95 mt-1">${next ? `Pukul ${esc(next.time)} WIB` : 'Memuat...'}</p>
+            <div class="w-full h-1.5 rounded-full bg-black/25 overflow-hidden mt-2.5">
+              <div id="jmSholatBar" class="h-full rounded-full bg-white/90 transition-all" style="width:${next ? next.pct : 0}%"></div>
+            </div>
+            <p class="text-[9px] opacity-80 mt-1.5">${cache ? esc(cache.hijri) : 'Mengambil tanggal Hijriyah...'}</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5">
+            ${list ? list.map(([nm, tm]) => {
+              const isNext = next && next.name === nm && !next.tomorrow;
+              const alOn = !!alarms[nm];
+              return `<div class="rounded-xl px-2.5 py-2 flex items-center justify-between transition" style="background:${isNext ? 'color-mix(in srgb, var(--jm-accent) 20%, var(--jm-card))' : 'var(--jm-card)'};border:1px solid ${isNext ? 'var(--jm-accent)' : 'var(--jm-border)'}">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="text-sm leading-none">${ICONS[nm] || '•'}</span>
+                  <div class="min-w-0">
+                    <p class="text-[10.5px] font-bold leading-tight truncate">${nm}</p>
+                    <p class="text-[8px] jm-muted">${isNext ? 'Berikutnya' : (alOn && nm !== 'Terbit' && nm !== 'Dhuha' ? 'Alarm aktif' : '')}</p>
+                  </div>
+                </div>
+                <span class="text-[12.5px] font-mono font-extrabold shrink-0" style="color:${isNext ? 'var(--jm-accent)' : 'var(--jm-text)'}">${tm}</span>
+              </div>`;
+            }).join('') : '<p class="col-span-2 text-[10.5px] jm-muted text-center py-4">Belum ada jadwal tersimpan. Sambungkan internet sekali untuk memuat jadwal.</p>'}
+          </div>`;
+
+        el.querySelector('#jmSholatCity').addEventListener('change', (e) => {
+          const hit = CITIES.find(c => c.name === e.target.value);
+          if (hit) { city = hit; writeStore('jm_sholat_city', city); fetchSchedule(); }
+        });
+        el.querySelector('#jmSholatRef').addEventListener('click', fetchSchedule);
+        el.querySelector('#jmSholatGps').addEventListener('click', () => {
+          if (!navigator.geolocation) { safeToast('GPS tidak didukung'); return; }
+          navigator.geolocation.getCurrentPosition(pos => {
+            city = { name: 'Lokasi GPS', lat: pos.coords.latitude, lon: pos.coords.longitude };
+            writeStore('jm_sholat_city', city);
+            fetchSchedule();
+          }, () => safeToast('Izin lokasi ditolak'));
+        });
+      } else if (tab === 'kiblat') {
+        const { deg, dist } = calcQibla(city.lat, city.lon);
+        el.innerHTML = `<div class="jm-card p-3.5 rounded-2xl flex flex-col items-center gap-2 text-center">
+            <div class="w-full flex items-center justify-between text-[10px]">
+              <span class="font-bold">📍 ${esc(city.name)}</span>
+              <span class="font-mono jm-muted">±${Math.round(dist).toLocaleString('id-ID')} km</span>
+            </div>
+            <div class="relative w-52 h-52 flex items-center justify-center my-1">
+              <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-lg">
+                <defs>
+                  <radialGradient id="qbDial" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="rgba(255,255,255,0.06)"/>
+                    <stop offset="100%" stop-color="rgba(0,0,0,0.35)"/>
+                  </radialGradient>
+                </defs>
+                <circle cx="100" cy="100" r="94" fill="url(#qbDial)" stroke="var(--jm-border)" stroke-width="2.5" />
+                <circle cx="100" cy="100" r="82" fill="none" stroke="var(--jm-border)" stroke-width="1" stroke-dasharray="3 5" />
+                <g id="jmQiblaRing" transform="rotate(0 100 100)">
+                  <text x="100" y="21" text-anchor="middle" fill="#ef4444" font-size="14" font-weight="900">U</text>
+                  <text x="181" y="105" text-anchor="middle" fill="var(--jm-muted)" font-size="11.5" font-weight="800">T</text>
+                  <text x="100" y="188" text-anchor="middle" fill="var(--jm-muted)" font-size="11.5" font-weight="800">S</text>
+                  <text x="19" y="105" text-anchor="middle" fill="var(--jm-muted)" font-size="11.5" font-weight="800">B</text>
+                  <line x1="100" y1="27" x2="100" y2="35" stroke="#ef4444" stroke-width="2.5" />
+                  <line x1="173" y1="100" x2="165" y2="100" stroke="var(--jm-muted)" stroke-width="2" />
+                  <line x1="100" y1="173" x2="100" y2="165" stroke="var(--jm-muted)" stroke-width="2" />
+                  <line x1="27" y1="100" x2="35" y2="100" stroke="var(--jm-muted)" stroke-width="2" />
+                </g>
+                <g id="jmQiblaNeedle" transform="rotate(${deg.toFixed(1)} 100 100)">
+                  <polygon points="100,26 90,100 110,100" fill="var(--jm-accent)" />
+                  <rect x="93" y="38" width="14" height="14" rx="2" fill="#09090b" stroke="#fbbf24" stroke-width="1.5" />
+                  <polygon points="100,158 94,100 106,100" fill="var(--jm-muted)" opacity="0.35" />
+                  <circle cx="100" cy="100" r="7" fill="var(--jm-accent)" stroke="#fff" stroke-width="1.5" />
+                </g>
+              </svg>
+            </div>
+            <div class="grid grid-cols-2 gap-2 w-full">
+              <div class="p-2 rounded-xl border border-white/10" style="background:rgba(0,0,0,0.2)">
+                <p class="text-[8.5px] jm-muted uppercase font-bold">Sudut Kiblat</p>
+                <p class="text-sm font-mono font-extrabold" style="color:var(--jm-accent)">${deg.toFixed(1)}°</p>
+              </div>
+              <div class="p-2 rounded-xl border border-white/10" style="background:rgba(0,0,0,0.2)">
+                <p class="text-[8.5px] jm-muted uppercase font-bold">Arah Perangkat</p>
+                <p id="jmQiblaLiveDeg" class="text-sm font-mono font-extrabold">—</p>
+              </div>
+            </div>
+            <p id="jmQiblaLiveSt" class="text-[11px] font-extrabold mt-0.5">Mengaktifkan sensor kompas...</p>
+            <p class="text-[8.5px] jm-muted leading-snug">Pegang tablet mendatar lalu putar hingga jarum 🕋 berwarna tepat menunjuk lurus ke atas.</p>
+          </div>`;
+        startCompass(deg);
+      } else {
+        const list = getTimesMap(cache && cache.timings) || [];
+        const timeLookup = Object.fromEntries(list);
+        const keys = ['Imsak', 'Subuh', 'Dzuhur', 'Ashar', 'Maghrib', 'Isya'];
+        const activeCount = keys.filter(k => alarms[k]).length;
+        el.innerHTML = `<div class="rounded-2xl p-3 flex items-center justify-between" style="background:linear-gradient(135deg, color-mix(in srgb, var(--jm-accent) 30%, var(--jm-card)), var(--jm-card));border:1px solid var(--jm-border)">
+            <div>
+              <p class="text-xs font-extrabold">Pengingat Waktu Sholat</p>
+              <p class="text-[9.5px] jm-muted mt-0.5">${activeCount} dari ${keys.length} pengingat aktif</p>
+            </div>
+            <button id="jmAlarmTest" type="button" class="jm-btn-accent !py-1.5 !px-3 !text-[10.5px] shrink-0">🔔 Tes</button>
+          </div>
+          <div class="space-y-1.5">
+            ${keys.map(k => {
+              const on = !!alarms[k];
+              const tm = timeLookup[k] || '--:--';
+              return `<div class="jm-card px-3 py-2.5 rounded-2xl flex items-center justify-between transition" style="border-color:${on ? 'var(--jm-accent)' : 'var(--jm-border)'}">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-8 h-8 rounded-xl inline-flex items-center justify-center text-base" style="background:${on ? 'color-mix(in srgb, var(--jm-accent) 22%, transparent)' : 'rgba(148,163,184,0.12)'}">${ICONS[k]}</span>
+                  <div>
+                    <p class="text-[12px] font-bold leading-tight">${k}</p>
+                    <p class="text-[10px] font-mono jm-muted">${tm} WIB</p>
+                  </div>
+                </div>
+                <button type="button" data-alm="${k}" class="w-11 h-6 rounded-full p-0.5 transition-all cursor-pointer flex items-center" style="background:${on ? 'var(--jm-accent)' : 'rgba(148,163,184,0.28)'}">
+                  <span class="w-5 h-5 rounded-full bg-white shadow transition-transform" style="transform:translateX(${on ? '20px' : '0px'})"></span>
+                </button>
+              </div>`;
+            }).join('')}
+          </div>
+          <p class="text-[8.5px] jm-muted text-center px-2 leading-snug">Alarm berbunyi otomatis selama aplikasi/launcher aktif dibuka.</p>`;
+
+        el.querySelectorAll('[data-alm]').forEach(btn => btn.addEventListener('click', () => {
+          const k = btn.dataset.alm;
+          alarms[k] = !alarms[k];
+          writeStore('jm_sholat_alarms', alarms);
+          if (alarms[k] && 'Notification' in window && Notification.permission === 'default') {
+            try { Notification.requestPermission(); } catch {}
+          }
+          safeToast(`Alarm ${k} ${alarms[k] ? 'aktif' : 'nonaktif'}`);
+          renderTab();
+        }));
+        el.querySelector('#jmAlarmTest').addEventListener('click', () => {
+          playChime(); safeToast('Tes suara alarm pengingat sholat');
+        });
+      }
+    };
+
+    const tickIv = setInterval(() => {
+      const list = getTimesMap(cache && cache.timings);
+      if (!list) return;
+      const next = getNextPrayer(list);
+      const cdEl = body.querySelector('#jmSholatCd');
+      const barEl = body.querySelector('#jmSholatBar');
+      if (cdEl && next) cdEl.textContent = fmtCountdown(next.diffSec);
+      if (barEl && next) barEl.style.width = `${next.pct}%`;
+
+      const now = new Date();
+      const hhmm = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      const dayKey = `${now.toDateString()}-${hhmm}`;
+      if (now.getSeconds() === 0 && lastFiredKey !== dayKey) {
+        for (const [nm, tm] of list) {
+          if (alarms[nm] && tm === hhmm) {
+            lastFiredKey = dayKey;
+            playChime();
+            safeToast(`Waktunya ${nm} (${tm}) • ${city.name}`);
+            try { if ('Notification' in window && Notification.permission === 'granted') new Notification(`Waktu ${nm} (${tm})`, { body: `Jadwal Sholat ${city.name}` }); } catch {}
+          }
+        }
+      }
+    }, 1000);
+
+    registerCleanup(body, () => { clearInterval(tickIv); detachCompass(); });
+    body.querySelectorAll('[data-stab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.stab; renderTab(); }));
+    renderTab();
+    fetchSchedule();
   }
 
   window.JarvisMiniApps = {
@@ -3478,11 +4834,12 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
     unduhan: renderUnduhan,
     colornote: renderColorNote,
     jam: renderJam,
-    kalender: renderKalender
+    kalender: renderKalender,
+    sholat: renderSholat
   };
 })();
 
-  </script>
+</script>
   <script>
     const STORAGE_KEY = 'jarvis_dual_mode_os_v1';
     const FONT_PRESETS = [
@@ -3694,7 +5051,7 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
     }
 
     function clearSnapClasses(el) {
-      el.classList.remove('win-fullscreen', 'win-float-center', 'win-snap-left', 'win-snap-center', 'win-snap-right');
+      el.classList.remove('win-fullscreen', 'win-snap-left', 'win-snap-left-full', 'win-snap-left-top', 'win-snap-left-bottom', 'win-snap-left-half', 'win-snap-center', 'win-snap-right', 'win-snap-right-full', 'win-snap-right-top', 'win-snap-right-bottom', 'win-snap-right-half');
       el.style.left = ''; el.style.top = ''; el.style.width = ''; el.style.height = '';
     }
 
@@ -3704,7 +5061,37 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
       });
     }
 
+    function syncSplitVarsFromMainGrid() {
+      const grid = document.querySelector('main > div');
+      const header = document.querySelector('header');
+      const taskbar = document.getElementById('mainTaskbar');
+      if (!grid || window.innerWidth < 1024) return;
+      const cols = Array.from(grid.children).filter(el => el.tagName === 'ASIDE' || el.tagName === 'SECTION');
+      if (cols.length < 3) return;
+      const rL = cols[0].getBoundingClientRect();
+      const rC = cols[1].getBoundingClientRect();
+      const rR = cols[2].getBoundingClientRect();
+      if (rL.width < 120 || rC.width < 200 || rR.width < 120) return;
+      const topEdge = Math.max(header ? header.getBoundingClientRect().bottom + 6 : 56, Math.round(rL.top));
+      const botEdge = taskbar ? Math.min(window.innerHeight - 8, taskbar.getBoundingClientRect().top - 8) : (window.innerHeight - 58);
+      const totalH = Math.max(260, Math.round(botEdge - topEdge));
+      const halfH = Math.max(120, Math.floor((totalH - 8) / 2));
+      const root = document.documentElement.style;
+      root.setProperty('--split-top', Math.round(topEdge) + 'px');
+      root.setProperty('--split-height', totalH + 'px');
+      root.setProperty('--split-half-height', halfH + 'px');
+      root.setProperty('--split-left-x', Math.round(rL.left) + 'px');
+      root.setProperty('--split-left-w', Math.round(rL.width) + 'px');
+      root.setProperty('--split-center-x', Math.round(rC.left) + 'px');
+      root.setProperty('--split-center-w', Math.round(rC.width) + 'px');
+      root.setProperty('--split-right-x', Math.round(rR.left) + 'px');
+      root.setProperty('--split-right-w', Math.round(rR.width) + 'px');
+    }
+    window.addEventListener('resize', () => { try { syncSplitVarsFromMainGrid(); } catch {} });
+    setTimeout(() => { try { syncSplitVarsFromMainGrid(); } catch {} }, 120);
+
     function applyWindowMode(id, mode) {
+      syncSplitVarsFromMainGrid();
       const m = winMeta.get(id);
       if (!m) return;
       m.mode = mode;
@@ -3717,6 +5104,26 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
         m.el.classList.add('win-fullscreen');
         activeWinId = id;
         showTaskbar(true);
+      } else if (mode === 'left-top') {
+        m.el.classList.add('win-snap-left-top');
+        activeWinId = id;
+        showTaskbar(false);
+      } else if (mode === 'left-bottom') {
+        m.el.classList.add('win-snap-left-bottom');
+        activeWinId = id;
+        showTaskbar(false);
+      } else if (mode === 'right-full') {
+        m.el.classList.add('win-snap-right-full');
+        activeWinId = id;
+        showTaskbar(false);
+      } else if (mode === 'right-top') {
+        m.el.classList.add('win-snap-right-top');
+        activeWinId = id;
+        showTaskbar(false);
+      } else if (mode === 'right-bottom') {
+        m.el.classList.add('win-snap-right-bottom');
+        activeWinId = id;
+        showTaskbar(false);
       } else if (mode === 'left-full') {
         m.el.classList.add('win-snap-left-full');
         activeWinId = id;
@@ -3791,6 +5198,19 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
 
     window.launchApp = launchApp;
     function launchApp(app) {
+      if (app.builtin && app.builtin !== 'keamanan' && !app._unlocked) {
+        try {
+          const pin = JSON.parse(localStorage.getItem('jm_sec_pin') || '""');
+          const locked = JSON.parse(localStorage.getItem('jm_locked_apps') || '[]');
+          if (pin && Array.isArray(locked) && locked.includes(app.builtin)) {
+            const entered = prompt(`🔒 "${app.name}" terkunci. Masukkan PIN untuk membuka:`);
+            if (entered !== String(pin)) {
+              toast('PIN salah! Aplikasi tetap terkunci.');
+              return;
+            }
+          }
+        } catch (e) {}
+      }
       if (openWins.has(app.id)) {
         const m = winMeta.get(app.id);
         if (m) {
@@ -3820,11 +5240,14 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
             <span class="font-hud text-[11px] font-bold text-white truncate tracking-wider">${esc(app.name)}</span>
           </div>
           <div class="flex items-center gap-1 shrink-0">
-            <button type="button" data-toggle-half title="Minimize 50% / Penuh Split Kiri" class="snap-pill px-1.5 py-0.5 rounded border border-cyan-400/35 bg-white/5 hover:bg-cyan-500/20 text-[9px] font-bold gold-text transition">50%</button>
-            <button type="button" data-snap="left" title="Tempel Kiri (24%)" class="snap-pill px-1.5 py-0.5 rounded border border-cyan-400/30 bg-white/5 hover:bg-cyan-500/20 text-[10px] accent-text transition">◧</button>
-            <button type="button" data-snap="center" title="Tengah Utama (50%)" class="snap-pill px-1.5 py-0.5 rounded border border-cyan-400/30 bg-white/5 hover:bg-cyan-500/20 text-[10px] gold-text transition">▣</button>
-            <button type="button" data-snap="right" title="Tempel Kanan (24%)" class="snap-pill px-1.5 py-0.5 rounded border border-cyan-400/30 bg-white/5 hover:bg-cyan-500/20 text-[10px] accent-text transition">◨</button>
-            <button type="button" data-snap="fullscreen" title="Layar Penuh" class="snap-pill px-1.5 py-0.5 rounded border border-cyan-400/30 bg-white/5 hover:bg-cyan-500/20 text-[10px] text-white transition">▢</button>
+            <button type="button" data-snap="left-full" title="Kiri 100%" class="snap-pill px-1 py-0.5 rounded border border-cyan-400/30 bg-white/5 hover:bg-cyan-500/20 text-[8.5px] font-bold accent-text transition">L</button>
+            <button type="button" data-snap="left-top" title="Kiri Atas 50%" class="snap-pill px-1 py-0.5 rounded border border-cyan-400/30 bg-white/5 hover:bg-cyan-500/20 text-[8.5px] accent-text transition">L↑</button>
+            <button type="button" data-snap="left-bottom" title="Kiri Bawah 50%" class="snap-pill px-1 py-0.5 rounded border border-cyan-400/30 bg-white/5 hover:bg-cyan-500/20 text-[8.5px] accent-text transition">L↓</button>
+            <button type="button" data-snap="center" title="Tengah (Ikuti Kotak Utama)" class="snap-pill px-1 py-0.5 rounded border border-cyan-400/30 bg-white/5 hover:bg-cyan-500/20 text-[9px] gold-text transition">▣</button>
+            <button type="button" data-snap="right-top" title="Kanan Atas 50%" class="snap-pill px-1 py-0.5 rounded border border-cyan-400/30 bg-white/5 hover:bg-cyan-500/20 text-[8.5px] accent-text transition">R↑</button>
+            <button type="button" data-snap="right-bottom" title="Kanan Bawah 50%" class="snap-pill px-1 py-0.5 rounded border border-cyan-400/30 bg-white/5 hover:bg-cyan-500/20 text-[8.5px] accent-text transition">R↓</button>
+            <button type="button" data-snap="right-full" title="Kanan 100%" class="snap-pill px-1 py-0.5 rounded border border-cyan-400/30 bg-white/5 hover:bg-cyan-500/20 text-[8.5px] font-bold accent-text transition">R</button>
+            <button type="button" data-snap="fullscreen" title="Layar Penuh" class="snap-pill px-1 py-0.5 rounded border border-cyan-400/30 bg-white/5 hover:bg-cyan-500/20 text-[9px] text-white transition">▢</button>
             ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="Buka Tab Baru" class="p-1 rounded hover:bg-white/10 text-slate-300"><i data-lucide="external-link" class="w-3.5 h-3.5"></i></a>` : ''}
             <button type="button" data-close title="Tutup" class="p-1 rounded hover:bg-rose-500/80 text-slate-300 hover:text-white"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
           </div>
@@ -3877,7 +5300,7 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
       makeDraggable(win, win.querySelector('[data-drag-handle]'), app.id);
       layer.appendChild(win);
       openWins.set(app.id, win);
-      const initMode = app.builtin ? 'left-full' : 'fullscreen';
+      const initMode = app.forceMode || (app.builtin ? 'left-full' : 'fullscreen');
       winMeta.set(app.id, { app, el: win, mode: initMode, hidden: false });
       applyWindowMode(app.id, initMode);
       showTaskbar(initMode === 'fullscreen');
@@ -4953,7 +6376,7 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
 
     // ==================== DIAGNOSTIK 3D: STORAGE, SIGNAL & SPECS ====================
     const SPECS_KEY = 'jarvis_tablet_specs_v1';
-    const DRAWER_KEY = 'jarvis_menu_utama_cats_v2';
+    const DRAWER_KEY = 'jarvis_menu_utama_cats_v6';
 
     let customSpecs = {};
     try { customSpecs = JSON.parse(localStorage.getItem(SPECS_KEY) || '{}') || {}; } catch { customSpecs = {}; }
@@ -5159,7 +6582,7 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
         items: [
           { name: 'Cuaca', icon: '🌤️', bg: '#2563eb', url: '', builtin: 'cuaca' },
           { name: 'Kalkulator', icon: '🧮', bg: '#334155', url: '', builtin: 'kalkulator' },
-          { name: 'Kamera', icon: '📷', bg: '#0f172a', url: '', builtin: 'kamera' },
+          { name: 'Sholat & Kiblat', icon: '🕌', bg: '#059669', url: '', builtin: 'sholat' },
           { name: 'Keamanan', icon: '🛡️', bg: '#16a34a', url: '', builtin: 'keamanan' },
           { name: 'Kontak', icon: '👤', bg: '#0284c7', url: '', builtin: 'kontak' },
           { name: 'Message', icon: '💬', bg: '#0ea5e9', url: '', builtin: 'message' },
@@ -5174,14 +6597,32 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
       google: {
         title: 'Google Grup',
         items: [
+          // Halaman 1/2 — Harian & Utama (12 ikon)
           { name: 'Drive', icon: '📁', bg: '#16a34a', url: 'https://drive.google.com' },
           { name: 'Gmail', icon: '📧', bg: '#dc2626', url: 'https://mail.google.com' },
           { name: 'Docs', icon: '📄', bg: '#2563eb', url: 'https://docs.google.com' },
           { name: 'Sheets', icon: '📈', bg: '#059669', url: 'https://sheets.google.com' },
-          { name: 'Maps', icon: '🗺️', bg: '#0d9488', url: 'https://maps.google.com' },
+          { name: 'Meet', icon: '📹', bg: '#0d9488', url: 'https://meet.google.com' },
+          { name: 'Photos', icon: '🖼️', bg: '#db2777', url: 'https://photos.google.com' },
+          { name: 'Maps', icon: '🗺️', bg: '#0f766e', url: 'https://maps.google.com' },
           { name: 'YouTube', icon: '▶️', bg: '#ef4444', url: 'https://www.youtube.com' },
-          { name: 'Kalender', icon: '📅', bg: '#0284c7', url: 'https://calendar.google.com' },
-          { name: 'Translate', icon: '🌐', bg: '#3b82f6', url: 'https://translate.google.com' }
+          { name: 'Translate', icon: '🌐', bg: '#3b82f6', url: 'https://translate.google.com' },
+          { name: 'Classroom', icon: '🎓', bg: '#15803d', url: 'https://classroom.google.com' },
+          { name: 'Forms', icon: '📝', bg: '#7c3aed', url: 'https://forms.google.com' },
+          { name: 'Scholar', icon: '🔎', bg: '#1d4ed8', url: 'https://scholar.google.com' },
+          // Halaman 2/2 — Dev, Riset & Kreator (12 ikon)
+          { name: 'Apps Script', icon: '⚡', bg: '#0284c7', url: 'https://script.google.com' },
+          { name: 'AppSheet', icon: '📲', bg: '#0891b2', url: 'https://www.appsheet.com' },
+          { name: 'Sites', icon: '🕸️', bg: '#4f46e5', url: 'https://sites.google.com' },
+          { name: 'Colab', icon: '💻', bg: '#ea580c', url: 'https://colab.research.google.com' },
+          { name: 'Books', icon: '📚', bg: '#0369a1', url: 'https://books.google.com' },
+          { name: 'Looker', icon: '📊', bg: '#2563eb', url: 'https://lookerstudio.google.com' },
+          { name: 'Fonts', icon: '🔤', bg: '#334155', url: 'https://fonts.google.com' },
+          { name: 'YT Studio', icon: '🎬', bg: '#b91c1c', url: 'https://studio.youtube.com' },
+          { name: 'Blogger', icon: '✍️', bg: '#d97706', url: 'https://www.blogger.com' },
+          { name: 'Trends', icon: '📈', bg: '#0d9488', url: 'https://trends.google.com' },
+          { name: 'Earth', icon: '🌍', bg: '#0f766e', url: 'https://earth.google.com' },
+          { name: 'News', icon: '📰', bg: '#1e40af', url: 'https://news.google.com' }
         ]
       },
       islamic: {
@@ -5254,7 +6695,9 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
 
     let activeCatKey = 'peralatan';
     let drawerEditMode = false;
+    let drawerPage = 0;
 
+    window.renderMenuUtamaDrawer = renderMenuUtamaDrawer;
     function renderMenuUtamaDrawer() {
       const cat = TOP_CATEGORIES[activeCatKey] || TOP_CATEGORIES.peralatan;
       document.querySelectorAll('[data-top-cat]').forEach(b => b.classList.toggle('active', b.dataset.topCat === activeCatKey));
@@ -5263,8 +6706,26 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
       const grid = document.getElementById('menuUtamaAppGrid');
       if (!grid) return;
 
+      const totalPages = Math.max(1, Math.ceil(cat.items.length / 12));
+      if (drawerPage >= totalPages) drawerPage = 0;
+      if (drawerPage < 0) drawerPage = totalPages - 1;
+      const offset = drawerPage * 12;
+
       titleEl.textContent = cat.title;
-      countEl.textContent = Math.min(12, cat.items.length);
+      const ratioEl = document.getElementById('drawerCatRatio');
+      if (ratioEl) ratioEl.innerHTML = `<span id="drawerCatCount">${cat.items.length}</span>/${totalPages * 12}`;
+      const pagerEl = document.getElementById('drawerPager');
+      const pageLbl = document.getElementById('drawerPageLbl');
+      if (pagerEl && pageLbl) {
+        if (totalPages > 1) {
+          pagerEl.classList.remove('hidden');
+          pagerEl.classList.add('flex');
+          pageLbl.textContent = `${drawerPage + 1}/${totalPages}`;
+        } else {
+          pagerEl.classList.add('hidden');
+          pagerEl.classList.remove('flex');
+        }
+      }
 
       const editBtn = document.getElementById('toggleDrawerEditBtn');
       if (editBtn) {
@@ -5272,11 +6733,12 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
         editBtn.classList.toggle('text-amber-300', drawerEditMode);
       }
 
-      const items = cat.items.slice(0, 12);
+      const items = cat.items.slice(offset, offset + 12);
       let html = '';
       for (let i = 0; i < 12; i++) {
         if (i < items.length) {
           const item = items[i];
+          const realIdx = offset + i;
           const bg = item.bg || '#0284c7';
           let nativeIconUri = item.iconImg || '';
           if (!nativeIconUri && typeof item.url === 'string' && item.url.startsWith('pkg:') && window.AndroidLauncher && typeof window.AndroidLauncher.getAppIcon === 'function') {
@@ -5290,7 +6752,7 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
             : `background: linear-gradient(145deg, ${bg}, ${bg}cc);`;
           html += `
             <div class="relative flex flex-col items-center justify-center min-w-0">
-              <button type="button" data-drawer-launch="${i}" class="android-app-btn flex flex-col items-center gap-0.5 w-full focus:outline-none">
+              <button type="button" data-drawer-launch="${realIdx}" class="android-app-btn flex flex-col items-center gap-0.5 w-full focus:outline-none">
                 <div class="android-icon-frame w-7 h-7 xl:w-8 xl:h-8 rounded-[9px] flex items-center justify-center p-0.5">
                   <div class="android-app-badge w-full h-full rounded-[8px] flex items-center justify-center text-sm xl:text-base overflow-hidden" style="${badgeStyle}">
                     ${badgeInner}
@@ -5298,7 +6760,7 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
                 </div>
                 <span class="text-[7px] xl:text-[7.5px] text-slate-100 leading-none text-center truncate w-full px-0.5">${esc(item.name)}</span>
               </button>
-              ${drawerEditMode ? `<button type="button" data-drawer-del="${i}" title="Hapus" class="absolute -top-1 -right-0.5 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center shadow">×</button>` : ''}
+              ${drawerEditMode ? `<button type="button" data-drawer-del="${realIdx}" title="Hapus" class="absolute -top-1 -right-0.5 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center shadow">×</button>` : ''}
             </div>`;
         } else {
           html += `
@@ -5317,7 +6779,13 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
           if (drawerEditMode) return;
           const idx = Number(btn.dataset.drawerLaunch);
           const item = cat.items[idx];
-          if (item) launchApp({ id: item.builtin ? `builtin-${item.builtin}` : `cat-${activeCatKey}-${idx}`, name: item.name, url: item.url, icon: item.icon, builtin: item.builtin });
+          if (item) {
+            if (!item.builtin && item.url && /google\.com|youtube\.com|appsheet\.com|blogger\.com/i.test(item.url) && typeof window.openPkFloatingBrowser === 'function') {
+              window.openPkFloatingBrowser(item.url);
+            } else {
+              launchApp({ id: item.builtin ? `builtin-${item.builtin}` : `cat-${activeCatKey}-${idx}`, name: item.name, url: item.url, icon: item.icon, builtin: item.builtin });
+            }
+          }
         });
       });
       grid.querySelectorAll('[data-drawer-del]').forEach(btn => {
@@ -5335,8 +6803,15 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
       });
     }
 
+
+    const dPrev = document.getElementById('drawerPrevBtn');
+    const dNext = document.getElementById('drawerNextBtn');
+    if (dPrev) dPrev.addEventListener('click', () => { drawerPage--; renderMenuUtamaDrawer(); });
+    if (dNext) dNext.addEventListener('click', () => { drawerPage++; renderMenuUtamaDrawer(); });
+
     function openTopCategory(catKey) {
       if (!TOP_CATEGORIES[catKey]) return;
+      drawerPage = 0;
       activeCatKey = catKey;
       drawerEditMode = false;
       renderMenuUtamaDrawer();
@@ -6812,7 +8287,7 @@ function renderHyperLeftList() {
     };
 
 
-  </script>
+</script>
 
 </body>
 </html>
