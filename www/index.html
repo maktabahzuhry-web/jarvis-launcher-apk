@@ -3313,7 +3313,7 @@
       } else {
         state.apps.push({ id: `app-${Date.now()}`, name, url, icon });
       }
-      saveState(); closeAppModal(); renderShortcuts(); toast(`Shortcut "${name}" disimpan`);
+      saveState(); window.__pickedNativeIcon = ''; closeAppModal(); renderShortcuts(); toast(`Shortcut "${name}" disimpan`);
     });
 
     // ==================== DIAGNOSTIK 3D: STORAGE, SIGNAL & SPECS ====================
@@ -3637,12 +3637,22 @@
         if (i < items.length) {
           const item = items[i];
           const bg = item.bg || '#0284c7';
+          let nativeIconUri = item.iconImg || '';
+          if (!nativeIconUri && typeof item.url === 'string' && item.url.startsWith('pkg:') && window.AndroidLauncher && typeof window.AndroidLauncher.getAppIcon === 'function') {
+            try { nativeIconUri = window.AndroidLauncher.getAppIcon(item.url.slice(4).trim()) || ''; } catch (e) {}
+          }
+          const badgeInner = nativeIconUri && nativeIconUri.startsWith('data:image/')
+            ? `<img src="${nativeIconUri}" alt="" class="w-full h-full object-contain rounded-[7px]" />`
+            : esc(item.icon || '📱');
+          const badgeStyle = nativeIconUri && nativeIconUri.startsWith('data:image/')
+            ? 'background: transparent;'
+            : `background: linear-gradient(145deg, ${bg}, ${bg}cc);`;
           html += `
             <div class="relative flex flex-col items-center justify-center min-w-0">
               <button type="button" data-drawer-launch="${i}" class="android-app-btn flex flex-col items-center gap-0.5 w-full focus:outline-none">
                 <div class="android-icon-frame w-7 h-7 xl:w-8 xl:h-8 rounded-[9px] flex items-center justify-center p-0.5">
-                  <div class="android-app-badge w-full h-full rounded-[8px] flex items-center justify-center text-sm xl:text-base" style="background: linear-gradient(145deg, ${bg}, ${bg}cc);">
-                    ${esc(item.icon || '📱')}
+                  <div class="android-app-badge w-full h-full rounded-[8px] flex items-center justify-center text-sm xl:text-base overflow-hidden" style="${badgeStyle}">
+                    ${badgeInner}
                   </div>
                 </div>
                 <span class="text-[7px] xl:text-[7.5px] text-slate-100 leading-none text-center truncate w-full px-0.5">${esc(item.name)}</span>
@@ -3729,7 +3739,7 @@
         toast(`Slot ${cat.title} sudah penuh (12/12)`);
         return;
       }
-      cat.items.push({ name, url, icon, bg });
+      cat.items.push({ name, url, icon, bg, iconImg: (window.__pickedNativeIcon || '') }); window.__pickedNativeIcon = '';
       saveDrawerCategories();
       activeCatKey = catKey;
       closeAppModal();
@@ -4626,18 +4636,31 @@
           listEl.innerHTML = '<p class="col-span-2 text-center text-[10px] text-slate-400 py-2">Tidak ada aplikasi cocok.</p>';
           return;
         }
-        listEl.innerHTML = items.map((a, i) => `
+        listEl.innerHTML = items.map((a) => {
+          let iconHtml = '<span class="w-5 h-5 rounded-md bg-white/10 inline-flex items-center justify-center text-[10px] shrink-0">📱</span>';
+          if (window.AndroidLauncher && typeof window.AndroidLauncher.getAppIcon === 'function') {
+            const uri = window.AndroidLauncher.getAppIcon(a.pkg);
+            if (uri && uri.startsWith('data:image/')) {
+              iconHtml = `<img src="${uri}" alt="" class="w-5 h-5 rounded-md object-contain shrink-0" />`;
+            }
+          }
+          return `
           <button type="button" data-pick-pkg="${a.pkg}" data-pick-name="${a.name.replace(/"/g, '&quot;')}"
-            class="px-2 py-1.5 rounded-lg border border-cyan-400/25 bg-white/5 hover:bg-cyan-500/20 text-left text-[10px] text-white truncate transition">
-            ${a.name}
-          </button>`).join('');
+            class="px-2 py-1.5 rounded-lg border border-cyan-400/25 bg-white/5 hover:bg-cyan-500/20 flex items-center gap-1.5 text-left text-[10px] text-white truncate transition">
+            ${iconHtml}<span class="truncate">${a.name}</span>
+          </button>`;
+        }).join('');
         listEl.querySelectorAll('[data-pick-pkg]').forEach(b => {
           b.addEventListener('click', () => {
             const nf = document.getElementById('afName');
             const uf = document.getElementById('afUrl');
             if (nf) nf.value = b.dataset.pickName.slice(0, 20);
             if (uf) uf.value = 'pkg:' + b.dataset.pickPkg;
-            toast(`Dipilih: ${b.dataset.pickName} — tekan Simpan`);
+            if (window.AndroidLauncher && typeof window.AndroidLauncher.getAppIcon === 'function') {
+              const uri = window.AndroidLauncher.getAppIcon(b.dataset.pickPkg);
+              if (uri) window.__pickedNativeIcon = uri;
+            }
+            toast(`Dipilih: ${b.dataset.pickName} (ikon asli) — tekan Simpan`);
           });
         });
       }
@@ -4687,6 +4710,72 @@
         return _origLaunchApp.apply(this, arguments);
       };
     }
+
+
+    /* === NATIVE ANDROID ICON REPLACEMENT FOR MENU UTAMA === */
+    (function initNativeIconObserver() {
+      if (!window.AndroidLauncher || typeof window.AndroidLauncher.getAppIcon !== 'function') return;
+      const iconCache = {};
+      function applyRealIcons() {
+        if (typeof state !== 'object' || !state || !Array.isArray(state.apps)) return;
+        document.querySelectorAll('[data-app-id], .app-tile').forEach(el => {
+          const aid = el.getAttribute('data-app-id');
+          const app = aid ? state.apps.find(x => x.id === aid) : null;
+          if (!app || typeof app.url !== 'string' || !app.url.startsWith('pkg:')) return;
+          const pkg = app.url.slice(4).trim();
+          if (!(pkg in iconCache)) iconCache[pkg] = window.AndroidLauncher.getAppIcon(pkg) || '';
+          const uri = iconCache[pkg];
+          if (!uri) return;
+          const box = el.querySelector('.app-icon-box, .w-11, .w-10, .w-12');
+          if (box && !box.querySelector('img[data-native-icon]')) {
+            box.innerHTML = `<img data-native-icon="1" src="${uri}" alt="" class="w-full h-full object-contain rounded-lg" />`;
+          }
+        });
+      }
+      setInterval(applyRealIcons, 900);
+    })();
+
+
+    /* === PUSAT KREATOR v4 NATIVE BRIDGE HOOKS === */
+    window.syncPkNativeDownloads = function() {
+      try {
+        if (window.AndroidLauncher && typeof window.AndroidLauncher.getNativeDownloads === 'function') {
+          window.__pkNativeDownloads = JSON.parse(window.AndroidLauncher.getNativeDownloads() || '[]');
+        }
+      } catch (e) {}
+    };
+    window.openPkFloatingBrowser = function(url) {
+      const target = String(url || 'https://www.google.com').trim();
+      if (window.AndroidLauncher && typeof window.AndroidLauncher.openOwnBrowser === 'function') {
+        window.AndroidLauncher.openOwnBrowser(target);
+        return true;
+      }
+      return false;
+    };
+    window.openPkSafeLogin = function(url) {
+      const target = String(url || 'https://github.com/login').trim();
+      if (window.AndroidLauncher && typeof window.AndroidLauncher.openInAppBrowser === 'function') {
+        window.AndroidLauncher.openInAppBrowser(target);
+        return true;
+      }
+      window.open(target, '_blank', 'noopener');
+      return false;
+    };
+    window.openPkDownloadsFolder = function() {
+      if (window.AndroidLauncher && typeof window.AndroidLauncher.openDownloadsFolder === 'function') {
+        return window.AndroidLauncher.openDownloadsFolder();
+      }
+      toast('Folder Downloads/PusatKreator tersedia di dalam APK.');
+      return false;
+    };
+    window.listPkDeviceFiles = function() {
+      try {
+        if (window.AndroidLauncher && typeof window.AndroidLauncher.listDeviceDownloads === 'function') {
+          return JSON.parse(window.AndroidLauncher.listDeviceDownloads() || '[]');
+        }
+      } catch (e) {}
+      return [];
+    };
 
 </script>
 
