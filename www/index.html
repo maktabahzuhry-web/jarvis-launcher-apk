@@ -911,6 +911,35 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
   box-shadow: 0 1px 0 rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.15);
 }
 
+
+/* ===== SKALA BACA GLOBAL & IKON LEBIH BESAR ===== */
+html {
+  font-size: 17px;
+}
+@media (max-width: 1200px) {
+  html { font-size: 16.5px; }
+}
+.android-icon-frame {
+  width: 2.35rem !important;
+  height: 2.35rem !important;
+  border-radius: 11px !important;
+}
+.android-app-badge img {
+  width: 1.35rem !important;
+  height: 1.35rem !important;
+}
+.android-app-btn > span {
+  font-size: 0.56rem !important;
+  line-height: 1.15 !important;
+  margin-top: 2px;
+  font-weight: 600;
+}
+.android-empty-slot {
+  width: 2.35rem !important;
+  height: 2.35rem !important;
+  border-radius: 11px !important;
+}
+
 </style>
   <style>
 /* =====================================================================
@@ -939,6 +968,119 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
     body[data-theme="jarvis"][data-submode="dark"] .cat-btn-3d {
       border-color: rgba(56, 189, 248, 0.42);
       background: linear-gradient(180deg, rgba(6, 22, 48, 0.92), rgba(2, 8, 22, 0.96));
+    }
+
+
+    /* JARVIS TERANG / DAYLIGHT — 180° BERLAWANAN DARI GELAP (Platinum Frost Glass HUD) */
+    body[data-theme="jarvis"][data-submode="normal"],
+    body[data-theme="jarvis"][data-submode="light"] {
+      --accent: #0284c7;
+      --gold: #b45309;
+      --panel-bg: rgba(255, 255, 255, 0.86);
+      --panel-border: rgba(2, 132, 199, 0.32);
+      color: #0b2239;
+    }
+    body[data-theme="jarvis"][data-submode="normal"] .atmosphere,
+    body[data-theme="jarvis"][data-submode="light"] .atmosphere {
+      background:
+        radial-gradient(circle at 50% 40%, rgba(14, 165, 233, 0.16), transparent 55%),
+        radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.22), transparent 44%),
+        radial-gradient(circle at 88% 82%, rgba(251, 191, 36, 0.14), transparent 42%),
+        linear-gradient(155deg, #f8fbff 0%, #e4f0fb 50%, #d5e6f7 100%) !important;
+    }
+    body[data-theme="jarvis"][data-submode="normal"] .hud-card,
+    body[data-theme="jarvis"][data-submode="normal"] .hud-3d-panel,
+    body[data-theme="jarvis"][data-submode="light"] .hud-card,
+    body[data-theme="jarvis"][data-submode="light"] .hud-3d-panel {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(235, 244, 254, 0.88)) !important;
+      border-color: rgba(2, 132, 199, 0.30) !important;
+      box-shadow: 0 10px 26px rgba(15, 58, 102, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+      color: #0b2239;
+    }
+    body[data-theme="jarvis"][data-submode="normal"] header,
+    body[data-theme="jarvis"][data-submode="normal"] #mainTaskbar,
+    body[data-theme="jarvis"][data-submode="light"] header,
+    body[data-theme="jarvis"][data-submode="light"] #mainTaskbar {
+      background: rgba(248, 252, 255, 0.92) !important;
+      border-color: rgba(2, 132, 199, 0.32) !important;
+      box-shadow: 0 6px 20px rgba(15, 58, 102, 0.10) !important;
+    }
+    body[data-theme="jarvis"][data-submode="normal"] .accent-text,
+    body[data-theme="jarvis"][data-submode="light"] .accent-text {
+      color: #0369a1 !important;
+    }
+    body[data-theme="jarvis"][data-submode="normal"] .gold-text,
+    body[data-theme="jarvis"][data-submode="light"] .gold-text {
+      color: #b45309 !important;
+    }
+    body[data-theme="jarvis"][data-submode="normal"] .text-white,
+    body[data-theme="jarvis"][data-submode="normal"] .text-slate-100,
+    body[data-theme="jarvis"][data-submode="normal"] .text-slate-200,
+    body[data-theme="jarvis"][data-submode="normal"] .text-cyan-100,
+    body[data-theme="jarvis"][data-submode="normal"] .text-cyan-200,
+    body[data-theme="jarvis"][data-submode="light"] .text-white,
+    body[data-theme="jarvis"][data-submode="light"] .text-slate-100,
+    body[data-theme="jarvis"][data-submode="light"] .text-slate-200,
+    body[data-theme="jarvis"][data-submode="light"] .text-cyan-100,
+    body[data-theme="jarvis"][data-submode="light"] .text-cyan-200 {
+      color: #0b2239 !important;
+    }
+    body[data-theme="jarvis"][data-submode="normal"] .text-slate-300,
+    body[data-theme="jarvis"][data-submode="normal"] .text-slate-400,
+    body[data-theme="jarvis"][data-submode="light"] .text-slate-300,
+    body[data-theme="jarvis"][data-submode="light"] .text-slate-400 {
+      color: #36526d !important;
+    }
+    body[data-theme="jarvis"][data-submode="normal"] .cat-btn-3d,
+    body[data-theme="jarvis"][data-submode="normal"] .set-pill-3d,
+    body[data-theme="jarvis"][data-submode="normal"] .spec-tile-3d,
+    body[data-theme="jarvis"][data-submode="normal"] .ctrl-tile-3d,
+    body[data-theme="jarvis"][data-submode="normal"] .sig-row,
+    body[data-theme="jarvis"][data-submode="light"] .cat-btn-3d,
+    body[data-theme="jarvis"][data-submode="light"] .set-pill-3d,
+    body[data-theme="jarvis"][data-submode="light"] .spec-tile-3d,
+    body[data-theme="jarvis"][data-submode="light"] .ctrl-tile-3d,
+    body[data-theme="jarvis"][data-submode="light"] .sig-row {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.96), rgba(226, 239, 252, 0.92)) !important;
+      border-color: rgba(2, 132, 199, 0.28) !important;
+      color: #0b2239 !important;
+      box-shadow: 0 3px 10px rgba(15, 58, 102, 0.08), inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+    }
+    body[data-theme="jarvis"][data-submode="normal"] .ctrl-tile-3d.on,
+    body[data-theme="jarvis"][data-submode="normal"] .cat-btn-3d.active,
+    body[data-theme="jarvis"][data-submode="normal"] .set-pill-3d.active,
+    body[data-theme="jarvis"][data-submode="light"] .ctrl-tile-3d.on,
+    body[data-theme="jarvis"][data-submode="light"] .cat-btn-3d.active,
+    body[data-theme="jarvis"][data-submode="light"] .set-pill-3d.active {
+      background: linear-gradient(160deg, rgba(2, 132, 199, 0.18), rgba(56, 189, 248, 0.26)) !important;
+      border-color: rgba(2, 132, 199, 0.72) !important;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.20) !important;
+    }
+    body[data-theme="jarvis"][data-submode="normal"] .center-corner-pill,
+    body[data-theme="jarvis"][data-submode="light"] .center-corner-pill {
+      background: rgba(255, 255, 255, 0.85) !important;
+      border: 1px solid rgba(2, 132, 199, 0.28) !important;
+      color: #0b2239 !important;
+    }
+    body[data-theme="jarvis"][data-submode="normal"] .center-title-main,
+    body[data-theme="jarvis"][data-submode="light"] .center-title-main {
+      color: #06213d !important;
+      text-shadow: 0 2px 18px rgba(14, 165, 233, 0.35), 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+      filter: none !important;
+    }
+    body[data-theme="jarvis"][data-submode="normal"] input,
+    body[data-theme="jarvis"][data-submode="normal"] select,
+    body[data-theme="jarvis"][data-submode="light"] input,
+    body[data-theme="jarvis"][data-submode="light"] select {
+      background: rgba(255, 255, 255, 0.94) !important;
+      border-color: rgba(2, 132, 199, 0.32) !important;
+      color: #0b2239 !important;
+    }
+    body[data-theme="jarvis"][data-submode="normal"] .android-icon-frame,
+    body[data-theme="jarvis"][data-submode="light"] .android-icon-frame {
+      background: linear-gradient(155deg, #ffffff 0%, #e0eefb 100%) !important;
+      border-color: rgba(2, 132, 199, 0.34) !important;
+      box-shadow: 0 4px 10px rgba(15, 58, 102, 0.12), inset 0 1px 0 #ffffff !important;
     }
 
     /* =====================================================================
@@ -1656,9 +1798,9 @@ body[data-theme="jarvis"] .android-icon-frame {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5), 0 0 10px rgba(0, 229, 255, 0.22), inset 0 1px 0 rgba(165, 243, 252, 0.35) !important;
 }
 body[data-theme="jarvis"] .android-app-badge {
+  background: linear-gradient(145deg, rgba(10, 42, 78, 0.94), rgba(2, 14, 30, 0.96)) !important;
   border-radius: 8px !important;
-  filter: saturate(1.1) contrast(1.05);
-  box-shadow: inset 0 0 8px rgba(0, 229, 255, 0.35) !important;
+  box-shadow: inset 0 0 8px rgba(0, 229, 255, 0.28), inset 0 1px 0 rgba(165, 243, 252, 0.2) !important;
 }
 body[data-theme="jarvis"] .android-app-btn:hover .android-icon-frame {
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6), 0 0 16px rgba(0, 229, 255, 0.55) !important;
@@ -1742,7 +1884,7 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
       <!-- Center 7 Uniform-Width 3D Category Menu Buttons (Red Box #1) -->
       <nav id="topCategoriesBar" aria-label="Menu Kategori"
         class="flex-1 min-w-0 mx-1 sm:mx-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
-        <div class="w-full min-w-[700px] lg:min-w-0 grid grid-cols-7 gap-1.5">
+        <div class="w-full min-w-[700px] lg:min-w-0 grid grid-cols-8 gap-1.5">
           <button type="button" data-top-cat="peralatan" class="cat-btn-3d rounded-lg px-1.5 py-1.5 flex flex-col items-center justify-center gap-1 text-[8.5px] xl:text-[9.5px] font-hud font-semibold tracking-tight leading-none text-cyan-100 whitespace-nowrap">
             <i data-lucide="wrench" class="w-3.5 h-3.5 accent-text shrink-0"></i>
             <span>Peralatan Bantu</span>
@@ -1771,18 +1913,15 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
             <i data-lucide="brain-circuit" class="w-3.5 h-3.5 accent-text shrink-0"></i>
             <span>AI Center</span>
           </button>
+          <button type="button" data-top-cat="editing" class="cat-btn-3d rounded-lg px-1.5 py-1.5 flex flex-col items-center justify-center gap-1 text-[8.5px] xl:text-[9.5px] font-hud font-semibold tracking-tight leading-none text-cyan-100 whitespace-nowrap">
+            <i data-lucide="pen-tool" class="w-3.5 h-3.5 text-rose-400 shrink-0"></i>
+            <span>Editing &amp; Office</span>
+          </button>
         </div>
       </nav>
 
       <!-- Right Controls -->
       <div class="flex items-center gap-1.5 shrink-0">
-        <div class="hidden sm:flex items-center gap-1 p-0.5 rounded-lg bg-[#020a18]/90 border border-cyan-400/25 shrink-0">
-          <button id="modeStealthBtn" type="button" class="mode-pill active px-2 py-1 rounded-md font-hud text-[9px] font-bold tracking-wider text-slate-300" title="Mode 1: Stealth">M1</button>
-          <button id="modeMark85Btn" type="button" class="mode-pill px-2 py-1 rounded-md font-hud text-[9px] font-bold tracking-wider text-slate-300" title="Mode 2: Mark 85">M85</button>
-        </div>
-        <button id="openAddAppBtn" type="button" title="Tambah Shortcut" class="p-2 rounded-lg border border-cyan-400/25 bg-white/5 hover:border-cyan-400 accent-text transition">
-          <i data-lucide="plus" class="w-4 h-4"></i>
-        </button>
         <button id="split3Btn" type="button" title="Susun 3 Aplikasi Berdampingan (Kiri • Tengah • Kanan)" class="hidden sm:flex items-center gap-1 px-2 py-1.5 rounded-lg border border-amber-400/40 bg-amber-500/10 hover:bg-amber-500/20 gold-text font-hud text-[9px] font-bold transition whitespace-nowrap">
           <span>◧▣◨</span><span>3 LAYAR</span>
         </button>
@@ -1918,10 +2057,10 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
               <div class="min-w-0 flex items-center gap-1.5">
                 <h2 id="drawerCatTitle" class="font-hud text-[9.5px] font-bold tracking-[0.12em] accent-text uppercase truncate">Peralatan Bantu</h2>
                 <span id="drawerCatRatio" class="text-[7.5px] text-slate-400 font-mono shrink-0"><span id="drawerCatCount">0</span>/12</span>
-                <div id="drawerPager" class="hidden items-center gap-0.5 shrink-0">
-                  <button id="drawerPrevBtn" type="button" title="Halaman Sebelumnya" class="w-4 h-4 rounded border border-cyan-400/35 text-cyan-200 hover:border-cyan-400 text-[10px] leading-none flex items-center justify-center cursor-pointer">‹</button>
-                  <span id="drawerPageLbl" class="text-[7.5px] font-mono text-cyan-200 px-0.5">1/2</span>
-                  <button id="drawerNextBtn" type="button" title="Halaman Berikutnya" class="w-4 h-4 rounded border border-cyan-400/35 text-cyan-200 hover:border-cyan-400 text-[10px] leading-none flex items-center justify-center cursor-pointer">›</button>
+                <div id="drawerPager" class="hidden items-center gap-1 shrink-0">
+                  <button id="drawerPrevBtn" type="button" title="Halaman Sebelumnya" class="w-6 h-6 rounded-md border border-cyan-400/50 bg-white/5 hover:bg-cyan-500/25 text-cyan-100 text-[14px] font-bold leading-none flex items-center justify-center cursor-pointer transition">‹</button>
+                  <span id="drawerPageLbl" class="text-[9.5px] font-mono font-bold text-cyan-100 min-w-[24px] text-center">1/2</span>
+                  <button id="drawerNextBtn" type="button" title="Halaman Berikutnya" class="w-6 h-6 rounded-md border border-cyan-400/50 bg-white/5 hover:bg-cyan-500/25 text-cyan-100 text-[14px] font-bold leading-none flex items-center justify-center cursor-pointer transition">›</button>
                 </div>
               </div>
               <div class="flex items-center gap-1 shrink-0">
@@ -1949,7 +2088,7 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
               </div>
               <div class="flex items-center gap-0.5 shrink-0">
                 <button id="setSlidePrevBtn" type="button" title="Slide Sebelumnya" class="w-5 h-5 rounded border border-cyan-400/35 bg-white/5 hover:border-cyan-400 accent-text text-[10px] flex items-center justify-center transition">‹</button>
-                <span id="setSlideIndicator" class="text-[8px] font-hud text-slate-300 min-w-[22px] text-center">1/5</span>
+                <span id="setSlideIndicator" class="text-[8px] font-hud text-slate-300 min-w-[22px] text-center">1/2</span>
                 <button id="setSlideNextBtn" type="button" title="Slide Berikutnya" class="w-5 h-5 rounded border border-cyan-400/35 bg-white/5 hover:border-cyan-400 accent-text text-[10px] flex items-center justify-center transition">›</button>
               </div>
             </div>
@@ -2010,7 +2149,7 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
                 <section class="hyper-right-pane flex-1 min-w-0 h-full flex flex-col px-3.5 pt-2.5 pb-2.5 box-border">
                   <div class="flex items-center justify-between gap-2 pb-2 mb-2 shrink-0 hyper-right-header">
                     <h3 id="csoTitle" class="hyper-heading text-[14.5px] font-bold truncate flex-1">Tentang tablet</h3>
-                    <button id="hyperRightActionBtn" type="button" title="Buka di Setelan Android Asli" class="hyper-icon-btn w-7 h-7 rounded-full flex items-center justify-center transition shrink-0">
+                    <button id="hyperRightActionBtn" type="button" title="Tutup Setelan" class="hyper-icon-btn w-7 h-7 rounded-full flex items-center justify-center transition shrink-0">
                       <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
                     </button>
                   </div>
@@ -2033,15 +2172,15 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
             <div class="relative z-10 flex items-center justify-between gap-2 shrink-0">
               <div class="flex items-center gap-2 min-w-0">
                 <h2 class="font-hud text-[10px] font-bold tracking-[0.15em] gold-text uppercase truncate">Menu Kustom &amp; Pengembangan</h2>
-                <span class="text-[8px] font-hud text-slate-400 shrink-0"><span id="customDockCount">0</span>/10 Slot</span>
+                <span class="text-[8px] font-hud text-slate-400 shrink-0"><span id="customDockCount">0</span>/6 Slot</span>
               </div>
               <div class="flex items-center gap-1 shrink-0">
                 <button id="toggleCustomEditBtn" type="button" title="Mode Hapus Slot" class="px-1.5 py-0.5 rounded border border-cyan-400/25 bg-white/5 text-[8px] font-hud text-slate-300 hover:border-amber-400 hover:text-amber-300 transition">✎</button>
                 <button id="addCustomDockBtn" type="button" title="Tambah Menu Buatan" class="px-2 py-0.5 rounded border border-cyan-400/40 bg-cyan-500/15 text-[8px] font-hud accent-text hover:bg-cyan-500/30 transition">+ TAMBAH</button>
               </div>
             </div>
-            <div id="customDockGrid" class="relative z-10 grid grid-cols-5 grid-rows-2 gap-1.5 flex-1 min-h-0">
-              <!-- Populated by JS (2 rows x 5 cols = 10 custom slots) -->
+            <div id="customDockGrid" class="relative z-10 grid grid-cols-6 grid-rows-1 gap-1.5 flex-1 min-h-0">
+              <!-- Populated by JS (1 row x 6 cols = 6 flagship developer slots, icon above text) -->
             </div>
           </div>
         </section>
@@ -2054,7 +2193,7 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
               <h2 class="font-hud text-[10px] font-bold tracking-[0.16em] accent-text uppercase">Bilah Kontrol</h2>
               <div class="flex items-center gap-1 shrink-0">
                 <button id="ctrlSlidePrevBtn" type="button" title="Slide Kontrol Sebelumnya" class="w-5 h-5 rounded border border-cyan-400/35 bg-white/5 hover:border-cyan-400 accent-text text-[10px] flex items-center justify-center transition">‹</button>
-                <span id="ctrlSlideIndicator" class="text-[8px] font-hud text-slate-300 min-w-[24px] text-center">1/3</span>
+                <span id="ctrlSlideIndicator" class="text-[8px] font-hud text-slate-300 min-w-[24px] text-center">1/2</span>
                 <button id="ctrlSlideNextBtn" type="button" title="Slide Kontrol Berikutnya" class="w-5 h-5 rounded border border-cyan-400/35 bg-white/5 hover:border-cyan-400 accent-text text-[10px] flex items-center justify-center transition">›</button>
               </div>
             </div>
@@ -2063,11 +2202,11 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
             </div>
           </section>
 
-          <!-- BOX 4 (KANAN TENGAH): KOTAK CATATAN & OBROLAN AI (APLIKASI AI / MESIN AI) -->
-          <section class="hud-card hud-3d-panel ticks p-2.5 flex flex-col gap-1.5 flex-1 min-h-[210px]">
+          <!-- BOX 4 (KANAN PENUH): ASISTEN AI (GOOGLE / APLIKASI AI / MESIN AI) -->
+          <section class="hud-card hud-3d-panel ticks p-2.5 flex flex-col gap-1.5 flex-1 min-h-0">
             <div class="relative z-10 flex items-center justify-between gap-1 shrink-0">
-              <h2 class="font-hud text-[10px] font-bold tracking-[0.14em] gold-text uppercase truncate">Catatan AI</h2>
-              <button id="aiKeySettingsBtn" type="button" title="Atur Kunci API Mesin AI" class="px-1.5 py-0.5 rounded border border-cyan-400/25 bg-white/5 text-[8px] font-hud text-slate-300 hover:border-amber-400 hover:text-amber-300 transition">⚙ API</button>
+              <h2 class="font-hud text-[10px] font-bold tracking-[0.14em] gold-text uppercase truncate">Asisten AI</h2>
+              <button id="aiKeySettingsBtn" type="button" title="Atur Kunci API Pribadi & URL Brankas-MZ" class="px-1.5 py-0.5 rounded border border-cyan-400/25 bg-white/5 text-[8px] font-hud text-slate-300 hover:border-amber-400 hover:text-amber-300 transition">⚙ API</button>
             </div>
             <!-- 3 Equal-Width Flush Toggle Buttons: GOOGLE | APLIKASI AI | MESIN AI -->
             <div class="relative z-10 grid grid-cols-3 gap-1 shrink-0">
@@ -2082,60 +2221,35 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
               </button>
             </div>
             <!-- Dynamic Selector (Aplikasi AI / Mesin AI) -->
-            <div id="aiSelectWrap" class="relative z-10 shrink-0">
-              <select id="aiProviderSelect" class="w-full px-2 py-1 rounded-lg bg-[#020814]/90 border border-cyan-400/30 text-[10px] font-hud text-cyan-100 focus:outline-none focus:border-cyan-400"></select>
+            <div id="aiSelectWrap" class="relative z-10 flex items-center gap-1 shrink-0">
+              <select id="aiProviderSelect" class="flex-1 min-w-0 px-2 py-1 rounded-lg bg-[#020814]/90 border border-cyan-400/30 text-[10px] font-hud text-cyan-100 focus:outline-none focus:border-cyan-400"></select>
+              <button id="aiMarkLoginBtn" type="button" title="Tandai sudah login di AI Center" class="hidden px-1.5 py-1 rounded-lg border border-emerald-400/35 bg-emerald-500/10 text-emerald-300 font-hud text-[8px] font-bold shrink-0 hover:bg-emerald-500/20 transition">LOGIN?</button>
             </div>
-            <!-- Google URL / Search Bar (shown only in GOOGLE mode) -->
-            <form id="googleUrlForm" class="relative z-10 hidden items-center gap-1 shrink-0">
-              <input id="googleUrlInput" type="text" placeholder="Cari di Google atau tempel URL..." autocomplete="off"
-                class="flex-1 min-w-0 px-2 py-1 rounded-lg bg-[#020814]/90 border border-blue-400/40 text-[10px] text-white placeholder-slate-400 focus:outline-none focus:border-blue-400" />
-              <button type="submit" title="Cari / Buka" class="px-2 py-1 rounded-lg bg-blue-500 hover:bg-blue-400 text-white font-hud text-[9px] font-bold shrink-0">🔍</button>
-            </form>
-            <!-- Chat Area (adapts theme to selected AI app or Jarvis for Mesin AI) -->
+            <!-- Chat / Embedded Web Area -->
             <div id="aiChatShell" class="relative z-10 flex-1 min-h-0 flex flex-col rounded-lg border border-cyan-400/20 overflow-hidden transition-colors duration-300 bg-[#020814]/85">
-              <div id="aiChatThemeHeader" class="px-2.5 py-1.5 flex items-center justify-between border-b border-white/10 shrink-0">
+              <div id="aiChatThemeHeader" class="px-2.5 py-1.5 flex items-center justify-between gap-1 border-b border-white/10 shrink-0">
                 <div class="flex items-center gap-1.5 min-w-0">
                   <span id="aiThemeBadge" class="w-4 h-4 rounded-md flex items-center justify-center text-[10px] bg-cyan-500/20 border border-cyan-400/40 shrink-0">⚡</span>
-                  <span id="aiThemeTitle" class="font-hud text-[8.5px] font-bold text-cyan-200 truncate">JARVIS AI CORE</span>
+                  <span id="aiThemeTitle" class="font-hud text-[8.5px] font-bold text-cyan-200 truncate">ASISTEN AI</span>
                 </div>
-                <button id="aiLaunchAppBtn" type="button" class="hidden px-1.5 py-0.5 rounded text-[7.5px] font-hud border border-white/25 bg-white/10 text-white hover:bg-white/20 transition shrink-0">
-                  BUKA APP ↗
-                </button>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button id="aiOpenSplitBtn" type="button" class="hidden px-1.5 py-0.5 rounded text-[7.5px] font-hud border border-cyan-400/30 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/25 transition shrink-0">SPLIT</button>
+                  <button id="aiLaunchAppBtn" type="button" class="hidden px-1.5 py-0.5 rounded text-[7.5px] font-hud border border-white/25 bg-white/10 text-white hover:bg-white/20 transition shrink-0">BUKA ↗</button>
+                </div>
               </div>
               <div id="aiChatMessages" class="flex-1 min-h-0 overflow-y-auto thin-scroll p-2 space-y-1.5 text-[10px]"></div>
+              <iframe id="aiEmbedFrame" title="Tampilan Web AI" class="hidden flex-1 w-full min-h-0 bg-white border-0" sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads"></iframe>
             </div>
             <div id="aiAttachmentPreview" class="relative z-10 hidden flex-wrap gap-1 shrink-0"></div>
+            <!-- Bottom Unified Bar: Search/URL/AI Mode (Google) OR Prompt+File (Mesin AI) -->
             <form id="aiChatForm" class="relative z-10 flex items-center gap-1 shrink-0">
               <input id="aiFileInput" type="file" accept="image/*,.txt,.md,.pdf,.csv,.json" multiple class="hidden" />
               <button id="aiAttachBtn" type="button" title="Upload File / Gambar (Mesin AI)" class="px-2 py-1.5 rounded-lg border border-cyan-400/35 bg-cyan-500/10 hover:bg-cyan-500/25 accent-text text-[11px] transition shrink-0">📎</button>
               <input id="aiChatInput" type="text" placeholder="Tanya AI / tulis catatan..." autocomplete="off"
                 class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#020814]/90 border border-cyan-400/25 text-[10.5px] text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
-              <button id="aiSendBtn" type="submit" title="Kirim" class="px-2.5 py-1.5 rounded-lg bg-cyan-400 text-slate-950 font-hud text-[10px] font-bold hover:bg-cyan-300 transition shrink-0">➤</button>
+              <button id="aiSendBtn" type="submit" title="Kirim / Cari" class="px-2.5 py-1.5 rounded-lg bg-cyan-400 text-slate-950 font-hud text-[10px] font-bold hover:bg-cyan-300 transition shrink-0">➤</button>
             </form>
             <textarea id="quickNoteInput" class="hidden" aria-hidden="true"></textarea>
-          </section>
-
-          <!-- Quick Commands -->
-          <section class="hud-card ticks p-3.5 space-y-2">
-            <h2 class="font-hud text-[11px] font-bold tracking-[0.16em] accent-text uppercase">Quick Commands</h2>
-            <div class="grid grid-cols-2 gap-1.5 text-[10px] font-hud">
-              <button type="button" id="qcSwitchMode" class="shortcut-chip py-2 px-2 text-slate-200 flex items-center justify-center gap-1">
-                <i data-lucide="repeat" class="w-3 h-3 accent-text"></i> <span id="qcModeTxt">NORMAL</span>
-              </button>
-              <button type="button" id="qcLockBtn" class="shortcut-chip py-2 px-2 text-slate-200 flex items-center justify-center gap-1">
-                <i data-lucide="lock" class="w-3 h-3 gold-text"></i> KUNCI
-              </button>
-              <button type="button" id="qcFontBtn" class="shortcut-chip py-2 px-2 text-slate-200 flex items-center justify-center gap-1">
-                <i data-lucide="type" class="w-3 h-3 accent-text"></i> FONT
-              </button>
-              <button type="button" id="qcThemeBtn" class="shortcut-chip py-2 px-2 text-slate-200 flex items-center justify-center gap-1">
-                <i data-lucide="palette" class="w-3 h-3 gold-text"></i> <span id="qcThemeTxt">JARVIS</span>
-              </button>
-            </div>
-            <!-- Mark 85 Emergency Strip -->
-            <button type="button" id="emergencyBtn" class="mark85-only w-full py-2 rounded-lg bg-red-600/80 hover:bg-red-500 border border-red-400 font-hud text-[10px] font-bold tracking-[0.18em] text-white transition shadow-[0_0_16px_rgba(239,68,68,0.4)]">
-              ⚠ LOCKDOWN MODE
-            </button>
           </section>
         </aside>
       </div>
@@ -2309,21 +2423,30 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
     </div>
   </div>
 
-  <!-- ==================== AI API KEY MODAL ==================== -->
+  <!-- ==================== AI API KEY & BRANKAS-MZ MODAL ==================== -->
   <div id="aiKeyModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-    <div class="hud-card ticks rounded-2xl w-full max-w-sm p-5 space-y-3">
+    <div class="hud-card ticks rounded-2xl w-full max-w-md p-5 space-y-3">
       <div class="flex items-center justify-between">
         <div>
-          <p class="text-[9px] font-hud tracking-widest uppercase gold-text">Brankas Lokal Browser</p>
-          <h3 class="font-hud text-sm font-bold text-white">Kunci API AI</h3>
+          <p class="text-[9px] font-hud tracking-widest uppercase gold-text">Brankas Lokal &amp; Cloudflare</p>
+          <h3 class="font-hud text-sm font-bold text-white">Pengaturan API &amp; Brankas-MZ</h3>
         </div>
         <button id="closeAiKeyModalBtn" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <form id="aiKeyForm" class="space-y-2 text-xs">
-        <label class="block text-[9.5px] text-slate-400">Gemini API Key (Opsional untuk Obrolan Langsung)</label>
-        <input id="akGemini" type="password" placeholder="AIza..." class="w-full px-3 py-2 rounded-xl bg-[#020814] border border-cyan-400/30 text-white focus:outline-none focus:border-cyan-400" />
-        <p class="text-[9px] text-slate-400 leading-relaxed">Disimpan aman hanya di browser Anda. Untuk ChatGPT, Dola, Qwen, Meta AI, Claude, dan DeepSeek tanpa API key, klik tombol <strong class="accent-text">WEB</strong> untuk membuka langsung.</p>
-        <div class="flex justify-end gap-2 pt-2">
+      <form id="aiKeyForm" class="space-y-2.5 text-xs">
+        <div class="p-2.5 rounded-xl border border-amber-400/35 bg-amber-500/5 space-y-1.5">
+          <label class="block text-[9.5px] font-hud uppercase tracking-wider gold-text">Brankas-MZ URL (Khusus Pengembang)</label>
+          <input id="akBrankasUrl" type="url" placeholder="https://brankas-mz.username.workers.dev" class="w-full px-3 py-1.5 rounded-lg bg-[#020814] border border-amber-400/35 text-white focus:outline-none focus:border-amber-400" />
+          <p class="text-[9px] text-slate-400 leading-snug">Proxy Cloudflare Worker untuk mengamankan API pengembang bagi launcher &amp; aplikasi turunan.</p>
+        </div>
+        <div class="p-2.5 rounded-xl border border-cyan-400/25 bg-cyan-500/5 space-y-1.5">
+          <label class="block text-[9.5px] font-hud uppercase tracking-wider accent-text">API Key Pribadi Pengguna (Lokal Browser)</label>
+          <input id="akGemini" type="password" placeholder="Gemini API Key (AIza...)" class="w-full px-3 py-1.5 rounded-lg bg-[#020814] border border-cyan-400/30 text-white focus:outline-none focus:border-cyan-400" />
+          <input id="akOpenRouter" type="password" placeholder="OpenRouter API Key (Opsional, sk-or-...)" class="w-full px-3 py-1.5 rounded-lg bg-[#020814] border border-cyan-400/30 text-white focus:outline-none focus:border-cyan-400" />
+          <input id="akGroq" type="password" placeholder="Groq API Key (Opsional, gsk_...)" class="w-full px-3 py-1.5 rounded-lg bg-[#020814] border border-cyan-400/30 text-white focus:outline-none focus:border-cyan-400" />
+          <p class="text-[9px] text-slate-400 leading-snug">Kunci pribadi disimpan hanya di <code class="text-cyan-200">localStorage</code> perangkat pengguna dan tidak terlihat oleh pengembang.</p>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
           <button id="cancelAiKeyBtn" type="button" class="px-3 py-1.5 rounded-lg border border-slate-600 text-xs text-slate-300">Batal</button>
           <button type="submit" class="px-4 py-1.5 rounded-lg bg-cyan-400 text-slate-950 font-hud text-xs font-bold">SIMPAN</button>
         </div>
@@ -4822,6 +4945,131 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
     fetchSchedule();
   }
 
+  // ==================== 14. GAME OFFLINE RINGAN (TIC-TAC-TOE + SNAKE + TEBAK ANGKA) ====================
+  function renderGames(body) {
+    let tab = 'ttt';
+    let snakeIv = null;
+    const stopSnake = () => { if (snakeIv) { clearInterval(snakeIv); snakeIv = null; } };
+
+    body.innerHTML = `<div class="jm-app p-2.5 flex flex-col gap-2 h-full overflow-y-auto thin-scroll">
+      <div class="grid grid-cols-3 p-1 rounded-xl shrink-0" style="background:var(--jm-card);border:1px solid var(--jm-border)">
+        <button data-gtab="ttt" class="py-1.5 rounded-lg text-[10px] font-bold cursor-pointer">⭕ Tic-Tac-Toe</button>
+        <button data-gtab="snake" class="py-1.5 rounded-lg text-[10px] font-bold cursor-pointer">🐍 Ular</button>
+        <button data-gtab="guess" class="py-1.5 rounded-lg text-[10px] font-bold cursor-pointer">🎯 Tebak</button>
+      </div>
+      <div id="jmGameArea" class="flex-1 flex flex-col items-center justify-center gap-2.5 min-h-0"></div>
+    </div>`;
+
+    const area = body.querySelector('#jmGameArea');
+    const drawTab = () => {
+      stopSnake();
+      body.querySelectorAll('[data-gtab]').forEach(b => {
+        const on = b.dataset.gtab === tab;
+        b.style.background = on ? 'var(--jm-accent)' : 'transparent';
+        b.style.color = on ? 'var(--jm-accent-text)' : 'var(--jm-muted)';
+      });
+
+      if (tab === 'ttt') {
+        let board = Array(9).fill('');
+        let over = false;
+        let status = 'Giliranmu (X)';
+        const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+        const checkWin = (b) => {
+          for (const [a,c,d] of wins) if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
+          return b.every(Boolean) ? 'DRAW' : '';
+        };
+        const renderTtt = () => {
+          area.innerHTML = `<p class="text-xs font-extrabold">${status}</p>
+            <div class="grid grid-cols-3 gap-1.5 w-52">
+              ${board.map((v, i) => `<button type="button" data-cell="${i}" class="jm-card h-16 rounded-xl text-2xl font-black cursor-pointer hover:opacity-90" style="color:${v==='X'?'var(--jm-accent)':'#fbbf24'}">${v}</button>`).join('')}
+            </div>
+            <button id="jmTttReset" type="button" class="jm-btn !py-1.5 !px-4 !text-[10.5px]">↻ Main Lagi</button>`;
+          area.querySelector('#jmTttReset').addEventListener('click', () => { board = Array(9).fill(''); over = false; status = 'Giliranmu (X)'; renderTtt(); });
+          area.querySelectorAll('[data-cell]').forEach(btn => btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.cell);
+            if (over || board[idx]) return;
+            board[idx] = 'X';
+            let w = checkWin(board);
+            if (w) { over = true; status = w === 'DRAW' ? 'Seri!' : (w === 'X' ? 'Kamu Menang! 🎉' : 'Bot Menang'); renderTtt(); return; }
+            const empties = board.map((v, i) => v ? -1 : i).filter(i => i >= 0);
+            if (empties.length) {
+              const pick = empties[Math.floor(Math.random() * empties.length)];
+              board[pick] = 'O';
+            }
+            w = checkWin(board);
+            if (w) { over = true; status = w === 'DRAW' ? 'Seri!' : (w === 'X' ? 'Kamu Menang! 🎉' : 'Bot Menang'); }
+            renderTtt();
+          }));
+        };
+        renderTtt();
+      } else if (tab === 'snake') {
+        const size = 14, cell = 14;
+        let snake = [{x:7,y:7},{x:6,y:7}], dir = {x:1,y:0}, food = {x:10,y:7}, score = 0;
+        area.innerHTML = `<div class="flex items-center justify-between w-[196px] text-[10.5px] font-bold">
+            <span>Skor: <b id="jmSnScore">0</b></span>
+            <button id="jmSnRestart" type="button" class="jm-btn !py-0.5 !px-2 !text-[9.5px]">↻ Mulai</button>
+          </div>
+          <canvas id="jmSnCv" width="${size*cell}" height="${size*cell}" class="rounded-xl border" style="background:#020617;border-color:var(--jm-border)"></canvas>
+          <div class="grid grid-cols-3 gap-1 w-32">
+            <div></div><button type="button" data-sd="0,-1" class="jm-btn !py-1.5">↑</button><div></div>
+            <button type="button" data-sd="-1,0" class="jm-btn !py-1.5">←</button><button type="button" data-sd="0,1" class="jm-btn !py-1.5">↓</button><button type="button" data-sd="1,0" class="jm-btn !py-1.5">→</button>
+          </div>`;
+        const cv = area.querySelector('#jmSnCv');
+        const ctx = cv.getContext('2d');
+        const spawnFood = () => {
+          food = { x: Math.floor(Math.random() * size), y: Math.floor(Math.random() * size) };
+        };
+        const step = () => {
+          const head = { x: (snake[0].x + dir.x + size) % size, y: (snake[0].y + dir.y + size) % size };
+          if (snake.some(s => s.x === head.x && s.y === head.y)) { stopSnake(); safeToast(`Game Over! Skor: ${score}`); return; }
+          snake.unshift(head);
+          if (head.x === food.x && head.y === food.y) { score += 10; const sc = area.querySelector('#jmSnScore'); if (sc) sc.textContent = score; spawnFood(); }
+          else snake.pop();
+          ctx.fillStyle = '#020617'; ctx.fillRect(0, 0, size * cell, size * cell);
+          ctx.fillStyle = '#f43f5e'; ctx.fillRect(food.x * cell + 2, food.y * cell + 2, cell - 4, cell - 4);
+          snake.forEach((s, i) => { ctx.fillStyle = i === 0 ? '#38bdf8' : '#22c55e'; ctx.fillRect(s.x * cell + 1, s.y * cell + 1, cell - 2, cell - 2); });
+        };
+        const start = () => { stopSnake(); snake = [{x:7,y:7},{x:6,y:7}]; dir = {x:1,y:0}; score = 0; const sc = area.querySelector('#jmSnScore'); if (sc) sc.textContent = '0'; spawnFood(); snakeIv = setInterval(step, 170); step(); };
+        area.querySelector('#jmSnRestart').addEventListener('click', start);
+        area.querySelectorAll('[data-sd]').forEach(b => b.addEventListener('click', () => {
+          const [dx, dy] = b.dataset.sd.split(',').map(Number);
+          if (dx !== -dir.x || dy !== -dir.y) dir = { x: dx, y: dy };
+        }));
+        start();
+      } else {
+        let target = Math.floor(Math.random() * 100) + 1;
+        let tries = 0;
+        area.innerHTML = `<div class="jm-card p-4 rounded-2xl w-full max-w-[230px] text-center space-y-2.5">
+            <p class="text-sm font-extrabold">Tebak Angka 1–100</p>
+            <p id="jmGsMsg" class="text-[11px] jm-muted">Masukkan angka tebakanmu!</p>
+            <input id="jmGsIn" type="number" min="1" max="100" class="jm-input w-full text-center font-mono text-lg" placeholder="?" />
+            <div class="flex gap-1.5">
+              <button id="jmGsTry" type="button" class="jm-btn-accent flex-1 !py-1.5">Cek</button>
+              <button id="jmGsNew" type="button" class="jm-btn !py-1.5 !px-3">↻</button>
+            </div>
+          </div>`;
+        area.querySelector('#jmGsTry').addEventListener('click', () => {
+          const v = Number(area.querySelector('#jmGsIn').value);
+          if (!v) return;
+          tries++;
+          const m = area.querySelector('#jmGsMsg');
+          if (v === target) { m.textContent = `🎉 Benar! (${target}) dalam ${tries}x coba`; m.style.color = '#4ade80'; }
+          else { m.textContent = v < target ? 'Terlalu kecil ▲' : 'Terlalu besar ▼'; m.style.color = '#fbbf24'; }
+        });
+        area.querySelector('#jmGsNew').addEventListener('click', () => {
+          target = Math.floor(Math.random() * 100) + 1; tries = 0;
+          area.querySelector('#jmGsIn').value = '';
+          const m = area.querySelector('#jmGsMsg');
+          m.textContent = 'Angka baru siap! Tebak 1–100.'; m.style.color = '';
+        });
+      }
+    };
+
+    registerCleanup(body, stopSnake);
+    body.querySelectorAll('[data-gtab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.gtab; drawTab(); }));
+    drawTab();
+  }
+
   window.JarvisMiniApps = {
     cuaca: renderCuaca,
     kalkulator: renderKalkulator,
@@ -4835,7 +5083,8 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
     colornote: renderColorNote,
     jam: renderJam,
     kalender: renderKalender,
-    sholat: renderSholat
+    sholat: renderSholat,
+    games: renderGames
   };
 })();
 
@@ -4915,8 +5164,8 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
     function applyAppearance() {
       document.body.setAttribute('data-mode', state.mode);
       const isM85 = state.mode === 'mark85';
-      document.getElementById('modeStealthBtn').classList.toggle('active', !isM85);
-      document.getElementById('modeMark85Btn').classList.toggle('active', isM85);
+      document.getElementById('modeStealthBtn')?.classList.toggle('active', !isM85);
+      document.getElementById('modeMark85Btn')?.classList.toggle('active', isM85);
       document.getElementById('statModeLabel').textContent = isM85 ? 'MARK 85' : 'STEALTH';
       document.getElementById('coreVersionLabel').textContent = isM85 ? 'MK-85' : 'v3.0';
       if (typeof applyThemeSystem === 'function') applyThemeSystem();
@@ -4979,6 +5228,7 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
 
     function scheduleTaskbarAutoHide() {
       clearTaskbarTimer();
+      if (typeof launcherPrefs === 'object' && launcherPrefs && launcherPrefs.taskbarAutoHide === false) return;
       const meta = activeWinId ? winMeta.get(activeWinId) : null;
       if (meta && !meta.hidden && meta.mode === 'fullscreen') {
         taskbarHideTimer = setTimeout(() => {
@@ -5028,6 +5278,7 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
                 activeWinId = null;
                 showTaskbar(false);
               } else {
+                if (typeof closeCenterSettingsSilently === 'function') closeCenterSettingsSilently();
                 m.hidden = false;
                 m.el.classList.remove('hidden');
                 m.el.style.zIndex = ++zTop;
@@ -5211,6 +5462,7 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
           }
         } catch (e) {}
       }
+      if (typeof closeCenterSettingsSilently === 'function') closeCenterSettingsSilently();
       if (openWins.has(app.id)) {
         const m = winMeta.get(app.id);
         if (m) {
@@ -5259,11 +5511,48 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
         body.className = 'flex-1 relative overflow-hidden';
         window.JarvisMiniApps[app.builtin](body);
       } else if (url) {
-        const iframe = document.createElement('iframe');
-        iframe.src = url;
-        iframe.className = 'w-full h-full border-0 bg-slate-950';
-        iframe.setAttribute('allow', 'clipboard-read; clipboard-write; fullscreen');
-        body.appendChild(iframe);
+        const isGoogleBlocked = /google\.com|youtube\.com|appsheet\.com|blogger\.com/i.test(url);
+        const isMapsOrEarth = /maps\.google\.com|earth\.google\.com/i.test(url);
+        if (isGoogleBlocked) {
+          let host = '';
+          try { host = new URL(url).hostname; } catch {}
+          const fav = host ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=128` : '';
+          const sep = url.includes('?') ? '&' : '?';
+          body.className = 'flex-1 relative overflow-y-auto thin-scroll';
+          body.innerHTML = `<div class="jm-app h-full min-h-[260px] flex flex-col items-center justify-center p-5 text-center gap-3">
+            <div class="w-16 h-16 rounded-2xl flex items-center justify-center jm-card shadow-xl">
+              ${fav ? `<img src="${fav}" alt="" class="w-10 h-10 object-contain" onerror="this.style.display='none'" />` : `<span class="text-3xl">${esc(app.icon || '🌐')}</span>`}
+            </div>
+            <div>
+              <h3 class="text-base font-extrabold">${esc(app.name)}</h3>
+              <p class="text-[11px] jm-muted mt-0.5">${isMapsOrEarth ? 'Membutuhkan WebGL2 / GPS asli — buka lewat Chrome atau aplikasi bawaan agar lancar.' : 'Google memblokir tampilan langsung di dalam iframe — buka di Floating Browser / Tab Baru.'}</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2 w-full max-w-sm">
+              ${!isMapsOrEarth ? `<button type="button" data-open-fb class="jm-btn-accent flex-1 !py-2.5 !text-[11px]">🪟 Floating Browser</button>` : ''}
+              <a href="${esc(url)}" target="_blank" rel="noopener noreferrer" class="${isMapsOrEarth ? 'jm-btn-accent' : 'jm-btn'} flex-1 !py-2.5 !text-[11px] inline-flex items-center justify-center">↗ ${isMapsOrEarth ? 'Buka Chrome / Peta' : 'Tab Baru'}</a>
+            </div>
+            ${!isMapsOrEarth ? `<div class="w-full max-w-sm pt-2 border-t border-white/10 space-y-1.5">
+              <p class="text-[9.5px] jm-muted uppercase font-bold tracking-wider">Pilih Akun Google (Multi-Login)</p>
+              <div class="grid grid-cols-3 gap-1.5">
+                <a href="${esc(url + sep + 'authuser=0')}" target="_blank" rel="noopener noreferrer" class="jm-btn !py-1.5 !text-[10px]">Akun 1</a>
+                <a href="${esc(url + sep + 'authuser=1')}" target="_blank" rel="noopener noreferrer" class="jm-btn !py-1.5 !text-[10px]">Akun 2</a>
+                <a href="${esc(url + sep + 'authuser=2')}" target="_blank" rel="noopener noreferrer" class="jm-btn !py-1.5 !text-[10px]">Akun 3</a>
+              </div>
+              <p class="text-[8.5px] jm-muted">Login tetap tersimpan selama data/cache APK tidak dihapus dan CookieManager.flush() aktif.</p>
+            </div>` : ''}
+          </div>`;
+          const fbBtn = body.querySelector('[data-open-fb]');
+          if (fbBtn) fbBtn.addEventListener('click', () => {
+            if (typeof window.openPkFloatingBrowser === 'function') window.openPkFloatingBrowser(url);
+            else window.open(url, '_blank', 'noopener');
+          });
+        } else {
+          const iframe = document.createElement('iframe');
+          iframe.src = url;
+          iframe.className = 'w-full h-full border-0 bg-slate-950';
+          iframe.setAttribute('allow', 'clipboard-read; clipboard-write; fullscreen');
+          body.appendChild(iframe);
+        }
       } else {
         body.innerHTML = `<div class="h-full flex flex-col items-center justify-center p-6 text-center space-y-3">
           <span class="text-4xl">${esc(app.icon || '📦')}</span>
@@ -5300,7 +5589,7 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
       makeDraggable(win, win.querySelector('[data-drag-handle]'), app.id);
       layer.appendChild(win);
       openWins.set(app.id, win);
-      const initMode = app.forceMode || (app.builtin ? 'left-full' : 'fullscreen');
+      const initMode = app.forceMode || (app.builtin ? 'left-full' : 'center');
       winMeta.set(app.id, { app, el: win, mode: initMode, hidden: false });
       applyWindowMode(app.id, initMode);
       showTaskbar(initMode === 'fullscreen');
@@ -5460,17 +5749,17 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
         bg.addColorStop(0.45, 'rgba(2, 10, 28, 0.98)');
         bg.addColorStop(1, 'rgba(0, 2, 10, 1)');
       } else {
-        bg.addColorStop(0, isM85 ? 'rgba(38, 28, 8, 0.75)' : 'rgba(6, 48, 72, 0.72)');
-        bg.addColorStop(0.55, 'rgba(2, 14, 30, 0.85)');
-        bg.addColorStop(1, 'rgba(1, 6, 16, 0.95)');
+        bg.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
+        bg.addColorStop(0.52, 'rgba(222, 238, 254, 0.96)');
+        bg.addColorStop(1, 'rgba(194, 220, 247, 0.98)');
       }
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
 
       const cx = w * 0.5, cy = h * 0.49;
       const maxR = Math.max(w, h) * 0.62;
-      const accentRgb = isM85 ? '255,196,46' : (isDark ? '56,189,248' : '0,229,255');
-      const secRgb = isM85 ? '0,229,255' : (isDark ? '129,140,248' : '56,189,248');
+      const accentRgb = isM85 ? '217,119,6' : (isDark ? '56,189,248' : '2,132,199');
+      const secRgb = isM85 ? '2,132,199' : (isDark ? '129,140,248' : '14,116,144');
 
       // Swirling nebula glow wisps
       for (let k = 0; k < 2; k++) {
@@ -6042,7 +6331,9 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
       gCtx.save();
       gCtx.scale(dpr, dpr);
       const w = rect.width || 480, h = rect.height || 360;
-      const nowT = performance.now() / 1000;
+      const animOn = (typeof launcherPrefs !== 'object' || !launcherPrefs || launcherPrefs.animCore !== false);
+      const nowT = animOn ? (performance.now() / 1000) : (window.__jarvisFrozenT || 12.5);
+      if (animOn) window.__jarvisFrozenT = nowT;
       const curTheme = document.body.getAttribute('data-theme') || 'jarvis';
       const curSub = document.body.getAttribute('data-submode') || 'normal';
 
@@ -6059,8 +6350,8 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
     }
 
     // ==================== EVENT BINDINGS ====================
-    document.getElementById('modeStealthBtn').addEventListener('click', () => { state.mode = 'stealth'; saveState(); applyAppearance(); toast('Mode 1: Stealth Command Center'); });
-    document.getElementById('modeMark85Btn').addEventListener('click', () => { state.mode = 'mark85'; saveState(); applyAppearance(); toast('Mode 2: MARK 85 Cockpit'); });
+    document.getElementById('modeStealthBtn')?.addEventListener('click', () => { state.mode = 'stealth'; saveState(); applyAppearance(); toast('Mode 1: Stealth Command Center'); });
+    document.getElementById('modeMark85Btn')?.addEventListener('click', () => { state.mode = 'mark85'; saveState(); applyAppearance(); toast('Mode 2: MARK 85 Cockpit'); });
     const THEME_STORE_KEY = 'jarvis_theme_v1';
     let themeCfg = { theme: 'jarvis', submode: 'normal' };
     try {
@@ -6104,7 +6395,7 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
       applySelectedFont(state.fontIdx);
     }
 
-    document.getElementById('qcSwitchMode').addEventListener('click', () => {
+    document.getElementById('qcSwitchMode')?.addEventListener('click', () => {
       if (themeCfg.theme === 'jarvis') {
         themeCfg.submode = themeCfg.submode === 'dark' ? 'normal' : 'dark';
       } else {
@@ -6133,6 +6424,7 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
 
     function speakIndonesian(text) {
       try {
+        if (typeof launcherPrefs === 'object' && launcherPrefs && launcherPrefs.ttsEnabled === false) return;
         if (!('speechSynthesis' in window)) return;
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(String(text || '').slice(0, 420));
@@ -6230,7 +6522,7 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
     function getVoiceButtonText() {
       return 'TALK TO ' + getAssistantName();
     }
-    document.getElementById('qcThemeBtn').addEventListener('click', () => {
+    document.getElementById('qcThemeBtn')?.addEventListener('click', () => {
       const curIdx = THEME_ORDER.indexOf(themeCfg.theme);
       const nextTheme = THEME_ORDER[(curIdx + 1) % THEME_ORDER.length];
       const wasDark = themeCfg.submode === 'dark';
@@ -6304,7 +6596,7 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
       if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
     };
     document.getElementById('closeFontModalBtn').addEventListener('click', closeFontModal);
-    document.getElementById('qcFontBtn').addEventListener('click', () => {
+    document.getElementById('qcFontBtn')?.addEventListener('click', () => {
       const activeGroup = (themeCfg.theme === 'jawa' || themeCfg.theme === 'arab') ? themeCfg.theme : 'jarvis';
       const groupIndices = FONT_PRESETS.map((f, i) => f.group === activeGroup ? i : -1).filter(i => i >= 0);
       if (groupIndices.length) {
@@ -6316,11 +6608,11 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
       saveState();
       applySelectedFont(state.fontIdx);
     });
-    document.getElementById('qcLockBtn').addEventListener('click', () => {
+    document.getElementById('qcLockBtn')?.addEventListener('click', () => {
       document.getElementById('lockScreen').classList.remove('hidden');
       document.getElementById('lockScreen').classList.add('flex');
     });
-    document.getElementById('emergencyBtn').addEventListener('click', () => {
+    document.getElementById('emergencyBtn')?.addEventListener('click', () => {
       document.getElementById('lockScreen').classList.remove('hidden');
       document.getElementById('lockScreen').classList.add('flex');
     });
@@ -6354,7 +6646,7 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
       toast('Pengaturan dikembalikan ke awal');
     });
 
-    document.getElementById('openAddAppBtn').addEventListener('click', () => openDrawerAddModal(activeCatKey));
+    document.getElementById('openAddAppBtn')?.addEventListener('click', () => openDrawerAddModal(activeCatKey));
     document.getElementById('closeAppModalBtn').addEventListener('click', closeAppModal);
     document.getElementById('cancelAppModalBtn').addEventListener('click', closeAppModal);
     document.getElementById('appForm').addEventListener('submit', e => {
@@ -6376,7 +6668,7 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
 
     // ==================== DIAGNOSTIK 3D: STORAGE, SIGNAL & SPECS ====================
     const SPECS_KEY = 'jarvis_tablet_specs_v1';
-    const DRAWER_KEY = 'jarvis_menu_utama_cats_v6';
+    const DRAWER_KEY = 'jarvis_menu_utama_cats_v14';
 
     let customSpecs = {};
     try { customSpecs = JSON.parse(localStorage.getItem(SPECS_KEY) || '{}') || {}; } catch { customSpecs = {}; }
@@ -6628,51 +6920,211 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
       islamic: {
         title: 'Islamic Center',
         items: [
-          { name: 'Al-Quran', icon: '📖', bg: '#047857', url: '' },
-          { name: 'Sholat', icon: '🕌', bg: '#0f766e', url: '' },
-          { name: 'Maktabah', icon: '📚', bg: '#15803d', url: '' },
-          { name: 'Tafsir', icon: '🌙', bg: '#065f46', url: '' },
-          { name: 'Kiblat', icon: '🧭', bg: '#b45309', url: '' },
-          { name: 'Tasbih', icon: '📿', bg: '#0e7490', url: '' }
+          // Halaman 1/2 — Maktabah, Kitab & Al-Qur'an (12 ikon)
+          { name: 'Shamela', icon: '📚', bg: '#047857', url: 'https://shamela.ws/' },
+          { name: 'Ayat KSU', icon: '📖', bg: '#15803d', url: 'https://quran.ksu.edu.sa/ayat/?l=id' },
+          { name: 'KetabOnline', icon: '🕌', bg: '#4338ca', url: 'https://ketabonline.com/' },
+          { name: 'Turath', icon: '📜', bg: '#0f766e', url: 'https://turath.io/' },
+          { name: 'Noor Book', icon: '💡', bg: '#0d9488', url: 'https://www.noor-book.com/' },
+          { name: 'PISS-KTB', icon: '⚖️', bg: '#065f46', url: 'https://www.piss-ktb.com/' },
+          { name: 'Almaany', icon: '🔤', bg: '#0284c7', url: 'https://www.almaany.com/id/dict/ar-id/' },
+          { name: 'NU Online', icon: '🌙', bg: '#166534', url: 'https://islam.nu.or.id/' },
+          { name: "Qur'an NU", icon: '✨', bg: '#059669', url: 'https://quran.nu.or.id/' },
+          { name: 'Quran.com', icon: '📗', bg: '#0e7490', url: 'https://quran.com/id' },
+          { name: 'Sunnah.com', icon: '📑', bg: '#1e3a8a', url: 'https://sunnah.com/' },
+          { name: 'Sholat', icon: '🧭', bg: '#b45309', url: '', builtin: 'sholat' },
+          // Halaman 2/2 — Rujukan, Bahtsul Masa'il & Jurnal (12 ikon)
+          { name: 'Waqfeya', icon: '🗄️', bg: '#115e59', url: 'https://waqfeya.net/' },
+          { name: 'Altafsir', icon: '🔎', bg: '#1e40af', url: 'https://www.altafsir.com/' },
+          { name: 'Dorar', icon: '📝', bg: '#0f766e', url: 'https://dorar.net/hadith' },
+          { name: 'Islamweb', icon: '🏛️', bg: '#047857', url: 'https://www.islamweb.net/ar/library/' },
+          { name: 'Kemenag', icon: '🇮🇩', bg: '#15803d', url: 'https://quran.kemenag.go.id/' },
+          { name: 'Bincang', icon: '💬', bg: '#0369a1', url: 'https://bincangsyariah.com/' },
+          { name: 'Islami.co', icon: '🌿', bg: '#16a34a', url: 'https://islami.co/' },
+          { name: 'Rumaysho', icon: '📘', bg: '#1d4ed8', url: 'https://rumaysho.com/' },
+          { name: 'SINTA', icon: '🎓', bg: '#6d28d9', url: 'https://sinta.kemdikbud.go.id/' },
+          { name: 'Doa Harian', icon: '🤲', bg: '#0d9488', url: 'https://quran.nu.or.id/doa' },
+          { name: 'Hijriyah', icon: '📅', bg: '#991b1b', url: '', builtin: 'kalender' },
+          { name: 'KitabPedia', icon: '📙', bg: '#a16207', url: 'https://www.google.com/search?q=KitabPedia+Anwaruna+kitab+kuning' }
         ]
       },
       hiburan: {
         title: 'Hiburan & Games',
         items: [
+          // Halaman 1/2 — Streaming, Drama, Video & Musik AI (12 ikon)
           { name: 'YouTube', icon: '▶️', bg: '#dc2626', url: 'https://www.youtube.com' },
-          { name: 'Musik', icon: '🎵', bg: '#16a34a', url: '' },
-          { name: 'Streaming', icon: '🎬', bg: '#7c3aed', url: '' },
-          { name: 'Game Web', icon: '🎮', bg: '#ea580c', url: '' }
+          { name: 'YT Music', icon: '🎵', bg: '#b91c1c', url: 'https://music.youtube.com' },
+          { name: 'WeTV', icon: '🎬', bg: '#2563eb', url: 'https://wetv.vip/id/explorar' },
+          { name: 'PineDrama', icon: '🎭', bg: '#ec4899', url: 'https://shortdrama.tiktok.com/' },
+          { name: 'Vidio', icon: '📺', bg: '#e11d48', url: 'https://www.vidio.com/' },
+          { name: 'iQIYI', icon: '🍿', bg: '#16a34a', url: 'https://www.iq.com/?lang=id_id' },
+          { name: 'Viu', icon: '🎞️', bg: '#ca8a04', url: 'https://www.viu.com/ott/id/' },
+          { name: 'NovelToon', icon: '📖', bg: '#0284c7', url: 'https://noveltoon.mobi/id' },
+          { name: 'Spotify', icon: '🎧', bg: '#15803d', url: 'https://open.spotify.com/' },
+          { name: 'SoundCloud', icon: '☁️', bg: '#ea580c', url: 'https://soundcloud.com/' },
+          { name: 'Netflix', icon: '🎬', bg: '#b91c1c', url: 'https://www.netflix.com/' },
+          { name: 'Prime Video', icon: '🎞️', bg: '#0284c7', url: 'https://www.primevideo.com/' },
+          // Halaman 2/2 — Games Online & Game Offline Bawaan (12 ikon)
+          { name: 'Game Offline', icon: '🕹️', bg: '#0891b2', url: '', builtin: 'games' },
+          { name: 'Poki', icon: '🎮', bg: '#0d9488', url: 'https://poki.com/' },
+          { name: 'CrazyGames', icon: '⚡', bg: '#6d28d9', url: 'https://www.crazygames.com/' },
+          { name: 'Games.co.id', icon: '🎲', bg: '#0284c7', url: 'https://www.games.co.id/' },
+          { name: 'Lichess', icon: '♟️', bg: '#334155', url: 'https://lichess.org/' },
+          { name: 'Chess.com', icon: '👑', bg: '#166534', url: 'https://www.chess.com/play/online' },
+          { name: 'Friv', icon: '🌟', bg: '#db2777', url: 'https://www.friv.com/' },
+          { name: 'Y8 Games', icon: '🏆', bg: '#dc2626', url: 'https://id.y8.com/' },
+          { name: 'Neal.fun', icon: '🧪', bg: '#0f766e', url: 'https://neal.fun/' },
+          { name: 'Slow Roads', icon: '🚗', bg: '#0369a1', url: 'https://slowroads.io/' },
+          { name: 'Gartic.io', icon: '🎨', bg: '#d97706', url: 'https://gartic.io/' },
+          { name: 'Radio Dunia', icon: '📻', bg: '#15803d', url: 'https://radio.garden/' },
+          // Halaman 3/3 — Game Populer Seru + Anime & Komik (12 ikon)
+          { name: 'Minecraft', icon: '🟩', bg: '#15803d', url: 'https://classic.minecraft.net/' },
+          { name: 'Roblox', icon: '🟥', bg: '#dc2626', url: 'https://www.roblox.com/' },
+          { name: 'Stumble Guys', icon: '🏃', bg: '#f59e0b', url: 'https://www.stumbleguys.com/play' },
+          { name: 'Smash Karts', icon: '🏎️', bg: '#ea580c', url: 'https://smashkarts.io/' },
+          { name: 'Shell Shock', icon: '🥚', bg: '#0284c7', url: 'https://shellshock.io/' },
+          { name: 'Slither.io', icon: '🐍', bg: '#16a34a', url: 'https://slither.io/' },
+          { name: 'Krunker.io', icon: '🎯', bg: '#334155', url: 'https://krunker.io/' },
+          { name: 'Skribbl.io', icon: '🖌️', bg: '#7c3aed', url: 'https://skribbl.io/' },
+          { name: 'Bstation', icon: '📺', bg: '#0284c7', url: 'https://www.bilibili.tv/id' },
+          { name: 'Crunchyroll', icon: '🍥', bg: '#ea580c', url: 'https://www.crunchyroll.com/' },
+          { name: 'WEBTOON', icon: '📗', bg: '#16a34a', url: 'https://www.webtoons.com/id/' },
+          { name: 'RCTI+', icon: '📡', bg: '#1d4ed8', url: 'https://www.rctiplus.com/' }
         ]
       },
       sosmed: {
         title: 'Media Sosial',
         items: [
           { name: 'WhatsApp', icon: '💬', bg: '#16a34a', url: 'https://web.whatsapp.com' },
+          { name: 'Telegram', icon: '✈️', bg: '#0284c7', url: 'https://web.telegram.org' },
           { name: 'Instagram', icon: '📸', bg: '#e11d48', url: 'https://www.instagram.com' },
           { name: 'Facebook', icon: '👥', bg: '#2563eb', url: 'https://www.facebook.com' },
           { name: 'TikTok', icon: '🎵', bg: '#0f172a', url: 'https://www.tiktok.com' },
-          { name: 'Telegram', icon: '✈️', bg: '#0284c7', url: 'https://web.telegram.org' }
+          { name: 'X / Twitter', icon: '𝕏', bg: '#1e293b', url: 'https://x.com' },
+          { name: 'Threads', icon: '🧵', bg: '#334155', url: 'https://www.threads.net' },
+          { name: 'WA Business', icon: '💼', bg: '#15803d', url: 'https://web.whatsapp.com' },
+          { name: 'Pinterest', icon: '📌', bg: '#b91c1c', url: 'https://www.pinterest.com' },
+          { name: 'Reddit', icon: '👽', bg: '#ea580c', url: 'https://www.reddit.com' },
+          { name: 'Discord', icon: '🎧', bg: '#4f46e5', url: 'https://discord.com/app' },
+          { name: 'Messenger', icon: '💭', bg: '#0ea5e9', url: 'https://www.messenger.com' }
         ]
       },
       jualbeli: {
         title: 'Jual Beli',
         items: [
           { name: 'Shopee', icon: '🛍️', bg: '#ea580c', url: 'https://shopee.co.id' },
+          { name: 'Shopee Seller', icon: '🏪', bg: '#c2410c', url: 'https://seller.shopee.co.id' },
           { name: 'Tokopedia', icon: '🛒', bg: '#16a34a', url: 'https://www.tokopedia.com' },
-          { name: 'Lazada', icon: '📦', bg: '#1d4ed8', url: 'https://www.lazada.co.id' },
-          { name: 'Kasir', icon: '🧾', bg: '#0f766e', url: '' }
+          { name: 'TikTok Seller', icon: '📦', bg: '#0f172a', url: 'https://seller-id.tokopedia.com' },
+          { name: 'Lazada', icon: '💙', bg: '#1d4ed8', url: 'https://www.lazada.co.id' },
+          { name: 'Lazada Seller', icon: '🏬', bg: '#1e3a8a', url: 'https://sellercenter.lazada.co.id' },
+          { name: 'Blibli', icon: '🛍️', bg: '#0284c7', url: 'https://www.blibli.com' },
+          { name: 'Bukalapak', icon: '🏷️', bg: '#be123c', url: 'https://www.bukalapak.com' },
+          { name: 'OLX', icon: '🔁', bg: '#0f766e', url: 'https://www.olx.co.id' },
+          { name: 'SeaBank', icon: '🏦', bg: '#d97706', url: 'https://www.seabank.co.id' },
+          { name: 'DANA', icon: '💳', bg: '#2563eb', url: 'https://www.dana.id' },
+          { name: 'ShopeePay', icon: '💸', bg: '#ea580c', url: 'https://shopeepay.co.id/' },
+          // Halaman 2/2 — Grosir Global, Ritel Harian, Cek Resi Universal & Bank (12 ikon)
+          { name: 'CekResi', icon: '🚚', bg: '#0f766e', url: 'https://cekresi.com/' },
+          { name: 'Alibaba', icon: '🌐', bg: '#ea580c', url: 'https://www.alibaba.com/' },
+          { name: 'AliExpress', icon: '🛒', bg: '#dc2626', url: 'https://www.aliexpress.com/' },
+          { name: '1688', icon: '🏭', bg: '#c2410c', url: 'https://www.1688.com/' },
+          { name: 'Amazon', icon: '📦', bg: '#1e293b', url: 'https://www.amazon.com/' },
+          { name: 'Alfagift', icon: '🏪', bg: '#dc2626', url: 'https://alfagift.id/' },
+          { name: 'Indomaret', icon: '🛍️', bg: '#1d4ed8', url: 'https://www.klikindomaret.com/' },
+          { name: 'Astro', icon: '🚀', bg: '#4f46e5', url: 'https://www.astronauts.id/' },
+          { name: 'BRI Web', icon: '🏦', bg: '#0369a1', url: 'https://ib.bri.co.id/' },
+          { name: 'KlikBCA', icon: '💳', bg: '#1d4ed8', url: 'https://ibank.klikbca.com/' },
+          { name: 'Bank BSI', icon: '🕌', bg: '#0d9488', url: 'https://www.bankbsi.co.id/' },
+          { name: 'Meta Biz', icon: '📊', bg: '#2563eb', url: 'https://business.facebook.com/' },
+          // Halaman 3/3 — Tagihan, Layanan Publik, Pulsa & Tiket (12 ikon)
+          { name: 'PLN', icon: '⚡', bg: '#0284c7', url: 'https://web.pln.co.id/' },
+          { name: 'BPJS JKN', icon: '🏥', bg: '#15803d', url: 'https://www.bpjs-kesehatan.go.id/' },
+          { name: 'BPJS TK', icon: '🛡️', bg: '#166534', url: 'https://www.bpjsketenagakerjaan.go.id/' },
+          { name: 'DJP Pajak', icon: '🧾', bg: '#1e3a8a', url: 'https://djponline.pajak.go.id/' },
+          { name: 'Telkomsel', icon: '📶', bg: '#dc2626', url: 'https://my.telkomsel.com/' },
+          { name: 'myIM3', icon: '📱', bg: '#d97706', url: 'https://myim3.indosatooredoo.com/' },
+          { name: 'myXL', icon: '🌐', bg: '#1d4ed8', url: 'https://my.xl.co.id/' },
+          { name: 'Tiket KAI', icon: '🚆', bg: '#ea580c', url: 'https://booking.kai.id/' },
+          { name: 'Traveloka', icon: '✈️', bg: '#0284c7', url: 'https://www.traveloka.com/' },
+          { name: 'Tiket.com', icon: '🎫', bg: '#2563eb', url: 'https://www.tiket.com/' },
+          { name: 'Speedtest', icon: '⏱️', bg: '#0f172a', url: 'https://www.speedtest.net/' },
+          { name: 'Jasa Marga', icon: '🛣️', bg: '#ca8a04', url: 'https://www.jasamarga.com/' }
         ]
       },
       aicenter: {
         title: 'AI Center',
         items: [
+          // Halaman 1/3 — Asisten, Obrolan, Riset & Coding (12 ikon)
           { name: 'Gemini AI', icon: '✨', bg: '#2563eb', url: 'https://gemini.google.com' },
+          { name: 'AI Studio', icon: '🧪', bg: '#1d4ed8', url: 'https://aistudio.google.com' },
+          { name: 'NotebookLM', icon: '📓', bg: '#0284c7', url: 'https://notebooklm.google.com' },
           { name: 'ChatGPT', icon: '🤖', bg: '#059669', url: 'https://chatgpt.com' },
           { name: 'Claude', icon: '🧠', bg: '#d97706', url: 'https://claude.ai' },
-          { name: 'Perplexity', icon: '🔎', bg: '#0891b2', url: 'https://www.perplexity.ai' },
           { name: 'DeepSeek', icon: '⚡', bg: '#4f46e5', url: 'https://chat.deepseek.com' },
-          { name: 'HuggingFace', icon: '🤗', bg: '#ca8a04', url: 'https://huggingface.co' }
+          { name: 'Perplexity', icon: '🔎', bg: '#0891b2', url: 'https://www.perplexity.ai' },
+          { name: 'Dola AI', icon: '💬', bg: '#0ea5e9', url: 'https://www.dola.com/' },
+          { name: 'Qwen Chat', icon: '🌀', bg: '#6d28d9', url: 'https://chat.qwen.ai' },
+          { name: 'Grok', icon: '🚀', bg: '#1e293b', url: 'https://grok.com' },
+          { name: 'Copilot', icon: '🪟', bg: '#0369a1', url: 'https://copilot.microsoft.com' },
+          { name: 'Meta AI', icon: '♾️', bg: '#1d4ed8', url: 'https://www.meta.ai' },
+          // Halaman 2/3 — Gambar, Video, Audio, Desain & Slide (12 ikon)
+          { name: 'Canva AI', icon: '🎨', bg: '#0891b2', url: 'https://www.canva.com' },
+          { name: 'Leonardo AI', icon: '🖼️', bg: '#7c3aed', url: 'https://app.leonardo.ai' },
+          { name: 'Ideogram', icon: '✏️', bg: '#334155', url: 'https://ideogram.ai' },
+          { name: 'Bing Create', icon: '🪄', bg: '#0284c7', url: 'https://www.bing.com/images/create' },
+          { name: 'Gamma AI', icon: '📊', bg: '#6d28d9', url: 'https://gamma.app' },
+          { name: 'Kling AI', icon: '🎥', bg: '#0f766e', url: 'https://app.klingai.com' },
+          { name: 'Hailuo AI', icon: '🎞️', bg: '#be123c', url: 'https://hailuoai.video' },
+          { name: 'Luma AI', icon: '🎬', bg: '#1e293b', url: 'https://lumalabs.ai/dream-machine' },
+          { name: 'Suno AI', icon: '🎼', bg: '#7c3aed', url: 'https://suno.com' },
+          { name: 'Udio AI', icon: '🎹', bg: '#4f46e5', url: 'https://www.udio.com' },
+          { name: 'ElevenLabs', icon: '🎙️', bg: '#0f172a', url: 'https://elevenlabs.io' },
+          { name: 'HuggingFace', icon: '🤗', bg: '#ca8a04', url: 'https://huggingface.co/spaces' },
+          // Halaman 3/3 — Produktivitas, Tulis, Terjemah & Kode Gratis (12 ikon)
+          { name: 'Kimi AI', icon: '🌙', bg: '#334155', url: 'https://kimi.ai' },
+          { name: 'Mistral Le', icon: '🌬️', bg: '#ea580c', url: 'https://chat.mistral.ai' },
+          { name: 'Poe AI', icon: '🧩', bg: '#6d28d9', url: 'https://poe.com' },
+          { name: 'You.com', icon: '🔍', bg: '#2563eb', url: 'https://you.com' },
+          { name: 'Phind', icon: '💻', bg: '#0f766e', url: 'https://www.phind.com' },
+          { name: 'Blackbox AI', icon: '⬛', bg: '#0f172a', url: 'https://www.blackbox.ai' },
+          { name: 'Bolt.new', icon: '⚡', bg: '#0284c7', url: 'https://bolt.new' },
+          { name: 'DeepL', icon: '🌐', bg: '#1e3a8a', url: 'https://www.deepl.com/translator' },
+          { name: 'QuillBot', icon: '✍️', bg: '#15803d', url: 'https://quillbot.com' },
+          { name: 'Remove.bg', icon: '🪄', bg: '#0d9488', url: 'https://www.remove.bg' },
+          { name: 'SeaArt AI', icon: '🖌️', bg: '#db2777', url: 'https://www.seaart.ai' },
+          { name: 'CapCut Web', icon: '✂️', bg: '#1e293b', url: 'https://www.capcut.com' }
+        ]
+      },
+      editing: {
+        title: 'Editing & Office',
+        items: [
+          // Halaman 1/2 — Office, Dokumen, PDF & Diagram Gratis (12 ikon)
+          { name: 'Word Web', icon: '📘', bg: '#1d4ed8', url: 'https://www.office.com/launch/word' },
+          { name: 'Excel Web', icon: '📗', bg: '#15803d', url: 'https://www.office.com/launch/excel' },
+          { name: 'PPT Web', icon: '📙', bg: '#c2410c', url: 'https://www.office.com/launch/powerpoint' },
+          { name: 'OneDrive', icon: '☁️', bg: '#0284c7', url: 'https://onedrive.live.com/' },
+          { name: 'WPS Web', icon: '📄', bg: '#dc2626', url: 'https://www.wps.com/office/web/' },
+          { name: 'Zoho Docs', icon: '🗂️', bg: '#0f766e', url: 'https://www.zoho.com/workdrive/' },
+          { name: 'iLovePDF', icon: '📕', bg: '#b91c1c', url: 'https://www.ilovepdf.com/' },
+          { name: 'Smallpdf', icon: '📑', bg: '#0369a1', url: 'https://smallpdf.com/' },
+          { name: 'Notion', icon: '📝', bg: '#1e293b', url: 'https://www.notion.so/' },
+          { name: 'Excalidraw', icon: '✏️', bg: '#4f46e5', url: 'https://excalidraw.com/' },
+          { name: 'Draw.io', icon: '📐', bg: '#ea580c', url: 'https://app.diagrams.net/' },
+          { name: 'TinyPNG', icon: '🗜️', bg: '#16a34a', url: 'https://tinypng.com/' },
+          // Halaman 2/2 — Editing Foto, Video, Desain & Audio Gratis (12 ikon)
+          { name: 'Photopea', icon: '🖼️', bg: '#0f766e', url: 'https://www.photopea.com/' },
+          { name: 'Canva', icon: '🎨', bg: '#0891b2', url: 'https://www.canva.com/' },
+          { name: 'Pixlr', icon: '✨', bg: '#2563eb', url: 'https://pixlr.com/editor/' },
+          { name: 'Fotor', icon: '📷', bg: '#7c3aed', url: 'https://www.fotor.com/' },
+          { name: 'CapCut Web', icon: '✂️', bg: '#0f172a', url: 'https://www.capcut.com/' },
+          { name: 'Clipchamp', icon: '🎬', bg: '#6d28d9', url: 'https://clipchamp.com/' },
+          { name: 'Figma', icon: '🧩', bg: '#be185d', url: 'https://www.figma.com/' },
+          { name: 'Remove.bg', icon: '🪄', bg: '#0d9488', url: 'https://www.remove.bg/' },
+          { name: 'Cleanup', icon: '🧹', bg: '#334155', url: 'https://cleanup.pictures/' },
+          { name: 'Convert', icon: '🔄', bg: '#b91c1c', url: 'https://cloudconvert.com/' },
+          { name: 'Audio Edit', icon: '🎚️', bg: '#1e40af', url: 'https://twistedwave.com/online' },
+          { name: 'Sketchpad', icon: '🖌️', bg: '#d97706', url: 'https://sketch.io/sketchpad/' }
         ]
       }
     };
@@ -6683,7 +7135,7 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
       if (savedCats && typeof savedCats === 'object') {
         Object.keys(DEFAULT_CATEGORIES).forEach(k => {
           if (savedCats[k] && Array.isArray(savedCats[k].items)) {
-            TOP_CATEGORIES[k] = { title: DEFAULT_CATEGORIES[k].title, items: savedCats[k].items.slice(0, 12) };
+            TOP_CATEGORIES[k] = { title: DEFAULT_CATEGORIES[k].title, items: savedCats[k].items.slice(0, 36) };
           }
         });
       }
@@ -6744,9 +7196,20 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
           if (!nativeIconUri && typeof item.url === 'string' && item.url.startsWith('pkg:') && window.AndroidLauncher && typeof window.AndroidLauncher.getAppIcon === 'function') {
             try { nativeIconUri = window.AndroidLauncher.getAppIcon(item.url.slice(4).trim()) || ''; } catch (e) {}
           }
+          let webFav = '';
+          if (!nativeIconUri && item.url && /^https?:\/\//i.test(item.url)) {
+            try {
+              const host = new URL(item.url).hostname;
+              if (host && !host.includes('localhost')) {
+                webFav = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64`;
+              }
+            } catch {}
+          }
           const badgeInner = nativeIconUri && nativeIconUri.startsWith('data:image/')
             ? `<img src="${nativeIconUri}" alt="" class="w-full h-full object-contain rounded-[7px]" />`
-            : esc(item.icon || '📱');
+            : (webFav
+              ? `<img src="${webFav}" alt="${esc(item.name)}" class="w-4 h-4 xl:w-5 xl:h-5 object-contain rounded-[4px]" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'" /><span style="display:none">${esc(item.icon || '📱')}</span>`
+              : esc(item.icon || '📱'));
           const badgeStyle = nativeIconUri && nativeIconUri.startsWith('data:image/')
             ? 'background: transparent;'
             : `background: linear-gradient(145deg, ${bg}, ${bg}cc);`;
@@ -6780,11 +7243,7 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
           const idx = Number(btn.dataset.drawerLaunch);
           const item = cat.items[idx];
           if (item) {
-            if (!item.builtin && item.url && /google\.com|youtube\.com|appsheet\.com|blogger\.com/i.test(item.url) && typeof window.openPkFloatingBrowser === 'function') {
-              window.openPkFloatingBrowser(item.url);
-            } else {
-              launchApp({ id: item.builtin ? `builtin-${item.builtin}` : `cat-${activeCatKey}-${idx}`, name: item.name, url: item.url, icon: item.icon, builtin: item.builtin });
-            }
+            launchApp({ id: item.builtin ? `builtin-${item.builtin}` : `cat-${activeCatKey}-${idx}`, name: item.name, url: item.url, icon: item.icon, builtin: item.builtin, forceMode: item.builtin ? 'left-full' : 'center' });
           }
         });
       });
@@ -6929,29 +7388,216 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
       document.getElementById('catModal').classList.remove('flex');
     });
 
-    // ==================== BOX 3 (KANAN ATAS): BILAH KONTROL DIGITAL ====================
+    // ==================== BOX 3 (KANAN ATAS): BILAH KONTROL NYATA (12 FUNGSI) ====================
+    const LAUNCHER_PREFS_KEY = 'jarvis_launcher_prefs_v1';
+    const DEFAULT_LAUNCHER_PREFS = {
+      soundEnabled: true,
+      ttsEnabled: true,
+      animCore: true,
+      fontScale: 'large',
+      taskbarAutoHide: true,
+      defaultSplit: 'center'
+    };
+    let launcherPrefs = { ...DEFAULT_LAUNCHER_PREFS };
+    try {
+      const sp = JSON.parse(localStorage.getItem(LAUNCHER_PREFS_KEY) || 'null');
+      if (sp && typeof sp === 'object') launcherPrefs = { ...DEFAULT_LAUNCHER_PREFS, ...sp };
+    } catch {}
+
+    function saveLauncherPrefs() {
+      try { localStorage.setItem(LAUNCHER_PREFS_KEY, JSON.stringify(launcherPrefs)); } catch {}
+    }
+
+    function applyFontScale() {
+      const map = { normal: '15px', large: '17px', xlarge: '18.5px' };
+      document.documentElement.style.fontSize = map[launcherPrefs.fontScale] || '17px';
+      if (typeof syncSplitVarsFromMainGrid === 'function') setTimeout(syncSplitVarsFromMainGrid, 40);
+    }
+
+    function playUiBeep(freq = 640, dur = 0.05) {
+      if (!launcherPrefs.soundEnabled) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const ctx = new AC();
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        g.gain.value = 0.035;
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start();
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+        osc.stop(ctx.currentTime + dur + 0.01);
+      } catch {}
+    }
+
+    let __wakeLockSentinel = null;
+    async function toggleRealWakeLock() {
+      if (!('wakeLock' in navigator)) {
+        toast('Wake Lock tidak didukung di browser ini');
+        return;
+      }
+      try {
+        if (__wakeLockSentinel) {
+          await __wakeLockSentinel.release();
+          __wakeLockSentinel = null;
+          toast('Tahan Layar: MATI');
+        } else {
+          __wakeLockSentinel = await navigator.wakeLock.request('screen');
+          __wakeLockSentinel.addEventListener('release', () => {
+            __wakeLockSentinel = null;
+            renderControlBar();
+          });
+          toast('Tahan Layar: AKTIF (layar tidak otomatis mati)');
+        }
+      } catch {
+        toast('Izin Tahan Layar ditolak oleh sistem');
+      }
+      renderControlBar();
+    }
+
+    function cycleFontInGroup() {
+      const activeGroup = (themeCfg.theme === 'jawa' || themeCfg.theme === 'arab') ? themeCfg.theme : 'jarvis';
+      const groupIndices = FONT_PRESETS.map((f, i) => f.group === activeGroup ? i : -1).filter(i => i >= 0);
+      if (groupIndices.length) {
+        const pos = groupIndices.indexOf(state.fontIdx);
+        state.fontIdx = groupIndices[(pos + 1) % groupIndices.length];
+      } else {
+        state.fontIdx = (state.fontIdx + 1) % FONT_PRESETS.length;
+      }
+      saveState();
+      if (typeof applySelectedFont === 'function') applySelectedFont(state.fontIdx);
+      else applyAppearance();
+    }
+
+    function hideAllOpenWindows() {
+      let count = 0;
+      winMeta.forEach(m => {
+        if (!m.hidden) {
+          m.hidden = true;
+          m.el.classList.add('hidden');
+          count++;
+        }
+      });
+      activeWinId = null;
+      syncTaskbarState();
+      showTaskbar(false);
+      toast(count ? `${count} jendela disembunyikan ke taskbar` : 'Layar utama sudah bersih');
+    }
+
     const CTRL_KEY = 'jarvis_controls_state_v1';
-    const CONTROL_ITEMS = [
-      { id: 'wifi', name: 'Wi-Fi', icon: 'wifi', def: true },
-      { id: 'bt', name: 'Bluetooth', icon: 'bluetooth', def: true },
-      { id: 'data', name: 'Data Seluler', icon: 'signal', def: true },
-      { id: 'airplane', name: 'Mode Pesawat', icon: 'plane', def: false },
-      { id: 'torch', name: 'Senter', icon: 'flashlight', def: false },
-      { id: 'dnd', name: 'Jangan Ganggu', icon: 'moon', def: false },
-      { id: 'rotate', name: 'Rotasi Layar', icon: 'rotate-cw', def: true },
-      { id: 'gps', name: 'Lokasi GPS', icon: 'map-pin', def: true },
-      { id: 'hotspot', name: 'Hotspot', icon: 'radio-tower', def: false },
-      { id: 'saver', name: 'Hemat Daya', icon: 'battery-low', def: false },
-      { id: 'dark', name: 'Mode Gelap', icon: 'contrast', def: true },
-      { id: 'sync', name: 'Sinkronisasi', icon: 'refresh-cw', def: true },
-      { id: 'nfc', name: 'NFC', icon: 'smartphone-nfc', def: false },
-      { id: 'mute', name: 'Bisu / Suara', icon: 'volume-2', def: true },
-      { id: 'autobright', name: 'Kecerahan', icon: 'sun', def: true },
-      { id: 'rec', name: 'Rekam Layar', icon: 'video', def: false }
-    ];
     let ctrlState = {};
     try { ctrlState = JSON.parse(localStorage.getItem(CTRL_KEY) || '{}') || {}; } catch { ctrlState = {}; }
-    CONTROL_ITEMS.forEach(c => { if (typeof ctrlState[c.id] !== 'boolean') ctrlState[c.id] = c.def; });
+
+    const CONTROL_ITEMS = [
+      { id: 'dark', name: 'Mode Gelap', icon: 'moon',
+        isOn: () => (typeof themeCfg === 'object' && themeCfg.submode === 'dark'),
+        status: () => (typeof themeCfg === 'object' && themeCfg.submode === 'dark') ? 'GELAP' : 'TERANG',
+        run: () => {
+          const isDark = themeCfg.submode === 'dark';
+          themeCfg.submode = isDark ? (themeCfg.theme === 'jarvis' ? 'normal' : 'light') : 'dark';
+          try { localStorage.setItem(THEME_STORE_KEY, JSON.stringify(themeCfg)); } catch {}
+          applyThemeSystem();
+          toast(`Mode tampilan: ${themeCfg.submode === 'dark' ? 'Gelap' : 'Terang'}`);
+        }
+      },
+      { id: 'themeCycle', name: 'Putar Tema', icon: 'palette',
+        isOn: () => true,
+        status: () => themeCfg.theme === 'jawa' ? 'JAWA' : (themeCfg.theme === 'arab' ? 'ARAB' : 'JARVIS'),
+        run: () => {
+          const order = ['jarvis', 'jawa', 'arab'];
+          const next = order[(order.indexOf(themeCfg.theme) + 1) % order.length];
+          themeCfg.theme = next;
+          if (next === 'jarvis' && themeCfg.submode === 'light') themeCfg.submode = 'normal';
+          try { localStorage.setItem(THEME_STORE_KEY, JSON.stringify(themeCfg)); } catch {}
+          applyThemeSystem();
+          const label = next === 'jawa' ? 'Nusantara (Jawa)' : (next === 'arab' ? 'Al-Andalus (Arab)' : 'J.A.R.V.I.S.');
+          toast(`Tema aktif: ${label}`);
+        }
+      },
+      { id: 'sound', name: 'Suara Sistem', icon: 'volume-2',
+        isOn: () => !!launcherPrefs.soundEnabled,
+        status: () => launcherPrefs.soundEnabled ? 'AKTIF' : 'BISU',
+        run: () => {
+          launcherPrefs.soundEnabled = !launcherPrefs.soundEnabled;
+          saveLauncherPrefs();
+          if (launcherPrefs.soundEnabled) playUiBeep(720, 0.06);
+          toast(`Suara sistem: ${launcherPrefs.soundEnabled ? 'AKTIF' : 'BISU'}`);
+        }
+      },
+      { id: 'tts', name: 'Ucap TTS', icon: 'audio-lines',
+        isOn: () => !!launcherPrefs.ttsEnabled,
+        status: () => launcherPrefs.ttsEnabled ? 'AKTIF' : 'BISU',
+        run: () => {
+          launcherPrefs.ttsEnabled = !launcherPrefs.ttsEnabled;
+          saveLauncherPrefs();
+          if (!launcherPrefs.ttsEnabled) { try { window.speechSynthesis?.cancel(); } catch {} }
+          toast(`Suara AI (TTS): ${launcherPrefs.ttsEnabled ? 'AKTIF' : 'MATI'}`);
+        }
+      },
+      { id: 'animCore', name: 'Animasi Core', icon: 'sparkles',
+        isOn: () => !!launcherPrefs.animCore,
+        status: () => launcherPrefs.animCore ? 'JALAN' : 'JEDA',
+        run: () => {
+          launcherPrefs.animCore = !launcherPrefs.animCore;
+          saveLauncherPrefs();
+          toast(`Animasi layar tengah: ${launcherPrefs.animCore ? 'AKTIF' : 'DIJEDA (hemat daya)'}`);
+        }
+      },
+      { id: 'fullscreen', name: 'Layar Penuh', icon: 'maximize',
+        isOn: () => !!document.fullscreenElement,
+        status: () => document.fullscreenElement ? 'PENUH' : 'NORMAL',
+        run: () => {
+          if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => toast('Browser menolak fullscreen'));
+          else document.exitFullscreen?.();
+        }
+      },
+      { id: 'fontSize', name: 'Ukuran Font', icon: 'type',
+        isOn: () => launcherPrefs.fontScale !== 'normal',
+        status: () => launcherPrefs.fontScale === 'xlarge' ? 'EKSTRA' : (launcherPrefs.fontScale === 'large' ? 'BESAR' : 'NORMAL'),
+        run: () => {
+          const order = ['normal', 'large', 'xlarge'];
+          launcherPrefs.fontScale = order[(order.indexOf(launcherPrefs.fontScale) + 1) % order.length];
+          saveLauncherPrefs();
+          applyFontScale();
+          toast(`Ukuran font: ${launcherPrefs.fontScale.toUpperCase()}`);
+        }
+      },
+      { id: 'fontCycle', name: 'Ganti Font', icon: 'case-sensitive',
+        isOn: () => true,
+        status: () => (FONT_PRESETS[state.fontIdx]?.label || 'FONT').split(' ')[0].toUpperCase(),
+        run: () => cycleFontInGroup()
+      },
+      { id: 'taskbarAuto', name: 'Auto-Hide Bar', icon: 'panel-bottom-close',
+        isOn: () => !!launcherPrefs.taskbarAutoHide,
+        status: () => launcherPrefs.taskbarAutoHide ? 'AKTIF' : 'TETAP',
+        run: () => {
+          launcherPrefs.taskbarAutoHide = !launcherPrefs.taskbarAutoHide;
+          saveLauncherPrefs();
+          if (!launcherPrefs.taskbarAutoHide) showTaskbar(false);
+          toast(`Auto-hide taskbar: ${launcherPrefs.taskbarAutoHide ? 'AKTIF' : 'SELALU TAMPIL'}`);
+        }
+      },
+      { id: 'wakelock', name: 'Tahan Layar', icon: 'sun',
+        isOn: () => !!__wakeLockSentinel,
+        status: () => __wakeLockSentinel ? 'NYALA' : 'MATI',
+        run: () => toggleRealWakeLock()
+      },
+      { id: 'lock', name: 'Kunci Layar', icon: 'lock',
+        isOn: () => false,
+        status: () => 'KUNCI',
+        run: () => {
+          const ls = document.getElementById('lockScreen');
+          if (ls) { ls.classList.remove('hidden'); ls.classList.add('flex'); }
+        }
+      },
+      { id: 'hideAll', name: 'Bersih Layar', icon: 'layers',
+        isOn: () => winMeta.size > 0 && Array.from(winMeta.values()).some(m => !m.hidden),
+        status: () => `${Array.from(winMeta.values()).filter(m => !m.hidden).length} BUKA`,
+        run: () => hideAllOpenWindows()
+      }
+    ];
 
     let ctrlSlideIdx = 0;
     const CTRL_PER_SLIDE = 6;
@@ -6969,7 +7615,8 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
       const pageItems = CONTROL_ITEMS.slice(start, start + CTRL_PER_SLIDE);
 
       let html = pageItems.map(c => {
-        const on = !!ctrlState[c.id];
+        const on = c.isOn ? c.isOn() : false;
+        const stTxt = c.status ? c.status() : (on ? 'AKTIF' : 'MATI');
         return `
           <button type="button" data-ctrl="${c.id}" class="ctrl-tile-3d ${on ? 'on' : ''} rounded-lg px-2 py-1.5 flex items-center gap-1.5 text-left min-w-0 h-full">
             <span class="ctrl-ic w-6 h-6 rounded-md flex items-center justify-center shrink-0">
@@ -6977,7 +7624,7 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
             </span>
             <span class="min-w-0 leading-tight">
               <span class="block text-[9px] font-semibold text-white truncate">${esc(c.name)}</span>
-              <span class="block text-[7px] font-hud ${on ? 'accent-text' : 'text-slate-500'}">${on ? 'AKTIF' : 'MATI'}</span>
+              <span class="block text-[7px] font-hud ${on ? 'accent-text' : 'text-slate-400'}">${esc(stTxt)}</span>
             </span>
           </button>`;
       }).join('');
@@ -6987,16 +7634,24 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
       box.innerHTML = html;
       box.querySelectorAll('[data-ctrl]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const id = btn.dataset.ctrl;
-          ctrlState[id] = !ctrlState[id];
-          try { localStorage.setItem(CTRL_KEY, JSON.stringify(ctrlState)); } catch {}
+          const item = CONTROL_ITEMS.find(x => x.id === btn.dataset.ctrl);
+          if (!item) return;
+          playUiBeep(580, 0.04);
+          if (item.run) item.run();
           renderControlBar();
-          const item = CONTROL_ITEMS.find(x => x.id === id);
-          if (item) toast(`${item.name}: ${ctrlState[id] ? 'AKTIF' : 'MATI'}`);
+          if (typeof activeSettingId === 'string' && activeSettingId) {
+            const ov = document.getElementById('centerSettingsOverlay');
+            if (ov && !ov.classList.contains('hidden')) {
+              const curSt = ANDROID_SETTINGS.find(x => x.id === activeSettingId);
+              if (curSt) renderHyperRightDetail(curSt);
+            }
+          }
         });
       });
       if (window.lucide) window.lucide.createIcons();
     }
+    document.addEventListener('fullscreenchange', () => renderControlBar());
+    applyFontScale();
 
     document.getElementById('ctrlSlidePrevBtn').addEventListener('click', () => {
       ctrlSlideIdx--;
@@ -7007,75 +7662,93 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
       renderControlBar();
     });
 
-    // ==================== BOX 4 (KANAN TENGAH): APLIKASI AI / MESIN AI + TEMA BAWAAN ====================
-    const AI_KEYS_STORE = 'jarvis_ai_keys_v1';
+    // ==================== BOX 4 (KANAN PENUH): ASISTEN AI (GOOGLE / APLIKASI AI / MESIN AI) ====================
+    const AI_KEYS_STORE = 'jarvis_ai_keys_v2';
+    const AI_LOGGED_STORE = 'jarvis_ai_logged_v1';
     let aiKeys = {};
     try { aiKeys = JSON.parse(localStorage.getItem(AI_KEYS_STORE) || '{}') || {}; } catch { aiKeys = {}; }
+    try {
+      const oldK = JSON.parse(localStorage.getItem('jarvis_ai_keys_v1') || '{}');
+      if (oldK && oldK.gemini && !aiKeys.gemini) aiKeys.gemini = oldK.gemini;
+    } catch {}
+    let aiLoggedMap = {};
+    try { aiLoggedMap = JSON.parse(localStorage.getItem(AI_LOGGED_STORE) || '{}') || {}; } catch { aiLoggedMap = {}; }
 
     const AI_APPS = {
       chatgpt: {
         label: 'ChatGPT', icon: '🟢', url: 'https://chatgpt.com',
         shellBg: '#212121', border: 'rgba(16,163,127,0.45)', headerBg: '#171717',
         accent: '#10a37f', userBubble: '#2f2f2f', aiBubble: '#1a2e29', textMain: '#ececec',
-        greeting: 'Apa yang bisa saya bantu hari ini?', sub: 'OpenAI • Gaya ChatGPT'
-      },
-      dola: {
-        label: 'Dola AI', icon: '💠', url: 'https://www.ciciai.com',
-        shellBg: '#151933', border: 'rgba(129,140,248,0.5)', headerBg: '#10142a',
-        accent: '#818cf8', userBubble: '#312e81', aiBubble: '#1e2447', textMain: '#eef2ff',
-        greeting: 'Hai! Aku Dola, asisten pintar harianmu. Mau ngobrol apa?', sub: 'Dola • Gaya Cici'
+        greeting: 'Tampilan web ChatGPT. Tandai LOGIN jika Anda sudah masuk di AI Center.', sub: 'OpenAI • ChatGPT'
       },
       gemini: {
         label: 'Gemini App', icon: '✨', url: 'https://gemini.google.com',
         shellBg: '#131826', border: 'rgba(96,165,250,0.45)', headerBg: '#0e1320',
         accent: '#60a5fa', userBubble: '#1e3a5f', aiBubble: '#1a2238', textMain: '#f1f5f9',
-        greeting: 'Halo! Ada ide, tulisan, atau tugas yang ingin kita kerjakan?', sub: 'Google Gemini'
+        greeting: 'Tampilan web Google Gemini.', sub: 'Google Gemini'
       },
-      qwen: {
-        label: 'Qwen AI', icon: '🟣', url: 'https://chat.qwen.ai',
-        shellBg: '#1b1429', border: 'rgba(167,139,250,0.48)', headerBg: '#140e20',
-        accent: '#a78bfa', userBubble: '#3b2663', aiBubble: '#251a3b', textMain: '#f5f3ff',
-        greeting: 'Selamat datang di Qwen. Silakan ajukan pertanyaan Anda.', sub: 'Alibaba Cloud Qwen'
-      },
-      meta: {
-        label: 'Meta AI', icon: '🔵', url: 'https://www.meta.ai',
-        shellBg: '#0f1c2e', border: 'rgba(56,189,248,0.45)', headerBg: '#0a1422',
-        accent: '#38bdf8', userBubble: '#0c4a6e', aiBubble: '#13263d', textMain: '#e0f2fe',
-        greeting: 'Tanya Meta AI apa saja atau buat ringkasan cepat di sini.', sub: 'Meta Llama Assistant'
+      dola: {
+        label: 'Dola AI', icon: '💠', url: 'https://www.dola.com',
+        shellBg: '#151933', border: 'rgba(129,140,248,0.5)', headerBg: '#10142a',
+        accent: '#818cf8', userBubble: '#312e81', aiBubble: '#1e2447', textMain: '#eef2ff',
+        greeting: 'Tampilan web Dola AI.', sub: 'Dola AI'
       },
       claude: {
         label: 'Claude', icon: '🟠', url: 'https://claude.ai',
         shellBg: '#231c18', border: 'rgba(217,119,6,0.45)', headerBg: '#1a1411',
         accent: '#f59e0b', userBubble: '#3e2d22', aiBubble: '#2b221c', textMain: '#fef3c7',
-        greeting: 'Halo, saya Claude. Mari berdiskusi atau menyusun dokumen bersama.', sub: 'Anthropic Claude'
+        greeting: 'Tampilan web Anthropic Claude.', sub: 'Anthropic Claude'
       },
       deepseek: {
         label: 'DeepSeek', icon: '🐋', url: 'https://chat.deepseek.com',
         shellBg: '#0e1726', border: 'rgba(59,130,246,0.48)', headerBg: '#0a111d',
         accent: '#3b82f6', userBubble: '#1e3a8a', aiBubble: '#132036', textMain: '#dbeafe',
-        greeting: 'DeepSeek siap membantu analisis, logika, dan kode.', sub: 'DeepSeek AI'
+        greeting: 'Tampilan web DeepSeek.', sub: 'DeepSeek AI'
       },
       perplexity: {
         label: 'Perplexity', icon: '🧭', url: 'https://www.perplexity.ai',
         shellBg: '#111d1f', border: 'rgba(45,212,191,0.45)', headerBg: '#0c1517',
         accent: '#2dd4bf', userBubble: '#134e4a', aiBubble: '#16272a', textMain: '#ccfbf1',
-        greeting: 'Mau cari jawaban cepat atau riset topik apa hari ini?', sub: 'Perplexity Search AI'
+        greeting: 'Tampilan web Perplexity AI.', sub: 'Perplexity Search AI'
+      },
+      qwen: {
+        label: 'Qwen AI', icon: '🟣', url: 'https://chat.qwen.ai',
+        shellBg: '#1b1429', border: 'rgba(167,139,250,0.48)', headerBg: '#140e20',
+        accent: '#a78bfa', userBubble: '#3b2663', aiBubble: '#251a3b', textMain: '#f5f3ff',
+        greeting: 'Tampilan web Qwen.', sub: 'Alibaba Cloud Qwen'
+      },
+      meta: {
+        label: 'Meta AI', icon: '🔵', url: 'https://www.meta.ai',
+        shellBg: '#0f1c2e', border: 'rgba(56,189,248,0.45)', headerBg: '#0a1422',
+        accent: '#38bdf8', userBubble: '#0c4a6e', aiBubble: '#13263d', textMain: '#e0f2fe',
+        greeting: 'Tampilan web Meta AI.', sub: 'Meta Llama Assistant'
+      },
+      notebooklm: {
+        label: 'NotebookLM', icon: '📓', url: 'https://notebooklm.google.com',
+        shellBg: '#101d2c', border: 'rgba(125,211,252,0.42)', headerBg: '#0b141f',
+        accent: '#7dd3fc', userBubble: '#1e3a5f', aiBubble: '#17283b', textMain: '#f0f9ff',
+        greeting: 'Tampilan web NotebookLM.', sub: 'Google NotebookLM'
+      },
+      aistudio: {
+        label: 'AI Studio', icon: '🧪', url: 'https://aistudio.google.com',
+        shellBg: '#141923', border: 'rgba(96,165,250,0.42)', headerBg: '#0f131c',
+        accent: '#60a5fa', userBubble: '#1e3a5f', aiBubble: '#1c2433', textMain: '#e2e8f0',
+        greeting: 'Tampilan web Google AI Studio.', sub: 'Google AI Studio'
       }
     };
 
     const AI_ENGINES = {
+      brankas: { label: 'Brankas-MZ (Cloudflare)', badge: 'BZ' },
       pollinations: { label: 'Pollinations AI (Gratis)', badge: 'P' },
       gemini_api: { label: 'Gemini 2.5 Flash Lite (API)', badge: 'G' },
       openrouter: { label: 'OpenRouter Free (API)', badge: 'O' },
-      groq: { label: 'Groq OSS-120B (API)', badge: 'Q' },
-      cloudflare: { label: 'Cloudflare AI (Proxy)', badge: 'CF' },
-      cohere: { label: 'Cohere Command-R (API)', badge: 'C' }
+      groq: { label: 'Groq Llama (API)', badge: 'Q' }
     };
 
-    let aiMode = 'engine'; // 'app' | 'engine'
-    let activeAiId = 'pollinations';
-
-    let pendingAttachments = []; // [{ name, mime, isImage, dataUrl, textContent }]
+    let aiMode = 'engine';
+    let activeAiId = aiKeys.brankasUrl ? 'brankas' : 'pollinations';
+    let lastGoogleInput = '';
+    let pendingAttachments = [];
 
     function renderAttachmentPreview() {
       const wrap = document.getElementById('aiAttachmentPreview');
@@ -7105,30 +7778,43 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
     function getActiveAiTheme() {
       if (aiMode === 'google') {
         return {
-          label: 'Google Mini', icon: 'G', url: 'https://www.google.com',
-          shellBg: '#0b1220', border: 'rgba(66,133,244,0.5)', headerBg: '#08101c',
-          accent: '#60a5fa', userBubble: 'rgba(66,133,244,0.2)', aiBubble: 'rgba(255,255,255,0.06)', textMain: '#f1f5f9',
-          greeting: 'Ketik kata kunci pencarian atau tempel alamat URL di kolom atas. Mode AI siap menjelaskan hasil pencarian Anda di sini.',
-          sub: 'Google Search • Mode AI'
+          label: 'Google Search', icon: 'G', url: 'https://www.google.com',
+          shellBg: (document.body.getAttribute('data-theme')==='jarvis' && document.body.getAttribute('data-submode')!=='dark') ? 'rgba(255,255,255,0.92)' : 'rgba(8,16,30,0.9)',
+          border: 'rgba(2,132,199,0.45)', headerBg: 'rgba(2,132,199,0.12)',
+          accent: (document.body.getAttribute('data-theme')==='jarvis' && document.body.getAttribute('data-submode')!=='dark') ? '#0284c7' : '#60a5fa',
+          userBubble: 'rgba(2,132,199,0.16)', aiBubble: (document.body.getAttribute('data-theme')==='jarvis' && document.body.getAttribute('data-submode')!=='dark') ? 'rgba(2,132,199,0.08)' : 'rgba(255,255,255,0.06)',
+          textMain: (document.body.getAttribute('data-theme')==='jarvis' && document.body.getAttribute('data-submode')!=='dark') ? '#0b2239' : '#f1f5f9',
+          greeting: 'Ketik kata kunci pencarian, pertanyaan Mode AI, atau alamat web (contoh: wikipedia.org) di kolom bawah.',
+          sub: 'Google • Cari / URL / Mode AI'
         };
       }
       if (aiMode === 'app' && AI_APPS[activeAiId]) return AI_APPS[activeAiId];
       return {
-        label: 'JARVIS AI CORE', icon: '⚡', url: '',
-        shellBg: 'rgba(2,8,20,0.86)', border: 'rgba(0,229,255,0.28)', headerBg: 'rgba(0,229,255,0.08)',
-        accent: '#00e5ff', userBubble: 'rgba(255,183,3,0.16)', aiBubble: 'rgba(0,229,255,0.1)', textMain: '#e2f8ff',
-        greeting: 'Mesin AI aktif dengan tema J.A.R.V.I.S. Anda juga dapat mengunggah gambar/file lewat ikon 📎.', sub: AI_ENGINES[activeAiId]?.label || 'J.A.R.V.I.S.'
+        label: 'ASISTEN AI', icon: '⚡', url: '',
+        shellBg: (document.body.getAttribute('data-theme')==='jarvis' && document.body.getAttribute('data-submode')!=='dark') ? 'rgba(255,255,255,0.92)' : 'rgba(2,8,20,0.88)',
+        border: (document.body.getAttribute('data-theme')==='jarvis' && document.body.getAttribute('data-submode')!=='dark') ? 'rgba(2,132,199,0.34)' : 'rgba(0,229,255,0.28)',
+        headerBg: (document.body.getAttribute('data-theme')==='jarvis' && document.body.getAttribute('data-submode')!=='dark') ? 'rgba(2,132,199,0.10)' : 'rgba(0,229,255,0.08)',
+        accent: (document.body.getAttribute('data-theme')==='jarvis' && document.body.getAttribute('data-submode')!=='dark') ? '#0284c7' : '#00e5ff',
+        userBubble: (document.body.getAttribute('data-theme')==='jarvis' && document.body.getAttribute('data-submode')!=='dark') ? 'rgba(217,119,6,0.15)' : 'rgba(255,183,3,0.16)',
+        aiBubble: (document.body.getAttribute('data-theme')==='jarvis' && document.body.getAttribute('data-submode')!=='dark') ? 'rgba(2,132,199,0.08)' : 'rgba(0,229,255,0.1)',
+        textMain: (document.body.getAttribute('data-theme')==='jarvis' && document.body.getAttribute('data-submode')!=='dark') ? '#0b2239' : '#e2f8ff',
+        greeting: aiKeys.brankasUrl
+          ? 'Brankas-MZ aktif! Anda dapat memilih mesin AI di atas atau unggah file lewat ikon 📎.'
+          : 'Mesin AI aktif (Pollinations gratis siap pakai). Pengembang bisa mengisi URL Brankas-MZ atau pengguna mengisi API key pribadi di tombol ⚙ API.',
+        sub: AI_ENGINES[activeAiId]?.label || 'J.A.R.V.I.S.'
       };
     }
 
     function populateAiSelect() {
       const sel = document.getElementById('aiProviderSelect');
       const selWrap = document.getElementById('aiSelectWrap');
-      const gForm = document.getElementById('googleUrlForm');
+      const markBtn = document.getElementById('aiMarkLoginBtn');
       const gBtn = document.getElementById('aiTabGoogleBtn');
       const appBtn = document.getElementById('aiTabAppBtn');
       const engBtn = document.getElementById('aiTabEngineBtn');
       const attachBtn = document.getElementById('aiAttachBtn');
+      const chatInp = document.getElementById('aiChatInput');
+      const chatForm = document.getElementById('aiChatForm');
       if (!sel) return;
 
       const isG = aiMode === 'google';
@@ -7141,16 +7827,30 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
       if (engBtn) engBtn.className = isEng ? clsOn : clsOff;
 
       if (selWrap) selWrap.classList.toggle('hidden', isG);
-      if (gForm) { gForm.classList.toggle('hidden', !isG); gForm.classList.toggle('flex', isG); }
+      if (markBtn) markBtn.classList.toggle('hidden', !isApp);
       if (attachBtn) attachBtn.classList.toggle('hidden', !isEng);
+      if (chatForm) chatForm.classList.toggle('hidden', isApp);
+
+      if (chatInp) {
+        chatInp.placeholder = isG ? 'Cari di Google, tanya Mode AI, atau ketik URL...' : 'Tanya AI / tulis catatan...';
+      }
 
       if (isApp) {
-        sel.innerHTML = Object.entries(AI_APPS).map(([k, v]) => `<option value="${k}">${esc(v.icon)} ${esc(v.label)}</option>`).join('');
-        if (!AI_APPS[activeAiId]) activeAiId = 'chatgpt';
+        const sortedEntries = Object.entries(AI_APPS).sort((a, b) => (aiLoggedMap[b[0]] ? 1 : 0) - (aiLoggedMap[a[0]] ? 1 : 0));
+        sel.innerHTML = sortedEntries.map(([k, v]) => `<option value="${k}">${aiLoggedMap[k] ? '✓ ' : ''}${esc(v.icon)} ${esc(v.label)}</option>`).join('');
+        if (!AI_APPS[activeAiId]) activeAiId = sortedEntries[0][0];
         sel.value = activeAiId;
+        if (markBtn) {
+          const isL = !!aiLoggedMap[activeAiId];
+          markBtn.textContent = isL ? '✓ LOGIN' : 'LOGIN?';
+          markBtn.className = `px-1.5 py-1 rounded-lg border font-hud text-[8px] font-bold shrink-0 transition ${isL ? 'border-emerald-400 bg-emerald-500/25 text-emerald-200' : 'border-white/25 bg-white/5 text-slate-300 hover:border-emerald-400/50'}`;
+        }
       } else if (isEng) {
-        sel.innerHTML = Object.entries(AI_ENGINES).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join('');
-        if (!AI_ENGINES[activeAiId]) activeAiId = 'pollinations';
+        sel.innerHTML = Object.entries(AI_ENGINES).map(([k, v]) => {
+          const badge = (k === 'brankas' && aiKeys.brankasUrl) ? '● ' : '';
+          return `<option value="${k}">${badge}${esc(v.label)}</option>`;
+        }).join('');
+        if (!AI_ENGINES[activeAiId]) activeAiId = aiKeys.brankasUrl ? 'brankas' : 'pollinations';
         sel.value = activeAiId;
       }
       renderAttachmentPreview();
@@ -7163,35 +7863,36 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
       const hdr = document.getElementById('aiChatThemeHeader');
       const badge = document.getElementById('aiThemeBadge');
       const title = document.getElementById('aiThemeTitle');
+      const splitBtn = document.getElementById('aiOpenSplitBtn');
       const launchBtn = document.getElementById('aiLaunchAppBtn');
       const sendBtn = document.getElementById('aiSendBtn');
       const box = document.getElementById('aiChatMessages');
+      const frame = document.getElementById('aiEmbedFrame');
 
-      if (shell) {
-        shell.style.background = th.shellBg;
-        shell.style.borderColor = th.border;
-      }
+      if (shell) { shell.style.background = th.shellBg; shell.style.borderColor = th.border; }
       if (hdr) hdr.style.background = th.headerBg;
-      if (badge) {
-        badge.textContent = th.icon;
-        badge.style.borderColor = th.border;
-        badge.style.background = 'rgba(255,255,255,0.08)';
-      }
+      if (badge) { badge.textContent = th.icon; badge.style.borderColor = th.border; badge.style.background = 'rgba(255,255,255,0.08)'; }
       if (title) {
-        title.textContent = aiMode === 'google' ? 'GOOGLE • MODE AI' : (aiMode === 'app' ? th.label.toUpperCase() : `JARVIS • ${th.sub.split('(')[0].trim().toUpperCase()}`);
+        title.textContent = aiMode === 'google' ? 'GOOGLE • CARI / MODE AI' : (aiMode === 'app' ? th.label.toUpperCase() : `ASISTEN • ${th.sub.split('(')[0].trim().toUpperCase()}`);
         title.style.color = th.accent;
       }
+      if (splitBtn) splitBtn.classList.toggle('hidden', aiMode !== 'app');
       if (launchBtn) {
         launchBtn.classList.toggle('hidden', aiMode === 'engine');
-        launchBtn.textContent = aiMode === 'google' ? 'GOOGLE ↗' : 'BUKA APP ↗';
+        launchBtn.textContent = aiMode === 'google' ? 'GOOGLE ↗' : 'TAB BARU ↗';
       }
-      if (sendBtn) {
-        sendBtn.style.background = th.accent;
-      }
-      if (box) {
+      if (sendBtn) sendBtn.style.background = th.accent;
+
+      if (aiMode === 'app' && frame && box) {
+        box.classList.add('hidden');
+        frame.classList.remove('hidden');
+        if (frame.getAttribute('src') !== th.url) frame.setAttribute('src', th.url);
+      } else if (frame && box) {
+        frame.classList.add('hidden');
+        box.classList.remove('hidden');
         box.innerHTML = `
-          <div class="rounded-lg px-2.5 py-1.5 leading-snug" style="background:${th.aiBubble};border:1px solid ${th.border};color:${th.textMain}">
-            <span class="font-hud text-[7.5px] block mb-0.5" style="color:${th.accent}">${esc(aiMode === 'app' ? th.sub.toUpperCase() : 'JARVIS AI CORE')}</span>
+          <div class="rounded-lg px-2.5 py-2 leading-snug" style="background:${th.aiBubble};border:1px solid ${th.border};color:${th.textMain}">
+            <span class="font-hud text-[7.5px] block mb-0.5" style="color:${th.accent}">${esc(aiMode === 'google' ? 'GOOGLE MINI BROWSER' : 'ASISTEN AI')}</span>
             ${esc(th.greeting)}
           </div>`;
       }
@@ -7213,6 +7914,11 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
       return div;
     }
 
+    function isLikelyUrl(str) {
+      const s = str.trim();
+      return /^https?:\/\//i.test(s) || (!/\s/.test(s) && /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/.*)?$/i.test(s));
+    }
+
     async function sendAiPrompt(promptText, forceEngine = false) {
       const th = getActiveAiTheme();
       const useMode = forceEngine ? 'engine' : aiMode;
@@ -7222,22 +7928,72 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
       pendingAttachments = [];
       renderAttachmentPreview();
 
-      const pending = appendAiMsg('ai', 'Memproses...', useMode === 'google' ? 'GOOGLE MODE AI' : (useMode === 'app' ? th.label.toUpperCase() : 'JARVIS AI'));
+      const pending = appendAiMsg('ai', 'Memproses...', useMode === 'google' ? 'GOOGLE • MODE AI' : 'ASISTEN AI');
       let finalReply = '';
 
       try {
         if (useMode === 'google') {
-          const isUrl = /^https?:\/\//i.test(promptText) || /^[a-z0-9-]+\.[a-z]{2,}/i.test(promptText.trim().split(' ')[0]);
           const q = promptText.trim();
-          const gLink = isUrl ? (/^https?:\/\//i.test(q) ? q : 'https://' + q) : `https://www.google.com/search?q=${encodeURIComponent(q)}`;
-          const res = await fetch(`https://text.pollinations.ai/${encodeURIComponent('Jawab singkat dan jelas dalam Bahasa Indonesia seperti Google AI Mode untuk pencarian: ' + q)}`);
-          const ans = res.ok ? (await res.text()).trim() : 'Buka hasil lengkap langsung di Google.';
+          lastGoogleInput = q;
+          if (isLikelyUrl(q)) {
+            const targetUrl = /^https?:\/\//i.test(q) ? q : 'https://' + q;
+            finalReply = `Alamat terdeteksi: ${targetUrl}`;
+            if (pending) {
+              pending.innerHTML = `<span class="font-hud text-[7.5px] block mb-0.5" style="color:${th.accent}">BUKA ALAMAT WEB</span>
+                <p class="mb-1.5">URL terdeteksi: <b>${esc(targetUrl)}</b></p>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" data-gopen-split="${esc(targetUrl)}" class="px-2 py-1 rounded bg-blue-500/25 border border-blue-400/50 text-[8.5px] font-hud text-blue-100">Buka di Split</button>
+                  <a href="${esc(targetUrl)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded bg-white/10 border border-white/25 text-[8.5px] font-hud text-white">Tab Baru ↗</a>
+                </div>`;
+              pending.querySelector('[data-gopen-split]')?.addEventListener('click', () => {
+                launchApp({ id: 'google-url-' + Date.now(), name: q.slice(0, 18), url: targetUrl, icon: '🌐' });
+              });
+            }
+            return finalReply;
+          }
+          const gWebUrl = `https://www.google.com/search?q=${encodeURIComponent(q)}`;
+          const gAiUrl = `https://www.google.com/search?udm=50&q=${encodeURIComponent(q)}`;
+          const res = await fetch(`https://text.pollinations.ai/${encodeURIComponent('Jawab singkat, padat, dan akurat dalam Bahasa Indonesia untuk pencarian: ' + q)}`);
+          const ans = res.ok ? (await res.text()).trim() : 'Gunakan tombol di bawah untuk melihat hasil lengkap di Google.';
           finalReply = ans;
           if (pending) {
-            pending.innerHTML = `<span class="font-hud text-[7.5px] block mb-0.5" style="color:${th.accent}">GOOGLE • MODE AI</span>${esc(ans)}<div class="mt-1.5 pt-1.5 border-t border-white/10"><a href="${esc(gLink)}" target="_blank" rel="noopener noreferrer" class="text-[9px] font-hud text-blue-300 hover:underline">Buka Hasil Asli Google ↗</a></div>`;
+            pending.innerHTML = `<span class="font-hud text-[7.5px] block mb-0.5" style="color:${th.accent}">GOOGLE • MODE AI</span>
+              <div class="whitespace-pre-wrap">${esc(ans)}</div>
+              <div class="mt-2 pt-1.5 border-t border-white/10 flex flex-wrap gap-1.5">
+                <a href="${esc(gWebUrl)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded bg-blue-500/20 border border-blue-400/40 text-[8px] font-hud text-blue-200 hover:bg-blue-500/35">Hasil Google ↗</a>
+                <a href="${esc(gAiUrl)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 text-[8px] font-hud text-cyan-200 hover:bg-cyan-500/35">Google Mode AI ↗</a>
+              </div>`;
           }
+        } else if (useMode === 'engine' && activeAiId === 'brankas') {
+          if (!aiKeys.brankasUrl) {
+            finalReply = 'Isi URL Brankas-MZ Cloudflare Anda terlebih dahulu melalui tombol ⚙ API.';
+            if (pending) pending.innerHTML = `<span class="font-hud text-[7.5px] block mb-0.5 text-amber-300">BRANKAS-MZ</span>${esc(finalReply)}`;
+            return finalReply;
+          }
+          const res = await fetch(aiKeys.brankasUrl.replace(/\/$/, ''), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              prompt: promptText + atts.filter(a => a.textContent).map(a => `
+[${a.name}]: ${a.textContent.slice(0, 4000)}`).join(''),
+              source: 'jarvis-launcher',
+              attachments: atts.filter(a => a.isImage).map(a => ({ name: a.name, mime: a.mime, dataUrl: a.dataUrl }))
+            })
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const ct = res.headers.get('content-type') || '';
+          if (ct.includes('application/json')) {
+            const data = await res.json();
+            finalReply = data.reply || data.text || data.output || data.response || data?.candidates?.[0]?.content?.parts?.[0]?.text || JSON.stringify(data).slice(0, 600);
+          } else {
+            finalReply = (await res.text()).trim();
+          }
+          if (pending) pending.innerHTML = `<span class="font-hud text-[7.5px] block mb-0.5" style="color:${th.accent}">BRANKAS-MZ</span><div class="whitespace-pre-wrap">${esc(finalReply || 'Respons kosong.')}</div>`;
         } else if (useMode === 'engine' && activeAiId === 'gemini_api' && aiKeys.gemini) {
-          const parts = [{ text: promptText + atts.filter(a => a.textContent).map(a => `\n\n[Isi ${a.name}]:\n${a.textContent.slice(0, 6000)}`).join('') }];
+          const parts = [{ text: promptText + atts.filter(a => a.textContent).map(a => `
+
+[Isi ${a.name}]:
+${a.textContent.slice(0, 6000)}`).join('') }];
           atts.filter(a => a.isImage && a.dataUrl).forEach(a => {
             const b64 = a.dataUrl.split(',')[1];
             if (b64) parts.push({ inlineData: { mimeType: a.mime || 'image/png', data: b64 } });
@@ -7249,72 +8005,72 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
           });
           const data = await res.json();
           finalReply = data?.candidates?.[0]?.content?.parts?.[0]?.text || data?.error?.message || 'Respons kosong.';
-          if (pending) pending.innerHTML = `<span class="font-hud text-[7.5px] block mb-0.5" style="color:${th.accent}">JARVIS • GEMINI</span>${esc(finalReply)}`;
+          if (pending) pending.innerHTML = `<span class="font-hud text-[7.5px] block mb-0.5" style="color:${th.accent}">GEMINI API</span><div class="whitespace-pre-wrap">${esc(finalReply)}</div>`;
+        } else if (useMode === 'engine' && activeAiId === 'openrouter' && aiKeys.openrouter) {
+          const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${aiKeys.openrouter}` },
+            body: JSON.stringify({ model: 'meta-llama/llama-3.3-70b-instruct:free', messages: [{ role: 'user', content: promptText }] })
+          });
+          const data = await res.json();
+          finalReply = data?.choices?.[0]?.message?.content || data?.error?.message || 'Respons kosong.';
+          if (pending) pending.innerHTML = `<span class="font-hud text-[7.5px] block mb-0.5" style="color:${th.accent}">OPENROUTER</span><div class="whitespace-pre-wrap">${esc(finalReply)}</div>`;
+        } else if (useMode === 'engine' && activeAiId === 'groq' && aiKeys.groq) {
+          const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${aiKeys.groq}` },
+            body: JSON.stringify({ model: 'llama-3.3-70b-versatile', messages: [{ role: 'user', content: promptText }] })
+          });
+          const data = await res.json();
+          finalReply = data?.choices?.[0]?.message?.content || data?.error?.message || 'Respons kosong.';
+          if (pending) pending.innerHTML = `<span class="font-hud text-[7.5px] block mb-0.5" style="color:${th.accent}">GROQ API</span><div class="whitespace-pre-wrap">${esc(finalReply)}</div>`;
         } else if (useMode === 'engine' && (activeAiId === 'pollinations' || forceEngine)) {
-          const textExtras = atts.filter(a => a.textContent).map(a => `\n[${a.name}]: ${a.textContent.slice(0, 2000)}`).join('');
+          const textExtras = atts.filter(a => a.textContent).map(a => `
+[${a.name}]: ${a.textContent.slice(0, 2000)}`).join('');
           const res = await fetch(`https://text.pollinations.ai/${encodeURIComponent(promptText + textExtras)}`);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           finalReply = (await res.text()).trim();
-          if (pending) pending.innerHTML = `<span class="font-hud text-[7.5px] block mb-0.5" style="color:${th.accent}">JARVIS • LIVE AI</span>${esc(finalReply || 'Tidak ada balasan.')}`;
-        } else if (useMode === 'app') {
-          finalReply = `Pesan siap di tampilan ${th.label}. Klik BUKA APP untuk aplikasi asli.`;
-          if (pending) {
-            pending.innerHTML = `<span class="font-hud text-[7.5px] block mb-0.5" style="color:${th.accent}">${esc(th.label.toUpperCase())}</span>Pesan siap di tampilan ${esc(th.label)}. Klik <b>BUKA APP ↗</b> di kanan atas untuk membuka aplikasi ${esc(th.label)} asli.`;
-          }
+          if (pending) pending.innerHTML = `<span class="font-hud text-[7.5px] block mb-0.5" style="color:${th.accent}">POLLINATIONS AI</span><div class="whitespace-pre-wrap">${esc(finalReply || 'Tidak ada balasan.')}</div>`;
         } else {
-          finalReply = 'Tambahkan kunci API di tombol API atau gunakan Pollinations AI.';
-          if (pending) {
-            pending.innerHTML = `<span class="font-hud text-[7.5px] block mb-0.5" style="color:${th.accent}">JARVIS • INFO</span>Tambahkan kunci API di tombol <b>⚙ API</b> untuk mesin ini, atau pilih <b>Pollinations AI</b> yang langsung aktif gratis.`;
-          }
+          finalReply = 'Tambahkan API Key pribadi di tombol ⚙ API atau pilih Pollinations AI (Gratis).';
+          if (pending) pending.innerHTML = `<span class="font-hud text-[7.5px] block mb-0.5 text-amber-300">INFO</span>${esc(finalReply)}`;
         }
       } catch {
-        finalReply = 'Gagal terhubung sementara. Coba kirim ulang.';
-        if (pending) pending.innerHTML = `<span class="font-hud text-[7.5px] text-amber-300 block mb-0.5">KONEKSI</span>Gagal terhubung sementara. Coba kirim ulang.`;
+        finalReply = 'Gagal terhubung sementara. Periksa koneksi atau URL Brankas-MZ.';
+        if (pending) pending.innerHTML = `<span class="font-hud text-[7.5px] text-amber-300 block mb-0.5">KONEKSI</span>${esc(finalReply)}`;
       }
       const box = document.getElementById('aiChatMessages');
       if (box) box.scrollTop = box.scrollHeight;
       return finalReply;
     }
 
-    document.getElementById('aiTabGoogleBtn').addEventListener('click', () => {
-      aiMode = 'google';
+    document.getElementById('aiTabGoogleBtn')?.addEventListener('click', () => { aiMode = 'google'; populateAiSelect(); });
+    document.getElementById('aiTabAppBtn')?.addEventListener('click', () => { aiMode = 'app'; if (!AI_APPS[activeAiId]) activeAiId = 'chatgpt'; populateAiSelect(); });
+    document.getElementById('aiTabEngineBtn')?.addEventListener('click', () => { aiMode = 'engine'; if (!AI_ENGINES[activeAiId]) activeAiId = aiKeys.brankasUrl ? 'brankas' : 'pollinations'; populateAiSelect(); });
+    document.getElementById('aiProviderSelect')?.addEventListener('change', (e) => { activeAiId = e.target.value; populateAiSelect(); });
+    document.getElementById('aiMarkLoginBtn')?.addEventListener('click', () => {
+      if (aiMode !== 'app' || !AI_APPS[activeAiId]) return;
+      aiLoggedMap[activeAiId] = !aiLoggedMap[activeAiId];
+      try { localStorage.setItem(AI_LOGGED_STORE, JSON.stringify(aiLoggedMap)); } catch {}
       populateAiSelect();
+      toast(`${AI_APPS[activeAiId].label}: ${aiLoggedMap[activeAiId] ? 'Ditandai sudah login ✓' : 'Status login dihapus'}`);
     });
-    document.getElementById('aiTabAppBtn').addEventListener('click', () => {
-      aiMode = 'app';
-      activeAiId = 'chatgpt';
-      populateAiSelect();
+    document.getElementById('aiOpenSplitBtn')?.addEventListener('click', () => {
+      const app = AI_APPS[activeAiId];
+      if (app) launchApp({ id: `ai-app-${activeAiId}`, name: app.label, url: app.url, icon: app.icon }, { defaultMode: 'center' });
     });
-    document.getElementById('aiTabEngineBtn').addEventListener('click', () => {
-      aiMode = 'engine';
-      activeAiId = 'pollinations';
-      populateAiSelect();
-    });
-    document.getElementById('aiProviderSelect').addEventListener('change', (e) => {
-      activeAiId = e.target.value;
-      applyAiChatTheme();
-    });
-    document.getElementById('googleUrlForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const inp = document.getElementById('googleUrlInput');
-      const q = inp.value.trim();
-      if (!q) return;
-      sendAiPrompt(q);
-    });
-    document.getElementById('aiLaunchAppBtn').addEventListener('click', () => {
+    document.getElementById('aiLaunchAppBtn')?.addEventListener('click', () => {
       if (aiMode === 'google') {
-        const q = (document.getElementById('googleUrlInput').value || '').trim();
-        const url = !q ? 'https://www.google.com' : (/^https?:\/\//i.test(q) ? q : `https://www.google.com/search?q=${encodeURIComponent(q)}`);
-        launchApp({ id: 'google-mini-win', name: 'Google Search', url, icon: '🔍' });
+        const q = (lastGoogleInput || document.getElementById('aiChatInput')?.value || '').trim();
+        const url = !q ? 'https://www.google.com' : (isLikelyUrl(q) ? (/^https?:\/\//i.test(q) ? q : 'https://' + q) : `https://www.google.com/search?q=${encodeURIComponent(q)}`);
+        window.open(url, '_blank', 'noopener,noreferrer');
         return;
       }
       const app = AI_APPS[activeAiId];
-      if (app) launchApp({ id: `ai-app-${activeAiId}`, name: app.label, url: app.url, icon: app.icon });
+      if (app) window.open(app.url, '_blank', 'noopener,noreferrer');
     });
-    document.getElementById('aiAttachBtn').addEventListener('click', () => {
-      document.getElementById('aiFileInput').click();
-    });
-    document.getElementById('aiFileInput').addEventListener('change', (e) => {
+    document.getElementById('aiAttachBtn')?.addEventListener('click', () => document.getElementById('aiFileInput')?.click());
+    document.getElementById('aiFileInput')?.addEventListener('change', (e) => {
       const files = Array.from(e.target.files || []);
       files.forEach(file => {
         const isImage = /^image\//i.test(file.type);
@@ -7334,7 +8090,7 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
       });
       e.target.value = '';
     });
-    document.getElementById('aiChatForm').addEventListener('submit', (e) => {
+    document.getElementById('aiChatForm')?.addEventListener('submit', (e) => {
       e.preventDefault();
       const inp = document.getElementById('aiChatInput');
       const val = inp.value.trim();
@@ -7342,65 +8098,47 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
       inp.value = '';
       sendAiPrompt(val);
     });
-    document.getElementById('aiKeySettingsBtn').addEventListener('click', () => {
-      document.getElementById('akGemini').value = aiKeys.gemini || '';
+    document.getElementById('aiKeySettingsBtn')?.addEventListener('click', () => {
+      const bz = document.getElementById('akBrankasUrl'); if (bz) bz.value = aiKeys.brankasUrl || '';
+      const gm = document.getElementById('akGemini'); if (gm) gm.value = aiKeys.gemini || '';
+      const or = document.getElementById('akOpenRouter'); if (or) or.value = aiKeys.openrouter || '';
+      const gq = document.getElementById('akGroq'); if (gq) gq.value = aiKeys.groq || '';
       const m = document.getElementById('aiKeyModal');
-      m.classList.remove('hidden'); m.classList.add('flex');
+      m?.classList.remove('hidden'); m?.classList.add('flex');
     });
     const closeAiKeyModal = () => {
       const m = document.getElementById('aiKeyModal');
-      m.classList.add('hidden'); m.classList.remove('flex');
+      m?.classList.add('hidden'); m?.classList.remove('flex');
     };
-    document.getElementById('closeAiKeyModalBtn').addEventListener('click', closeAiKeyModal);
-    document.getElementById('cancelAiKeyBtn').addEventListener('click', closeAiKeyModal);
-    document.getElementById('aiKeyForm').addEventListener('submit', (e) => {
+    document.getElementById('closeAiKeyModalBtn')?.addEventListener('click', closeAiKeyModal);
+    document.getElementById('cancelAiKeyBtn')?.addEventListener('click', closeAiKeyModal);
+    document.getElementById('aiKeyForm')?.addEventListener('submit', (e) => {
       e.preventDefault();
-      aiKeys.gemini = document.getElementById('akGemini').value.trim().replace(/[^\x20-\x7E]/g, '');
+      aiKeys.brankasUrl = (document.getElementById('akBrankasUrl')?.value || '').trim();
+      aiKeys.gemini = (document.getElementById('akGemini')?.value || '').trim().replace(/[^ -~]/g, '');
+      aiKeys.openrouter = (document.getElementById('akOpenRouter')?.value || '').trim().replace(/[^ -~]/g, '');
+      aiKeys.groq = (document.getElementById('akGroq')?.value || '').trim().replace(/[^ -~]/g, '');
       try { localStorage.setItem(AI_KEYS_STORE, JSON.stringify(aiKeys)); } catch {}
+      if (aiKeys.brankasUrl && aiMode === 'engine') activeAiId = 'brankas';
+      populateAiSelect();
       closeAiKeyModal();
-      toast('Kunci API disimpan di browser');
+      toast(aiKeys.brankasUrl ? 'Brankas-MZ & API lokal disimpan' : 'Kunci API lokal disimpan di browser');
     });
 
-    // ==================== SETELAN 2 KOLOM (THEME-ADAPTIVE) ====================
+    // ==================== SETELAN LAUNCHER (8 MENU NYATA, 2 SLIDE) ====================
     const ANDROID_SETTINGS = [
-      { id: 'about', group: 0, name: 'Tentang tablet', icon: 'tablet', key: 'about', type: 'about', items: [] },
-      { id: 'tabfeat', group: 0, name: 'Fitur untuk tablet', icon: 'layout-grid', key: 'developer', type: 'tabfeat', items: [] },
-      { id: 'secstat', group: 0, name: 'Status keamanan', icon: 'shield-check', key: 'security', type: 'security', items: [] },
+      { id: 'appearance', group: 0, name: 'Tema & Tampilan', sub: 'JARVIS • Jawa • Arab', icon: 'palette', type: 'appearance' },
+      { id: 'font', group: 0, name: 'Tipografi & Ukuran', sub: 'Skala & 12 preset font', icon: 'type', type: 'font' },
+      { id: 'audio', group: 0, name: 'Audio & Suara AI', sub: 'Beep, TTS & Volume', icon: 'volume-2', type: 'audio' },
+      { id: 'layout', group: 0, name: 'Tata Letak & Split', sub: 'Default buka & taskbar', icon: 'layout-panel-left', type: 'layout' },
 
-      { id: 'wifi', group: 1, name: 'Wi-Fi', sub: 'Status langsung', icon: 'wifi', key: 'wifi', type: 'wifi', items: [] },
-      { id: 'bt', group: 1, name: 'Bluetooth', icon: 'bluetooth', key: 'bluetooth', type: 'android_shortcuts', shortcuts: [
-        { k: 'Buka Setelan Bluetooth', v: 'Pasangkan speaker, headset & aksesori', key: 'bluetooth' },
-        { k: 'Interkonektivitas / Berbagi', v: 'Atur koneksi lintas perangkat Android', key: 'settings' }
-      ]},
-      { id: 'moreconn', group: 1, name: 'Konektivitas lainnya', icon: 'link-2', key: 'network', type: 'android_shortcuts', shortcuts: [
-        { k: 'Jaringan & Private DNS', v: 'Atur DNS pribadi & koneksi seluler', key: 'network' },
-        { k: 'Mode Pesawat', v: 'Putus semua koneksi nirkabel', key: 'airplane' },
-        { k: 'Hotspot & Cast', v: 'Berbagi jaringan & layar nirkabel', key: 'settings' }
-      ]},
-
-      { id: 'hyperai', group: 2, name: 'HyperAI & Gemini', icon: 'sparkles', key: 'settings', type: 'ai', items: [] },
-
-      { id: 'home', group: 3, name: 'Layar utama', icon: 'home', key: 'home', type: 'home', items: [] },
-      { id: 'disp', group: 3, name: 'Tampilan & kecerahan', icon: 'sun', key: 'display', type: 'display', items: [] },
-      { id: 'snd', group: 3, name: 'Suara', icon: 'volume-2', key: 'sound', type: 'sound', items: [] },
-      { id: 'perso', group: 3, name: 'Personalisasi', icon: 'paintbrush', key: 'display', type: 'perso', items: [] },
-      { id: 'stylus', group: 3, name: 'Stylus & keyboard', icon: 'keyboard', key: 'input', type: 'android_shortcuts', shortcuts: [
-        { k: 'Keyboard & Input', v: 'Bahasa ketik, koreksi & papan tombol fisik', key: 'input' },
-        { k: 'Pengaturan Stylus', v: 'Sensitivitas & gestur layar Android', key: 'display' }
-      ]},
-
-      { id: 'notif', group: 4, name: 'Notifikasi & bilah status', icon: 'bell', key: 'notifications', type: 'android_shortcuts', shortcuts: [
-        { k: 'Kelola Notifikasi', v: 'Izin notifikasi aplikasi & bilah status', key: 'notifications' },
-        { k: 'Mode Layar Penuh', v: 'Geser tepi layar tablet untuk status bar', key: 'display' }
-      ]},
-      { id: 'apps', group: 4, name: 'Aplikasi', icon: 'hexagon', key: 'apps', type: 'apps', items: [] },
-      { id: 'bat', group: 4, name: 'Baterai', icon: 'battery-charging', key: 'battery', type: 'battery', items: [] },
-      { id: 'acc', group: 4, name: 'Aksesibilitas', icon: 'accessibility', key: 'accessibility', type: 'acc', items: [] },
-      { id: 'extra', group: 4, name: 'Setelan tambahan', icon: 'sliders-horizontal', key: 'system', type: 'extra', items: [] },
-      { id: 'privloc', group: 4, name: 'Privasi & lokasi', icon: 'map-pin', key: 'privacy', type: 'privloc', items: [] }
+      { id: 'menu', group: 1, name: 'Menu & Shortcut', sub: 'Menu kustom & drawer', icon: 'grid-2x2', type: 'menu' },
+      { id: 'ai', group: 1, name: 'Mesin AI & API', sub: 'Kunci API & Catatan AI', icon: 'sparkles', type: 'ai' },
+      { id: 'security', group: 1, name: 'Keamanan & Kunci', sub: 'PIN & kunci layar', icon: 'shield-check', type: 'security' },
+      { id: 'data', group: 1, name: 'Data & Backup', sub: 'Ekspor, impor & reset', icon: 'database', type: 'data' }
     ];
 
-    let activeSettingId = 'about';
+    let activeSettingId = 'appearance';
     let settingsSlideIdx = 0;
     let settingsSlideQuery = '';
     let hyperSearchQuery = '';
@@ -7454,26 +8192,38 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
       if (window.lucide) window.lucide.createIcons();
     }
 
-    // ==================== BOX 5: MENU BUATAN / KEMBANGAN SENDIRI (2 BARIS) ====================
-    const CUSTOM_DOCK_KEY = 'jarvis_custom_dock_v1';
+    // ==================== BOX 5: MENU KUSTOM & PENGEMBANGAN (6 SLOT) ====================
+    const CUSTOM_DOCK_KEY = 'jarvis_custom_dock_v2';
     const DEFAULT_CUSTOM_DOCK = [
+      { name: 'File Manager', icon: '📁', url: '', action: 'filemanager', note: 'File Manager bawaan Android' },
+      { name: 'SMZ', icon: '🗄️', url: '', note: 'Bank penyimpanan online data aplikasi pengembang (isi URL lewat edit)' },
       { name: 'Pusat Kreator', icon: '🛠️', url: 'https://pusat-kreator.maktabahzuhry.workers.dev' },
-      { name: 'DeckCraft', icon: '📊', url: 'https://maktabahzuhryai-dal-artcraft.hf.space/deckcraft/' },
-      { name: 'ArtCraft', icon: '🎨', url: 'https://maktabahzuhryai-dal-artcraft.hf.space/artcraft/' },
-      { name: 'GitHub Repo', icon: '💻', url: 'https://github.com' },
-      { name: 'HuggingFace', icon: '🤗', url: 'https://huggingface.co' },
-      { name: 'Cloudflare', icon: '☁️', url: 'https://dash.cloudflare.com' },
-      { name: 'Catatan Dev', icon: '📝', url: '' }
+      { name: 'DAL', icon: '📚', url: 'https://maktabahzuhryai-dal-artcraft.hf.space/artcraft/', note: 'DAL_Digital Arabic Learning' },
+      { name: 'Santri AI', icon: '🕌', url: '', note: 'Santri AI_Maktabah Zuhry (isi URL lewat edit)' }
     ];
     let customDock = [];
     try {
       const saved = JSON.parse(localStorage.getItem(CUSTOM_DOCK_KEY) || 'null');
-      customDock = Array.isArray(saved) ? saved.slice(0, 10) : [...DEFAULT_CUSTOM_DOCK];
+      customDock = Array.isArray(saved) ? saved.slice(0, 6) : [...DEFAULT_CUSTOM_DOCK];
     } catch { customDock = [...DEFAULT_CUSTOM_DOCK]; }
     let customDockEditMode = false;
 
     function saveCustomDock() {
       try { localStorage.setItem(CUSTOM_DOCK_KEY, JSON.stringify(customDock)); } catch {}
+    }
+
+    function openNativeFileManager() {
+      if (window.AndroidLauncher && typeof window.AndroidLauncher.openFileManager === 'function') {
+        window.AndroidLauncher.openFileManager();
+        toast('Membuka File Manager Android (tekan Kembali untuk balik ke launcher)');
+        return;
+      }
+      if (window.AndroidLauncher && typeof window.AndroidLauncher.openAndroidSetting === 'function') {
+        window.AndroidLauncher.openAndroidSetting('storage');
+        toast('Membuka Penyimpanan Android');
+        return;
+      }
+      toast('File Manager bawaan Android aktif penuh di APK tablet. Gunakan tombol Kembali untuk balik ke launcher.');
     }
 
     function renderCustomDock() {
@@ -7483,21 +8233,22 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
       if (countEl) countEl.textContent = customDock.length;
 
       let html = '';
-      for (let i = 0; i < 10; i++) {
+      for (let i = 0; i < 6; i++) {
         if (i < customDock.length) {
           const item = customDock[i];
           html += `
             <div class="relative min-w-0 h-full">
-              <button type="button" data-cd-launch="${i}" class="set-pill-3d w-full h-full rounded-lg px-2 py-1 flex items-center gap-1.5 text-left min-w-0">
-                <span class="w-6 h-6 rounded-md bg-[#031126] border border-cyan-400/30 flex items-center justify-center text-xs shrink-0">${esc(item.icon || '🚀')}</span>
-                <span class="text-[9px] font-hud text-slate-100 truncate">${esc(item.name)}</span>
+              <button type="button" data-cd-launch="${i}" title="${esc(item.note || item.name)}" class="set-pill-3d w-full h-full rounded-xl px-1.5 py-1.5 flex flex-col items-center justify-center gap-1 text-center min-w-0">
+                <span class="android-icon-frame w-10 h-10 rounded-xl border border-cyan-400/35 flex items-center justify-center text-xl shrink-0">${esc(item.icon || '🚀')}</span>
+                <span class="block w-full text-[9px] font-hud font-bold text-slate-100 truncate leading-tight">${esc(item.name)}</span>
               </button>
               ${customDockEditMode ? `<button type="button" data-cd-del="${i}" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center shadow">×</button>` : ''}
             </div>`;
         } else {
           html += `
-            <button type="button" data-cd-add="1" class="android-empty-slot w-full h-full rounded-lg px-2 py-1 flex items-center justify-center gap-1 text-cyan-300/45 hover:text-cyan-300 text-[8.5px] font-hud min-w-0">
-              <span>+</span><span class="hidden sm:inline truncate">Slot Baru</span>
+            <button type="button" data-cd-add="1" class="android-empty-slot w-full h-full rounded-xl px-1.5 py-1.5 flex flex-col items-center justify-center gap-1 text-cyan-300/60 hover:text-cyan-300 text-[8.5px] font-hud min-w-0">
+              <span class="w-10 h-10 rounded-xl border border-dashed border-cyan-400/35 flex items-center justify-center text-lg leading-none">+</span>
+              <span class="truncate w-full text-center">Slot Baru</span>
             </button>`;
         }
       }
@@ -7508,7 +8259,22 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
           if (customDockEditMode) return;
           const idx = Number(btn.dataset.cdLaunch);
           const item = customDock[idx];
-          if (item) launchApp({ id: `custom-${idx}`, name: item.name, url: item.url, icon: item.icon });
+          if (!item) return;
+          if (item.action === 'filemanager') {
+            openNativeFileManager();
+            return;
+          }
+          if (!item.url) {
+            const u = prompt(`Masukkan URL web untuk "${item.name}":`, 'https://');
+            if (u && /^https?:\/\//i.test(u.trim())) {
+              item.url = u.trim();
+              saveCustomDock();
+              renderCustomDock();
+              launchApp({ id: `custom-${idx}`, name: item.name, url: item.url, icon: item.icon }, { defaultMode: 'center' });
+            }
+            return;
+          }
+          launchApp({ id: `custom-${idx}`, name: item.name, url: item.url, icon: item.icon }, { defaultMode: 'center' });
         });
       });
       grid.querySelectorAll('[data-cd-del]').forEach(btn => {
@@ -7527,7 +8293,7 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
     }
 
     function openCustomDockModal() {
-      if (customDock.length >= 10) { toast('Slot menu kustom sudah penuh (10/10)'); return; }
+      if (customDock.length >= 6) { toast('Slot menu kustom sudah penuh (6/6)'); return; }
       document.getElementById('cdName').value = '';
       document.getElementById('cdUrl').value = '';
       document.getElementById('cdIcon').value = '🚀';
@@ -7612,6 +8378,7 @@ function renderHyperLeftList() {
       }
       try { localStorage.setItem(CTRL_KEY, JSON.stringify(ctrlState)); } catch (e) {}
       if (typeof renderControlBar === 'function') renderControlBar();
+      if (typeof applyAiChatTheme === 'function') applyAiChatTheme();
       const curSt = ANDROID_SETTINGS.find(x => x.id === activeSettingId);
       if (curSt) {
         renderHyperLeftList();
@@ -7645,309 +8412,268 @@ function renderHyperLeftList() {
     function renderHyperRightDetail(st) {
       const body = document.getElementById('csoBody');
       if (!body || !st) return;
+      const curTheme = themeCfg.theme || 'jarvis';
+      const isDark = themeCfg.submode === 'dark';
       let html = '';
 
-      if (st.type === 'about') {
-        let devModel = 'Tablet Android', devVer = 'HyperOS / Android', storText = 'Tersedia di panel kiri atas';
-        try {
-          if (window.AndroidLauncher && window.AndroidLauncher.getDeviceInfo) {
-            const d = JSON.parse(window.AndroidLauncher.getDeviceInfo());
-            devModel = `${d.manufacturer || ''} ${d.model || 'Tablet'}`.trim();
-            devVer = `Android ${d.androidVersion || '-'} (SDK ${d.sdkInt || '-'})`;
-          }
-          if (window.AndroidLauncher && window.AndroidLauncher.getStorageInfo) {
-            const s = JSON.parse(window.AndroidLauncher.getStorageInfo());
-            if (s.totalGb) storText = `${s.usedGb || '-'} / ${s.totalGb} GB terpakai`;
-          }
-        } catch (e) {}
-        html += `<div class="hyper-hero-card">
-          <p class="text-[10px] opacity-80 uppercase tracking-wider font-bold">Launcher Aktif</p>
-          <p class="text-[16px] font-bold leading-snug">JARVIS × Pusat Kreator v4.0</p>
-          <p class="text-[10.5px] opacity-90 mt-0.5">${esc(devModel)} • ${esc(devVer)}</p>
-        </div>`;
+      if (st.type === 'appearance') {
         html += `<div class="hyper-group-card">
-          ${rowBtnHtml('Penyimpanan Tablet', storText, 'data-open-specs="1"', 'Edit Spek', false)}
-          ${rowBtnHtml('Informasi Sistem Android', 'Khusus di APK tablet', 'data-native-open="about"', 'Buka', true)}
-        </div>`;
-      } else if (st.type === 'tabfeat') {
-        html += `<div class="hyper-group-card">
-          ${rowBtnHtml('Browser Mengambang (4×7)', 'Hingga 28 tab dalam 1 jendela JARVIS (APK)', 'data-pk-browser="1"', 'Buka', false)}
-          ${rowBtnHtml('Folder Unduhan 8 Kategori', 'Video, Gambar, Audio, Dokumen, Koding (APK)', 'data-pk-downloads="1"', 'Buka', true)}
-          ${rowBtnHtml('Workstation / Freeform', 'Aktifkan Freeform di Opsi Pengembang (APK)', 'data-native-open="developer"', 'Atur', true)}
-        </div>`;
-      } else if (st.type === 'security') {
-        html += `<div class="hyper-group-card">
-          ${rowBtnHtml('Kunci Layar Launcher', 'Langsung kunci tampilan JARVIS sekarang', 'id="hyperLockBtn"', 'Kunci', false)}
-          ${rowBtnHtml('Login Aman (Custom Tabs)', 'Sesi login resmi di Chrome Custom Tabs (APK)', 'data-pk-login="1"', 'Buka', true)}
-          ${rowBtnHtml('Status Keamanan Android', 'Play Protect, kunci layar & enkripsi (APK)', 'data-native-open="security"', 'Buka', true)}
-        </div>`;
-      } else if (st.type === 'wifi') {
-        let netStatus = navigator.onLine ? 'Online (Terhubung)' : 'Offline (Tidak ada jaringan)';
-        try {
-          if (window.AndroidLauncher && window.AndroidLauncher.getNetworkType) {
-            const nt = window.AndroidLauncher.getNetworkType();
-            if (nt) netStatus = `${nt} • ${navigator.onLine ? 'Terhubung' : 'Offline'}`;
-          }
-        } catch (e) {}
-        html += `<div class="hyper-hero-card flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <p class="text-[10px] opacity-80 uppercase font-bold">Status Jaringan Saat Ini</p>
-            <p class="text-[14.5px] font-bold truncate">${esc(netStatus)}</p>
+          <div class="px-3 py-2.5">
+            <p class="text-[11.5px] font-semibold mb-2">Pilih Tema Launcher</p>
+            <div class="grid grid-cols-3 gap-1.5">
+              ${[
+                { k: 'jarvis', l: 'J.A.R.V.I.S.', sub: 'HUD Cyan' },
+                { k: 'jawa', l: 'Nusantara', sub: 'Kayu & Emas' },
+                { k: 'arab', l: 'Al-Andalus', sub: 'Zamrud' }
+              ].map(t => `<button type="button" data-set-theme="${t.k}" class="px-2 py-2 rounded-lg border text-center transition ${curTheme === t.k ? 'border-cyan-400 bg-cyan-500/20 text-white' : 'border-white/15 bg-white/5 text-slate-300'}">
+                <span class="block text-[10.5px] font-bold">${t.l}</span>
+                <span class="block text-[8.5px] opacity-75">${t.sub}</span>
+              </button>`).join('')}
+            </div>
           </div>
-          <i data-lucide="wifi" class="w-5 h-5 shrink-0"></i>
+          ${rowBtnHtml('Mode Warna (Gelap / Terang)', isDark ? 'Sedang menggunakan mode Gelap' : 'Sedang menggunakan mode Terang / Normal', 'id="setToggleDarkBtn"', isDark ? 'Ke Terang' : 'Ke Gelap', true)}
+          ${rowBtnHtml('Animasi Core Tengah', launcherPrefs.animCore ? 'Animasi canvas berjalan live' : 'Animasi dijeda untuk hemat daya', 'id="setToggleAnimBtn"', launcherPrefs.animCore ? 'Jeda' : 'Aktifkan', true)}
+          ${rowBtnHtml('Layar Penuh (Fullscreen)', document.fullscreenElement ? 'Sedang layar penuh' : 'Mode normal', 'id="setToggleFsBtn"', document.fullscreenElement ? 'Keluar' : 'Penuh', true)}
         </div>`;
+      } else if (st.type === 'font') {
         html += `<div class="hyper-group-card">
-          ${rowSwitchHtml('Wi-Fi', 'Sinkron dengan Bilah Kontrol', 'wifi', false)}
-          ${rowSwitchHtml('Data Seluler', 'Sinkron dengan Bilah Kontrol', 'data', true)}
-          ${rowBtnHtml('Pilih Jaringan Wi-Fi Asli', 'Buka daftar Wi-Fi tablet (APK)', 'data-native-open="wifi"', 'Buka Wi-Fi', true)}
-          ${rowBtnHtml('Segarkan Status Sinyal', 'Cek ulang koneksi aktif', 'id="hyperWifiRefreshBtn"', 'Segarkan', true)}
+          <div class="px-3 py-2.5">
+            <p class="text-[11.5px] font-semibold mb-2">Skala Ukuran Teks Global</p>
+            <div class="grid grid-cols-3 gap-1.5">
+              ${[
+                { k: 'normal', l: 'Normal', px: '15px' },
+                { k: 'large', l: 'Besar', px: '17px' },
+                { k: 'xlarge', l: 'Ekstra', px: '18.5px' }
+              ].map(s => `<button type="button" data-set-fscale="${s.k}" class="px-2 py-2 rounded-lg border text-center transition ${launcherPrefs.fontScale === s.k ? 'border-cyan-400 bg-cyan-500/20 text-white' : 'border-white/15 bg-white/5 text-slate-300'}">
+                <span class="block text-[10.5px] font-bold">${s.l}</span>
+                <span class="block text-[8.5px] opacity-75">${s.px}</span>
+              </button>`).join('')}
+            </div>
+          </div>
+          <div class="px-3 py-2.5 hyper-row-divider">
+            <p class="text-[11.5px] font-semibold mb-2">Pilih Preset Font</p>
+            <div class="grid grid-cols-2 gap-1.5">
+              ${FONT_PRESETS.map((f, i) => `<button type="button" data-set-fontidx="${i}" class="text-left px-2.5 py-2 rounded-lg border text-[10px] transition ${state.fontIdx === i ? 'border-cyan-400 bg-cyan-500/20 text-white' : 'border-white/10 bg-white/5 text-slate-300'}" style="font-family:${f.ui}">
+                ${esc(f.label)}
+              </button>`).join('')}
+            </div>
+          </div>
+        </div>`;
+      } else if (st.type === 'audio') {
+        html += `<div class="hyper-group-card">
+          ${rowBtnHtml('Suara Sistem / Klik UI', launcherPrefs.soundEnabled ? 'Efek bunyi aktif' : 'Efek bunyi bisu', 'id="setToggleSoundBtn"', launcherPrefs.soundEnabled ? 'Bisukan' : 'Aktifkan', false)}
+          ${rowBtnHtml('Ucap Suara AI (TTS Bahasa Indonesia)', launcherPrefs.ttsEnabled ? 'Pembacaan jawaban AI aktif' : 'Pembacaan suara dimatikan', 'id="setToggleTtsBtn"', launcherPrefs.ttsEnabled ? 'Matikan' : 'Aktifkan', true)}
+          ${rowBtnHtml('Tes Suara TTS', 'Putar kalimat uji coba Bahasa Indonesia', 'id="setTestTtsBtn"', 'Tes Suara', true)}
+          ${rowBtnHtml('Hentikan Semua Suara', 'Batalkan ucapan TTS yang sedang berjalan', 'id="setStopTtsBtn"', 'Stop', true)}
+        </div>`;
+      } else if (st.type === 'layout') {
+        html += `<div class="hyper-group-card">
+          <div class="px-3 py-2.5">
+            <p class="text-[11.5px] font-semibold mb-2">Posisi Default Saat Membuka Aplikasi</p>
+            <div class="grid grid-cols-2 gap-1.5">
+              ${[
+                { k: 'center', l: 'Split Tengah' },
+                { k: 'fullscreen', l: 'Layar Penuh' },
+                { k: 'left', l: 'Split Kiri' },
+                { k: 'right', l: 'Split Kanan' }
+              ].map(m => `<button type="button" data-set-defsplit="${m.k}" class="px-2.5 py-2 rounded-lg border text-[10.5px] font-semibold transition ${launcherPrefs.defaultSplit === m.k ? 'border-cyan-400 bg-cyan-500/20 text-white' : 'border-white/15 bg-white/5 text-slate-300'}">${m.l}</button>`).join('')}
+            </div>
+          </div>
+          ${rowBtnHtml('Auto-Hide Taskbar (Fullscreen)', launcherPrefs.taskbarAutoHide ? 'Sembunyi otomatis setelah 5 detik' : 'Selalu terlihat di bawah layar', 'id="setToggleAutoHideBtn"', launcherPrefs.taskbarAutoHide ? 'Tetap Tampil' : 'Auto-Hide', true)}
+          ${rowBtnHtml('Tahan Layar (Wake Lock)', __wakeLockSentinel ? 'Layar dijaga tetap menyala' : 'Ikuti timer mati layar perangkat', 'id="setToggleWakeBtn"', __wakeLockSentinel ? 'Matikan' : 'Aktifkan', true)}
+          ${rowBtnHtml('Bersihkan Layar Utama', 'Sembunyikan semua jendela ke taskbar', 'id="setHideAllBtn"', 'Sembunyikan', true)}
+        </div>`;
+      } else if (st.type === 'menu') {
+        html += `<div class="hyper-group-card">
+          ${rowBtnHtml('Tambah Menu Kustom', `${customDock.length}/6 slot terisi`, 'id="setAddCustomBtn"', '+ Tambah', false)}
+          ${rowBtnHtml('Spesifikasi Tablet', 'Edit model, CPU, RAM & kapasitas simpan', 'id="setEditSpecsBtn"', 'Edit Spek', true)}
+          ${rowBtnHtml('Reset Daftar Menu Aplikasi', 'Kembalikan 8 kategori menu ke bawaan terbaru (204 aplikasi)', 'id="setResetDrawerBtn"', 'Reset Menu', true)}
         </div>`;
       } else if (st.type === 'ai') {
-        const activeTheme = themeCfg.theme || 'jarvis';
-        const voiceName = activeTheme === 'jawa' ? 'PAIJAH' : activeTheme === 'arab' ? 'MAJNUN' : 'JARVIS';
+        const hasKey = !!(typeof aiKeys === 'object' && aiKeys && aiKeys.gemini);
         html += `<div class="hyper-group-card">
-          ${rowBtnHtml('Gemini Live / Suara AI', `Asisten aktif tema ini: ${voiceName} (APK)`, 'data-open-gemini="1"', 'Bicara', false)}
-          ${rowBtnHtml('Kunci API Catatan AI', 'Atur provider & endpoint AI panel kanan', 'data-open-aikey="1"', 'Atur API', true)}
+          ${rowBtnHtml('Kunci API Gemini', hasKey ? 'Kunci API tersimpan di browser' : 'Belum diisi (Pollinations AI gratis aktif)', 'id="setOpenAiKeyBtn"', 'Atur API', false)}
+          ${rowBtnHtml('Hapus Riwayat Catatan AI', 'Bersihkan pesan chat di kotak kanan tengah', 'id="setClearAiChatBtn"', 'Bersihkan', true)}
+          ${rowBtnHtml('Buka Tab Aplikasi AI Center', 'Lihat 36 aplikasi AI gratis (3 slide)', 'id="setOpenAiCatBtn"', 'Buka AI', true)}
         </div>`;
-      } else if (st.type === 'home') {
+      } else if (st.type === 'security') {
+        let curPin = '';
+        try { curPin = JSON.parse(localStorage.getItem('jm_sec_pin') || '""'); } catch {}
         html += `<div class="hyper-group-card">
-          ${rowBtnHtml('Tambah Aplikasi (+) & Ikon Asli', 'Masukkan aplikasi ke Menu Utama', 'data-open-appmodal="1"', 'Tambah', false)}
-          ${rowBtnHtml('Jadikan Launcher Default', 'Pilih JARVIS sebagai Layar Utama (APK)', 'data-native-open="home"', 'Pilih', true)}
+          ${rowBtnHtml('Kunci Layar Sekarang', 'Tampilkan layar kunci J.A.R.V.I.S.', 'id="setLockNowBtn"', 'Kunci', false)}
+          ${rowBtnHtml('PIN Kunci Aplikasi', curPin ? 'PIN aktif untuk aplikasi mini yang dikunci' : 'Belum ada PIN diatur', 'id="setChangePinBtn"', curPin ? 'Ubah PIN' : 'Atur PIN', true)}
+          ${curPin ? rowBtnHtml('Hapus PIN', 'Nonaktifkan penguncian PIN aplikasi', 'id="setClearPinBtn"', 'Hapus', true) : ''}
         </div>`;
-      } else if (st.type === 'display') {
-        let br = 70;
-        try { if (window.AndroidLauncher && window.AndroidLauncher.getBrightness) br = Number(window.AndroidLauncher.getBrightness()) || 70; } catch (e) {}
-        html += `<div class="hyper-group-card px-3.5 py-3 space-y-2">
-          <div class="flex items-center justify-between text-[11.5px] font-semibold"><span>Kecerahan Layar (APK)</span><span id="hyperBrVal" style="color:var(--hs-accent)">${br}%</span></div>
-          <input id="hyperBrRange" type="range" min="5" max="100" value="${br}" class="hyper-range" />
-        </div>`;
+      } else if (st.type === 'data') {
         html += `<div class="hyper-group-card">
-          ${rowSwitchHtml('Mode Gelap', 'Langsung ubah mode terang/gelap launcher', 'dark', false)}
-          ${rowSwitchHtml('Kecerahan Otomatis', 'Sinkron dengan Bilah Kontrol', 'autobright', true)}
-          ${rowSwitchHtml('Rotasi Layar', 'Sinkron dengan Bilah Kontrol', 'rotate', true)}
-          ${rowBtnHtml('Refresh Rate 144Hz & Warna', 'Setelan layar asli tablet (APK)', 'data-native-open="display"', 'Buka', true)}
-        </div>`;
-      } else if (st.type === 'sound') {
-        let vol = 75;
-        try { if (window.AndroidLauncher && window.AndroidLauncher.getVolume) vol = Number(window.AndroidLauncher.getVolume()) || 75; } catch (e) {}
-        html += `<div class="hyper-group-card px-3.5 py-3 space-y-2">
-          <div class="flex items-center justify-between text-[11.5px] font-semibold"><span>Volume Media (APK)</span><span id="hyperVolVal" style="color:var(--hs-accent)">${vol}%</span></div>
-          <input id="hyperVolRange" type="range" min="0" max="100" value="${vol}" class="hyper-range" />
-        </div>`;
-        html += `<div class="hyper-group-card">
-          ${rowSwitchHtml('Bisu / Suara', 'Sinkron dengan Bilah Kontrol', 'mute', false)}
-          ${rowBtnHtml('Dolby Atmos & Volume 200%', 'Setelan suara quad speaker (APK)', 'data-native-open="sound"', 'Buka', true)}
-        </div>`;
-      } else if (st.type === 'perso') {
-        const curTheme = themeCfg.theme || 'jarvis';
-        const curSub = themeCfg.submode || 'dark';
-        const isDark = curSub === 'dark';
-        html += `<div class="hyper-group-card p-3 space-y-2">
-          <p class="text-[11px] font-bold uppercase tracking-wider hyper-sub">Tema Launcher (Langsung Aktif)</p>
-          <div class="grid grid-cols-3 gap-1.5">
-            <button type="button" data-pick-theme="jarvis" class="hyper-action-pill ${curTheme === 'jarvis' ? 'active' : ''}">JARVIS</button>
-            <button type="button" data-pick-theme="jawa" class="hyper-action-pill ${curTheme === 'jawa' ? 'active' : ''}">JAWA</button>
-            <button type="button" data-pick-theme="arab" class="hyper-action-pill ${curTheme === 'arab' ? 'active' : ''}">ARAB</button>
+          ${rowBtnHtml('Ekspor Backup Data', 'Unduh file JSON seluruh pengaturan & catatan', 'id="setExportBackupBtn"', 'Ekspor JSON', false)}
+          <div class="flex items-center justify-between gap-2.5 px-3 py-2.5 hyper-row-divider">
+            <div class="min-w-0">
+              <p class="text-[11.5px] font-semibold truncate">Impor Backup Data</p>
+              <p class="text-[9.5px] hyper-sub truncate">Pulihkan pengaturan dari file JSON</p>
+            </div>
+            <label class="hyper-action-pill shrink-0 cursor-pointer">Pilih File<input id="setImportBackupInput" type="file" accept="application/json,.json" class="hidden" /></label>
           </div>
-          <p class="text-[11px] font-bold uppercase tracking-wider hyper-sub pt-1">Mode Pencahayaan (Sinkron Quick Commands)</p>
-          <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" data-pick-sub="dark" class="hyper-action-pill ${isDark ? 'active' : ''}">GELAP</button>
-            <button type="button" data-pick-sub="light" class="hyper-action-pill ${!isDark ? 'active' : ''}">${curTheme === 'jarvis' ? 'NORMAL' : 'TERANG'}</button>
-          </div>
+          ${rowBtnHtml('Reset Default Launcher', 'Hapus seluruh cache pengaturan & muat ulang', 'id="setResetAllBtn"', 'Reset Total', true)}
+        </div>
+        <div class="hyper-group-card px-3 py-2.5 text-[10px] hyper-sub leading-relaxed">
+          <strong class="block text-[11px] mb-1">Tentang Launcher</strong>
+          JARVIS × Pusat Kreator Tablet Launcher v4.0 • 8 Menu Utama • 204 Aplikasi & Referensi • 3 Tema adaptif.
         </div>`;
-        html += `<div class="hyper-group-card">
-          ${rowBtnHtml('Font Global (12 Pilihan)', 'Langsung putar font sesuai tema aktif', 'id="hyperCycleFontBtn"', 'Ganti Font', false)}
-        </div>`;
-      } else if (st.type === 'apps') {
-        html += `<div class="hyper-group-card">
-          ${rowBtnHtml('Pindai Aplikasi Terinstal', 'Tambahkan ke 7 kategori menu utama', 'data-open-appmodal="1"', 'Pindai', false)}
-          ${rowBtnHtml('Manajer Aplikasi Android', 'Hapus cache, izin & default (APK)', 'data-native-open="apps"', 'Buka', true)}
-        </div>`;
-      } else if (st.type === 'battery') {
-        let batText = 'Pantau live di panel kiri atas';
-        try {
-          if (window.AndroidLauncher && window.AndroidLauncher.getBatteryInfo) {
-            const info = JSON.parse(window.AndroidLauncher.getBatteryInfo());
-            batText = `${info.level}% • ${info.charging ? 'Sedang mengisi daya' : 'Menggunakan baterai'}`;
-          }
-        } catch (e) {}
-        html += `<div class="hyper-hero-card flex items-center justify-between gap-2">
-          <div><p class="text-[10px] opacity-80 uppercase font-bold">Status Baterai</p><p class="text-[15px] font-bold">${esc(batText)}</p></div>
-          <i data-lucide="battery-charging" class="w-6 h-6 shrink-0"></i>
-        </div>`;
-        html += `<div class="hyper-group-card">
-          ${rowSwitchHtml('Hemat Daya', 'Sinkron dengan Bilah Kontrol', 'saver', false)}
-          ${rowBtnHtml('Pengaturan Baterai Android', 'Mode daya & statistik asli (APK)', 'data-native-open="battery"', 'Buka', true)}
-        </div>`;
-      } else if (st.type === 'acc') {
-        html += `<div class="hyper-group-card">
-          ${rowSwitchHtml('Rotasi Layar', 'Sinkron dengan Bilah Kontrol', 'rotate', false)}
-          ${rowBtnHtml('Aksesibilitas Android', 'TalkBack, ukuran teks & gestur bantu (APK)', 'data-native-open="accessibility"', 'Buka', true)}
-        </div>`;
-      } else if (st.type === 'extra') {
-        html += `<div class="hyper-group-card">
-          ${rowBtnHtml('Bahasa & Input', 'Bahasa sistem & keyboard fisik (APK)', 'data-native-open="input"', 'Buka', false)}
-          ${rowBtnHtml('Tanggal & Waktu', 'Zona waktu & format jam tablet (APK)', 'data-native-open="date"', 'Buka', true)}
-          ${rowBtnHtml('Opsi Pengembang (Freeform)', 'Wajib untuk jendela mengambang (APK)', 'data-native-open="developer"', 'Buka', true)}
-          ${rowBtnHtml('Reset Default Launcher', 'Kembalikan tema & susunan ke awal', 'id="hyperResetLauncherBtn"', 'Reset', true)}
-        </div>`;
-      } else if (st.type === 'privloc') {
-        html += `<div class="hyper-group-card">
-          ${rowSwitchHtml('Lokasi GPS', 'Sinkron dengan Bilah Kontrol', 'gps', false)}
-          ${rowSwitchHtml('Senter Tablet', 'Sinkron dengan Bilah Kontrol (+ flash APK)', 'torch', true)}
-          ${rowBtnHtml('Perlindungan Privasi Android', 'Izin kamera, mikrofon & file (APK)', 'data-native-open="privacy"', 'Buka', true)}
-        </div>`;
-      } else if (st.id === 'bt') {
-        html += `<div class="hyper-group-card">
-          ${rowSwitchHtml('Bluetooth', 'Sinkron dengan Bilah Kontrol', 'bt', false)}
-          ${rowBtnHtml('Buka Setelan Bluetooth Asli', 'Pasangkan aksesori tablet (APK)', 'data-native-open="bluetooth"', 'Buka', true)}
-        </div>`;
-      } else if (st.id === 'moreconn') {
-        html += `<div class="hyper-group-card">
-          ${rowSwitchHtml('Mode Pesawat', 'Sinkron dengan Bilah Kontrol', 'airplane', false)}
-          ${rowSwitchHtml('Hotspot', 'Sinkron dengan Bilah Kontrol', 'hotspot', true)}
-          ${rowSwitchHtml('NFC', 'Sinkron dengan Bilah Kontrol', 'nfc', true)}
-          ${rowSwitchHtml('Sinkronisasi', 'Sinkron dengan Bilah Kontrol', 'sync', true)}
-          ${rowBtnHtml('Jaringan & Private DNS', 'Setelan lanjutan Android (APK)', 'data-native-open="network"', 'Buka', true)}
-        </div>`;
-      } else if (st.id === 'notif') {
-        html += `<div class="hyper-group-card">
-          ${rowSwitchHtml('Jangan Ganggu', 'Sinkron dengan Bilah Kontrol', 'dnd', false)}
-          ${rowBtnHtml('Kelola Notifikasi Android', 'Izin notifikasi per aplikasi (APK)', 'data-native-open="notifications"', 'Buka', true)}
-        </div>`;
-      } else if (st.type === 'android_shortcuts' && Array.isArray(st.shortcuts)) {
-        html += `<div class="hyper-group-card">`;
-        st.shortcuts.forEach((sc, i) => {
-          html += rowBtnHtml(sc.k, sc.v, `data-native-open="${esc(sc.key)}"`, 'Buka', i > 0);
-        });
-        html += `</div>`;
       }
 
       body.innerHTML = html;
 
-      // Wire REAL synced switches
-      body.querySelectorAll('[data-sync-ctrl]').forEach(sw => {
-        sw.addEventListener('click', () => syncToggleCtrl(sw.dataset.syncCtrl));
-      });
-      body.querySelectorAll('[data-native-open]').forEach(el => {
-        el.addEventListener('click', () => openAndroidSettingSafe(el.dataset.nativeOpen || 'settings'));
-      });
-      body.querySelectorAll('[data-pk-browser]').forEach(el => {
-        el.addEventListener('click', () => {
-          if (typeof window.openPkFloatingBrowser === 'function') window.openPkFloatingBrowser('https://www.google.com');
-          else toast('Browser Mengambang 4×7 aktif saat dipasang sebagai APK');
-        });
-      });
-      body.querySelectorAll('[data-pk-downloads]').forEach(el => {
-        el.addEventListener('click', () => {
-          if (typeof window.openPkDownloadsFolder === 'function') window.openPkDownloadsFolder('');
-          else toast('Folder Unduhan 8 Kategori aktif saat dipasang sebagai APK');
-        });
-      });
-      body.querySelectorAll('[data-pk-login]').forEach(el => {
-        el.addEventListener('click', () => {
-          if (typeof window.openPkSafeLogin === 'function') window.openPkSafeLogin('https://accounts.google.com');
-          else toast('Login Aman Custom Tabs aktif saat dipasang sebagai APK');
-        });
-      });
-      body.querySelectorAll('[data-open-gemini]').forEach(el => {
-        el.addEventListener('click', () => {
-          if (window.AndroidLauncher && window.AndroidLauncher.openGeminiLive) window.AndroidLauncher.openGeminiLive();
-          else toast('Gemini Live aktif saat dipasang sebagai APK');
-        });
-      });
-      body.querySelectorAll('[data-open-aikey]').forEach(el => {
-        el.addEventListener('click', () => {
-          const b = document.getElementById('aiKeySettingsBtn');
-          if (b) b.click();
-        });
-      });
-      body.querySelectorAll('[data-open-appmodal]').forEach(el => {
-        el.addEventListener('click', () => {
-          const b = document.getElementById('drawerAddAppBtn');
-          if (b) b.click();
-        });
-      });
-      body.querySelectorAll('[data-open-specs]').forEach(el => {
-        el.addEventListener('click', () => {
-          const m = document.getElementById('specsModal');
-          if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
-        });
-      });
-      // REAL themeCfg + localStorage + applyThemeSystem()
-      body.querySelectorAll('[data-pick-theme]').forEach(el => {
-        el.addEventListener('click', () => {
-          const nextTheme = el.dataset.pickTheme;
-          const wasDark = themeCfg.submode === 'dark';
-          themeCfg.theme = nextTheme;
-          themeCfg.submode = wasDark ? 'dark' : (nextTheme === 'jarvis' ? 'normal' : 'light');
-          if (typeof ctrlState === 'object' && ctrlState) ctrlState.dark = wasDark;
-          try {
-            localStorage.setItem(THEME_STORE_KEY, JSON.stringify(themeCfg));
-            localStorage.setItem(CTRL_KEY, JSON.stringify(ctrlState));
-          } catch (e) {}
-          applyThemeSystem();
-          if (typeof renderControlBar === 'function') renderControlBar();
-          renderHyperLeftList();
-          renderHyperRightDetail(st);
-        });
-      });
-      body.querySelectorAll('[data-pick-sub]').forEach(el => {
-        el.addEventListener('click', () => {
-          const wantDark = el.dataset.pickSub === 'dark';
-          themeCfg.submode = wantDark ? 'dark' : (themeCfg.theme === 'jarvis' ? 'normal' : 'light');
-          if (typeof ctrlState === 'object' && ctrlState) ctrlState.dark = wantDark;
-          try {
-            localStorage.setItem(THEME_STORE_KEY, JSON.stringify(themeCfg));
-            localStorage.setItem(CTRL_KEY, JSON.stringify(ctrlState));
-          } catch (e) {}
-          applyThemeSystem();
-          if (typeof renderControlBar === 'function') renderControlBar();
-          renderHyperLeftList();
-          renderHyperRightDetail(st);
-        });
-      });
-      const cycleFontBtn = document.getElementById('hyperCycleFontBtn');
-      if (cycleFontBtn) cycleFontBtn.addEventListener('click', () => {
-        const b = document.getElementById('qcFontBtn');
-        if (b) b.click();
-      });
-      const lockBtn = document.getElementById('hyperLockBtn');
-      if (lockBtn) lockBtn.addEventListener('click', () => {
-        const b = document.getElementById('qcLockBtn');
-        if (b) b.click();
-      });
-      const refBtn = document.getElementById('hyperWifiRefreshBtn');
-      if (refBtn) refBtn.addEventListener('click', () => {
+      // Bind handlers
+      body.querySelectorAll('[data-set-theme]').forEach(b => b.addEventListener('click', () => {
+        themeCfg.theme = b.dataset.setTheme;
+        if (themeCfg.theme === 'jarvis' && themeCfg.submode === 'light') themeCfg.submode = 'normal';
+        try { localStorage.setItem(THEME_STORE_KEY, JSON.stringify(themeCfg)); } catch {}
+        applyThemeSystem();
+        renderControlBar();
         renderHyperRightDetail(st);
-        toast('Status jaringan diperbarui');
+        playUiBeep(660, 0.04);
+      }));
+      body.querySelectorAll('[data-set-fscale]').forEach(b => b.addEventListener('click', () => {
+        launcherPrefs.fontScale = b.dataset.setFscale;
+        saveLauncherPrefs();
+        applyFontScale();
+        renderControlBar();
+        renderHyperRightDetail(st);
+        toast(`Ukuran font: ${b.dataset.setFscale.toUpperCase()}`);
+      }));
+      body.querySelectorAll('[data-set-fontidx]').forEach(b => b.addEventListener('click', () => {
+        state.fontIdx = Number(b.dataset.setFontidx);
+        saveState();
+        if (typeof applySelectedFont === 'function') applySelectedFont(state.fontIdx);
+        else applyAppearance();
+        renderControlBar();
+        renderHyperRightDetail(st);
+      }));
+      body.querySelectorAll('[data-set-defsplit]').forEach(b => b.addEventListener('click', () => {
+        launcherPrefs.defaultSplit = b.dataset.setDefsplit;
+        saveLauncherPrefs();
+        renderHyperRightDetail(st);
+        toast(`Default buka aplikasi: ${b.textContent}`);
+      }));
+
+      const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
+      bind('setToggleDarkBtn', () => { CONTROL_ITEMS.find(x => x.id === 'dark')?.run(); renderControlBar(); renderHyperRightDetail(st); });
+      bind('setToggleAnimBtn', () => { CONTROL_ITEMS.find(x => x.id === 'animCore')?.run(); renderControlBar(); renderHyperRightDetail(st); });
+      bind('setToggleFsBtn', () => { CONTROL_ITEMS.find(x => x.id === 'fullscreen')?.run(); setTimeout(() => renderHyperRightDetail(st), 150); });
+      bind('setToggleSoundBtn', () => { CONTROL_ITEMS.find(x => x.id === 'sound')?.run(); renderControlBar(); renderHyperRightDetail(st); });
+      bind('setToggleTtsBtn', () => { CONTROL_ITEMS.find(x => x.id === 'tts')?.run(); renderControlBar(); renderHyperRightDetail(st); });
+      bind('setTestTtsBtn', () => {
+        if (!launcherPrefs.ttsEnabled) { toast('Aktifkan Ucap TTS dulu'); return; }
+        speakIndonesian('Halo, suara asisten JARVIS siap digunakan.');
       });
-      const resetBtn = document.getElementById('hyperResetLauncherBtn');
-      if (resetBtn) resetBtn.addEventListener('click', () => {
-        const b = document.getElementById('resetAllBtn');
-        if (b) b.click();
+      bind('setStopTtsBtn', () => { try { window.speechSynthesis?.cancel(); } catch {} toast('Suara dihentikan'); });
+      bind('setToggleAutoHideBtn', () => { CONTROL_ITEMS.find(x => x.id === 'taskbarAuto')?.run(); renderControlBar(); renderHyperRightDetail(st); });
+      bind('setToggleWakeBtn', () => { toggleRealWakeLock().then(() => renderHyperRightDetail(st)); });
+      bind('setHideAllBtn', () => { hideAllOpenWindows(); });
+      bind('setAddCustomBtn', () => { openCustomDockModal(); });
+      bind('setEditSpecsBtn', () => { document.getElementById('editSpecsBtn')?.click(); });
+      bind('setResetDrawerBtn', () => {
+        if (!confirm('Reset seluruh 8 kategori menu aplikasi ke bawaan terbaru?')) return;
+        try { localStorage.removeItem(DRAWER_KEY); } catch {}
+        location.reload();
       });
-      const volRange = document.getElementById('hyperVolRange');
-      if (volRange) volRange.addEventListener('input', () => {
-        const v = Number(volRange.value);
-        const lbl = document.getElementById('hyperVolVal');
-        if (lbl) lbl.textContent = v + '%';
-        try { if (window.AndroidLauncher && window.AndroidLauncher.setVolume) window.AndroidLauncher.setVolume(v); } catch (e) {}
+      bind('setOpenAiKeyBtn', () => { document.getElementById('aiKeySettingsBtn')?.click(); });
+      bind('setClearAiChatBtn', () => {
+        if (!confirm('Hapus riwayat chat AI lokal?')) return;
+        try { localStorage.removeItem('jarvis_ai_chat_v1'); } catch {}
+        toast('Riwayat chat AI dibersihkan');
       });
-      const brRange = document.getElementById('hyperBrRange');
-      if (brRange) brRange.addEventListener('input', () => {
-        const v = Number(brRange.value);
-        const lbl = document.getElementById('hyperBrVal');
-        if (lbl) lbl.textContent = v + '%';
-        try { if (window.AndroidLauncher && window.AndroidLauncher.setBrightness) window.AndroidLauncher.setBrightness(v); } catch (e) {}
+      bind('setOpenAiCatBtn', () => {
+        closeCenterSettingsSilently();
+        if (typeof selectTopCat === 'function') selectTopCat('ai');
+        else document.querySelector('[data-top-cat="ai"]')?.click();
+      });
+      bind('setLockNowBtn', () => {
+        const ls = document.getElementById('lockScreen');
+        if (ls) { ls.classList.remove('hidden'); ls.classList.add('flex'); }
+      });
+      bind('setChangePinBtn', () => {
+        const np = prompt('Masukkan PIN baru (4–8 angka):');
+        if (!np || !/^\d{4,8}$/.test(np.trim())) { toast('PIN harus 4–8 angka'); return; }
+        localStorage.setItem('jm_sec_pin', JSON.stringify(np.trim()));
+        renderHyperRightDetail(st);
+        toast('PIN berhasil disimpan');
+      });
+      bind('setClearPinBtn', () => {
+        localStorage.removeItem('jm_sec_pin');
+        renderHyperRightDetail(st);
+        toast('PIN dihapus');
+      });
+      bind('setExportBackupBtn', () => {
+        const dump = {};
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && (k.startsWith('jarvis_') || k.startsWith('jm_'))) dump[k] = localStorage.getItem(k);
+        }
+        const blob = new Blob([JSON.stringify(dump, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `jarvis-backup-${new Date().toISOString().slice(0,10)}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        toast('Backup JSON berhasil diunduh');
+      });
+      const impEl = document.getElementById('setImportBackupInput');
+      if (impEl) impEl.addEventListener('change', (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const obj = JSON.parse(String(r.result || '{}'));
+            Object.entries(obj).forEach(([k, v]) => {
+              if (typeof v === 'string' && (k.startsWith('jarvis_') || k.startsWith('jm_'))) localStorage.setItem(k, v);
+            });
+            toast('Backup dipulihkan, memuat ulang...');
+            setTimeout(() => location.reload(), 700);
+          } catch { toast('File backup tidak valid'); }
+        };
+        r.readAsText(f);
+      });
+      bind('setResetAllBtn', () => {
+        if (!confirm('Reset seluruh pengaturan & data launcher JARVIS ke awal?')) return;
+        try { localStorage.clear(); } catch {}
+        location.reload();
       });
 
       if (window.lucide) window.lucide.createIcons();
     }
 
+    function hideCenterWindowsForSettings() {
+      let hidAny = false;
+      winMeta.forEach((m, id) => {
+        if (!m.hidden && (m.mode === 'center' || m.mode === 'fullscreen')) {
+          m.hidden = true;
+          m.el.classList.add('hidden');
+          if (activeWinId === id) activeWinId = null;
+          hidAny = true;
+        }
+      });
+      if (hidAny) {
+        syncTaskbarState();
+        showTaskbar(false);
+      }
+    }
+
+    function closeCenterSettingsSilently() {
+      const overlay = document.getElementById('centerSettingsOverlay');
+      if (!overlay || overlay.classList.contains('hidden')) return;
+      activeSettingId = null;
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+      renderAndroidSettingsStrip();
+    }
+
     function openCenterSetting(id) {
       const st = ANDROID_SETTINGS.find(x => x.id === id) || ANDROID_SETTINGS[0];
       if (!st) return;
+      hideCenterWindowsForSettings();
       activeSettingId = st.id;
       renderAndroidSettingsStrip();
       const overlay = document.getElementById('centerSettingsOverlay');
@@ -7986,16 +8712,11 @@ function renderHyperLeftList() {
     const hyperRightActionBtn = document.getElementById('hyperRightActionBtn');
     if (hyperRightActionBtn) {
       hyperRightActionBtn.addEventListener('click', () => {
-        const st = ANDROID_SETTINGS.find(x => x.id === activeSettingId);
-        openAndroidSettingSafe((st && st.key) ? st.key : 'settings');
+        closeCenterSettingsSilently();
       });
     }
     document.getElementById('closeCenterSettingsBtn').addEventListener('click', () => {
-      activeSettingId = null;
-      renderAndroidSettingsStrip();
-      const overlay = document.getElementById('centerSettingsOverlay');
-      overlay.classList.add('hidden');
-      overlay.classList.remove('flex');
+      closeCenterSettingsSilently();
     });
 
     // ==================== BILAH NOTIFIKASI SISTEM ====================
