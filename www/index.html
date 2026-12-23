@@ -5388,7 +5388,7 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
       animations: true,
       note: '• Klik M1 / M85 di pojok kanan atas untuk ganti mode tampilan.\n• Klik 7 tombol kategori di atas untuk membuka menu aplikasi.',
       apps: [
-        { id: 'app-pusat', name: 'Pusat Kreator', url: 'https://pusat-kreator.maktabahzuhry.workers.dev', icon: '🛰️' },
+        { id: 'app-pusat', name: 'Pusat Kreator', url: 'pkg:com.maktabahzuhry.pusatkreator', icon: '🛠️' },
         { id: 'app-deckcraft', name: 'DeckCraft', url: 'https://maktabahzuhryai-dal-artcraft.hf.space/deckcraft/', icon: '📊' },
         { id: 'app-artcraft', name: 'ArtCraft', url: 'https://maktabahzuhryai-dal-artcraft.hf.space/artcraft/', icon: '🎨' },
         { id: 'app-tracedraw', name: 'TraceDraw', url: '', icon: '✏️' },
@@ -5722,6 +5722,22 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
 
     window.launchApp = launchApp;
     function launchApp(app) {
+      if (app && typeof app.url === 'string' && app.url.startsWith('pkg:')) {
+        const pkg = app.url.slice(4).trim();
+        if (window.AndroidLauncher && typeof window.AndroidLauncher.openApp === 'function') {
+          try {
+            const ok = window.AndroidLauncher.openApp(pkg);
+            if (ok !== false) {
+              toast(`Membuka ${app.name || pkg}...`);
+              return;
+            }
+          } catch {}
+          toast(`Aplikasi "${app.name || pkg}" (${pkg}) belum terpasang di tablet ini.`);
+          return;
+        }
+        toast(`"${app.name || pkg}" adalah aplikasi Android native (${pkg}). Buka lewat APK di tablet.`);
+        return;
+      }
       if (app.builtin && app.builtin !== 'keamanan' && !app._unlocked) {
         try {
           const pin = JSON.parse(localStorage.getItem('jm_sec_pin') || '""');
@@ -9455,7 +9471,7 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
     const DEFAULT_CUSTOM_DOCK = [
       { name: 'File Manager', icon: '📁', url: '', action: 'filemanager', note: 'File Manager bawaan Android' },
       { name: 'SMZ', icon: '🗄️', url: '', note: 'Bank penyimpanan online data aplikasi pengembang (isi URL lewat edit)' },
-      { name: 'Pusat Kreator', icon: '🛠️', url: 'https://pusat-kreator.maktabahzuhry.workers.dev' },
+      { name: 'Pusat Kreator', icon: '🛠️', url: 'pkg:com.maktabahzuhry.pusatkreator', note: 'Aplikasi Native Kotlin Pusat Kreator' },
       { name: 'DAL', icon: '📚', url: 'https://maktabahzuhryai-dal-artcraft.hf.space/artcraft/', note: 'DAL_Digital Arabic Learning' },
       { name: 'Santri AI', icon: '🕌', url: '', note: 'Santri AI_Maktabah Zuhry (isi URL lewat edit)' }
     ];
@@ -9463,6 +9479,14 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
     try {
       const saved = JSON.parse(localStorage.getItem(CUSTOM_DOCK_KEY) || 'null');
       customDock = Array.isArray(saved) ? saved.slice(0, 6) : [...DEFAULT_CUSTOM_DOCK];
+      customDock = customDock.map(it => (it && it.name === 'Pusat Kreator' && (!it.url || it.url.includes('pusat-kreator.maktabahzuhry.workers.dev')))
+        ? { ...it, url: 'pkg:com.maktabahzuhry.pusatkreator' }
+        : it);
+      if (typeof state === 'object' && state && Array.isArray(state.apps)) {
+        state.apps = state.apps.map(a => (a && (a.id === 'app-pusat' || a.name === 'Pusat Kreator') && (!a.url || a.url.includes('pusat-kreator.maktabahzuhry.workers.dev')))
+          ? { ...a, url: 'pkg:com.maktabahzuhry.pusatkreator' }
+          : a);
+      }
     } catch { customDock = [...DEFAULT_CUSTOM_DOCK]; }
     let customDockEditMode = false;
 
