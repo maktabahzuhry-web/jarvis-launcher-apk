@@ -6711,23 +6711,23 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
         w: 2.6 + (i % 3) * 1.45,
         seed: i * 3.17
       }));
-      const items = Array.from({ length: 130 }, (_, i) => ({
+      const items = Array.from({ length: 220 }, (_, i) => ({
         a: i * 2.39996,
-        dist: 0.98 + ((i * 0.31) % 1) * 0.95,
-        spd: (i % 2 === 0 ? 1 : -1) * (0.09 + (i % 6) * 0.025),
-        yAmp: 0.42 + ((i * 0.19) % 1) * 0.48,
-        kind: i % 6 === 0 ? 'leaf' : (i % 4 === 0 ? 'chip' : 'dust'),
-        sz: i % 6 === 0 ? (6.2 + (i % 4) * 1.6) : (i % 4 === 0 ? (3.8 + (i % 3) * 1.6) : (1.0 + (i % 3) * 0.6)),
+        dist: 0.98 + ((i * 0.31) % 1) * 1.05,
+        spd: (i % 2 === 0 ? 1 : -1) * (0.08 + (i % 6) * 0.022),
+        yAmp: 0.42 + ((i * 0.19) % 1) * 0.52,
+        kind: i % 3 === 0 ? 'leaf' : (i % 5 === 0 ? 'twig' : (i % 4 === 0 ? 'chip' : 'dust')),
+        sz: i % 3 === 0 ? (6.4 + (i % 4) * 1.8) : (i % 5 === 0 ? (9.0 + (i % 4) * 2.6) : (i % 4 === 0 ? (3.8 + (i % 3) * 1.6) : (1.0 + (i % 3) * 0.6))),
         phase: i * 1.37
       }));
-      // Leaves & wood dust scattered across ALL directions of the entire canvas
-      const scatter = Array.from({ length: 95 }, (_, i) => ({
+      // Abundant leaves, twigs & wood dust scattered across ALL directions of the entire canvas
+      const scatter = Array.from({ length: 300 }, (_, i) => ({
         fx: ((i * 197 + 13) % 1000) / 1000,
         fy: ((i * 283 + 57) % 1000) / 1000,
-        vx: ((i % 5) - 2) * 5.5 + (i % 2 === 0 ? 4 : -4),
-        vy: 6 + (i % 6) * 3.2,
-        kind: i % 3 === 0 ? 'leaf' : (i % 5 === 0 ? 'chip' : 'dust'),
-        sz: i % 3 === 0 ? (5.5 + (i % 4) * 1.5) : (i % 5 === 0 ? 3.2 : (1.0 + (i % 3) * 0.65)),
+        vx: ((i % 5) - 2) * 5.2 + (i % 2 === 0 ? 3.8 : -3.8),
+        vy: 5.5 + (i % 6) * 2.8,
+        kind: i % 2 === 0 ? 'leaf' : (i % 5 === 0 ? 'twig' : (i % 3 === 0 ? 'chip' : 'dust')),
+        sz: i % 2 === 0 ? (5.6 + (i % 4) * 1.7) : (i % 5 === 0 ? (8.5 + (i % 4) * 2.5) : (i % 3 === 0 ? 3.2 : (1.0 + (i % 3) * 0.65))),
         phase: i * 0.91
       }));
       const planks = Array.from({ length: 12 }, (_, i) => ({
@@ -6743,7 +6743,7 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
         a: i * 0.79,
         base: 0.74 + ((i * 0.41) % 1) * 1.05,
         waveOffset: (i % 15) * 0.42,
-        spd: 0.22 + (i % 6) * 0.045,
+        spd: 0.09 + (i % 6) * 0.02,
         yScale: 0.36 + ((i * 0.23) % 1) * 0.48,
         kind: i % 11 === 0 ? 'rock' : (i % 7 === 0 ? 'ember' : 'grain'),
         sz: i % 11 === 0 ? (3.2 + (i % 3) * 1.7) : (i % 7 === 0 ? 2.0 : (0.9 + (i % 4) * 0.5)),
@@ -6753,8 +6753,8 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
       const drift = Array.from({ length: 185 }, (_, i) => ({
         fx: ((i * 151 + 41) % 1000) / 1000,
         fy: ((i * 257 + 19) % 1000) / 1000,
-        vx: 10 + (i % 7) * 4.5,
-        vy: ((i % 5) - 2) * 2.8,
+        vx: 5 + (i % 7) * 2.2,
+        vy: ((i % 5) - 2) * 1.4,
         sz: 0.8 + (i % 4) * 0.55,
         ember: i % 9 === 0,
         phase: i * 1.19
@@ -7067,6 +7067,12 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
           ctx.quadraticCurveTo(0, -s.sz * 0.65, s.sz, 0);
           ctx.quadraticCurveTo(0, s.sz * 0.65, -s.sz, 0);
           ctx.fill();
+        } else if (s.kind === 'twig') {
+          ctx.strokeStyle = isLight ? 'rgba(74, 43, 17, 0.82)' : 'rgba(217, 155, 68, 0.72)';
+          ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(-s.sz, 0); ctx.lineTo(s.sz, 0);
+          ctx.moveTo(s.sz * 0.15, 0); ctx.lineTo(s.sz * 0.65, -s.sz * 0.45);
+          ctx.stroke();
         } else if (s.kind === 'chip') {
           ctx.fillStyle = isLight ? 'rgba(120, 62, 20, 0.72)' : 'rgba(180, 120, 50, 0.62)';
           ctx.fillRect(-s.sz, -s.sz * 0.4, s.sz * 2, s.sz * 0.8);
@@ -7181,6 +7187,12 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
           ctx.beginPath(); ctx.moveTo(-it.sz, 0);
           ctx.quadraticCurveTo(0, -it.sz * 0.65, it.sz, 0);
           ctx.quadraticCurveTo(0, it.sz * 0.65, -it.sz, 0); ctx.fill();
+        } else if (it.kind === 'twig') {
+          ctx.strokeStyle = isLight ? 'rgba(74, 43, 17, 0.88)' : 'rgba(245, 190, 90, 0.78)';
+          ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(-it.sz, 0); ctx.lineTo(it.sz, 0);
+          ctx.moveTo(-it.sz * 0.2, 0); ctx.lineTo(it.sz * 0.4, -it.sz * 0.42);
+          ctx.stroke();
         } else if (it.kind === 'chip') {
           ctx.fillStyle = isLight ? 'rgba(120, 62, 20, 0.85)' : 'rgba(180, 120, 50, 0.75)';
           ctx.fillRect(-it.sz, -it.sz * 0.4, it.sz * 2, it.sz * 0.8);
@@ -7222,7 +7234,7 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
       const drawWindRibbons = (isFront) => {
         for (let r = 0; r < 6; r++) {
           ctx.save(); ctx.translate(cx, cy);
-          ctx.rotate(t * (r % 2 === 0 ? 0.18 : -0.15) + r * 1.04);
+          ctx.rotate(t * (r % 2 === 0 ? 0.08 : -0.07) + r * 1.04);
           ctx.scale(1, 0.36 + (r % 3) * 0.14);
           const rad = orbR * (1.06 + r * 0.085);
           const g = ctx.createLinearGradient(-rad, 0, rad, 0);
@@ -7288,7 +7300,7 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
       ctx.beginPath(); ctx.arc(cx, cy, orbR * 0.98, 0, Math.PI * 2); ctx.clip();
       for (let arm = 0; arm < 10; arm++) {
         ctx.save(); ctx.translate(cx, cy);
-        ctx.rotate(t * 0.34 + (arm / 10) * Math.PI * 2);
+        ctx.rotate(t * 0.14 + (arm / 10) * Math.PI * 2);
         ctx.strokeStyle = isLight
           ? (arm % 2 === 0 ? 'rgba(254,243,199,0.52)' : 'rgba(217,119,6,0.38)')
           : (arm % 2 === 0 ? 'rgba(13,148,136,0.35)' : 'rgba(15,118,110,0.28)');
@@ -7313,13 +7325,13 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
 
       // Slow breathing sand storm orbiting & pulsing outward
       for (const g of ARAB_DATA.grains) {
-        const wave = 0.5 + 0.5 * Math.sin(t * 0.55 - g.waveOffset);
+        const wave = 0.5 + 0.5 * Math.sin(t * 0.25 - g.waveOffset);
         const ang = g.a + t * g.spd;
         const dist = orbR * (g.base + wave * 0.85);
         const sx = cx + Math.cos(ang) * dist;
         const sy = cy + Math.sin(ang) * dist * g.yScale + g.tilt * dist * 0.25;
         if (g.kind === 'rock') {
-          ctx.save(); ctx.translate(sx, sy); ctx.rotate(t * 0.5 + g.a);
+          ctx.save(); ctx.translate(sx, sy); ctx.rotate(t * 0.18 + g.a);
           ctx.fillStyle = isLight ? 'rgba(146, 64, 14, 0.88)' : 'rgba(30, 58, 72, 0.92)';
           ctx.beginPath();
           ctx.moveTo(-g.sz, -g.sz * 0.5); ctx.lineTo(g.sz * 0.6, -g.sz * 0.8);
@@ -8358,8 +8370,10 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
           if (!nativeIconUri && item.url && /^https?:\/\//i.test(item.url)) {
             try {
               const host = new URL(item.url).hostname;
-              const isGenericGoogleSub = /google\.com$/i.test(host) && !/^(mail|calendar|drive|maps|meet|photos|youtube|play|translate|news|scholar|keep)\./i.test(host);
-              if (host && !host.includes('localhost') && !isGenericGoogleSub) {
+              const isBlockedOrGeneric =
+                /google\.com$/i.test(host) ||
+                /(shopee|tokopedia|lazada|bukalapak|blibli|bhinneka)\./i.test(host);
+              if (host && !host.includes('localhost') && !isBlockedOrGeneric) {
                 webFav = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64`;
               }
             } catch {}
@@ -9015,7 +9029,20 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
       if (selWrap) selWrap.classList.toggle('hidden', isG);
       if (markBtn) markBtn.classList.toggle('hidden', !isApp);
       if (attachBtn) attachBtn.classList.toggle('hidden', !isEng);
-      if (chatForm) chatForm.classList.toggle('hidden', isApp);
+      if (chatForm) {
+        chatForm.classList.toggle('hidden', isApp);
+        const panel = chatForm.parentElement;
+        const chatShell = document.getElementById('aiChatShell');
+        if (panel && chatShell) {
+          if (isG && chatForm.nextElementSibling !== chatShell && selWrap) {
+            panel.insertBefore(chatForm, selWrap);
+          } else if (isEng) {
+            const hiddenNote = document.getElementById('quickNoteInput');
+            if (hiddenNote) panel.insertBefore(chatForm, hiddenNote);
+            else panel.appendChild(chatForm);
+          }
+        }
+      }
 
       if (chatInp) {
         chatInp.placeholder = isG ? 'Cari di Google, tanya Mode AI, atau ketik URL...' : 'Tanya AI / tulis catatan...';
@@ -9064,7 +9091,10 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
       const frame = document.getElementById('aiEmbedFrame');
 
       if (shell) { shell.style.background = th.shellBg; shell.style.borderColor = th.border; }
-      if (hdr) hdr.style.background = th.headerBg;
+      if (hdr) {
+        hdr.style.background = th.headerBg;
+        hdr.classList.toggle('hidden', aiMode === 'google');
+      }
       if (badge) { badge.textContent = th.icon; badge.style.borderColor = th.border; badge.style.background = 'rgba(255,255,255,0.08)'; }
       const hasLoggedApp = aiMode === 'app' && !!activeAiId && !!AI_APPS[activeAiId] && !!aiLoggedMap[activeAiId];
       if (title) {
@@ -9446,10 +9476,23 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
         toast('Membuka File Manager Android (tekan Kembali untuk balik ke launcher)');
         return;
       }
-      if (window.AndroidLauncher && typeof window.AndroidLauncher.openAndroidSetting === 'function') {
-        window.AndroidLauncher.openAndroidSetting('storage');
-        toast('Membuka Penyimpanan Android');
-        return;
+      if (window.AndroidLauncher && typeof window.AndroidLauncher.openApp === 'function') {
+        const fmPkgs = [
+          'com.google.android.apps.nbu.files',
+          'com.sec.android.app.myfiles',
+          'com.mi.android.globalFileexplorer',
+          'com.coloros.filemanager',
+          'com.huawei.hidisk',
+          'com.android.documentsui'
+        ];
+        for (const pkg of fmPkgs) {
+          try {
+            if (window.AndroidLauncher.openApp(pkg) !== false) {
+              toast('Membuka File Manager bawaan Android');
+              return;
+            }
+          } catch {}
+        }
       }
       toast('File Manager bawaan Android aktif penuh di APK tablet. Gunakan tombol Kembali untuk balik ke launcher.');
     }
