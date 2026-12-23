@@ -1,8 +1,8 @@
 {
-  "name": "jarvis-tablet-launcher",
-  "version": "3.0.0",
+  "name": "jarvis-pusatkreator-launcher",
+  "version": "4.0.0",
   "private": true,
-  "description": "J.A.R.V.I.S. / Nusantara (Paijah) / Al-Andalus (Majnun) Android Tablet Launcher",
+  "description": "JARVIS / Nusantara / Al-Andalus Tablet Launcher + Pusat Kreator Native Engine",
   "scripts": {
     "cap:init": "cap init",
     "cap:add:android": "cap add android",

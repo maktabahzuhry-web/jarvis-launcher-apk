@@ -1,3 +1,6 @@
+import os
+
+# 1. Patch AndroidManifest.xml
 p = "android/app/src/main/AndroidManifest.xml"
 s = open(p, "r", encoding="utf-8").read()
 
@@ -10,6 +13,9 @@ perms = [
     '<uses-permission android:name="android.permission.CAMERA" />',
     '<uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />',
     '<uses-permission android:name="android.permission.WRITE_SETTINGS" />',
+    '<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />',
+    '<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />',
+    '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',
 ]
 for perm in perms:
     if perm not in s:
@@ -19,12 +25,16 @@ queries_block = (
     "<queries>\n"
     '        <package android:name="com.google.android.apps.bard" />\n'
     '        <package android:name="com.google.android.googlequicksearchbox" />\n'
+    '        <package android:name="com.android.chrome" />\n'
     "        <intent>\n"
     '            <action android:name="android.intent.action.MAIN" />\n'
     '            <category android:name="android.intent.category.LAUNCHER" />\n'
     "        </intent>\n"
     "        <intent>\n"
     '            <action android:name="android.intent.action.VOICE_COMMAND" />\n'
+    "        </intent>\n"
+    "        <intent>\n"
+    '            <action android:name="android.support.customtabs.action.CustomTabsService" />\n'
     "        </intent>\n"
     "    </queries>\n    "
 )
@@ -43,4 +53,53 @@ if "android:stateNotNeeded=" not in s:
     s = s.replace('android:launchMode="singleTask"', 'android:launchMode="singleTask" android:stateNotNeeded="true"', 1)
 
 open(p, "w", encoding="utf-8").write(s)
-print("AndroidManifest.xml patched with full Launcher & System permissions.")
+
+# 2. Pastikan dependency androidx.browser tersedia untuk Chrome Custom Tabs (Login Aman)
+gradle_app = "android/app/build.gradle"
+if os.path.exists(gradle_app):
+    g = open(gradle_app, "r", encoding="utf-8").read()
+    if "androidx.browser:browser" not in g:
+        g = g.replace(
+            "dependencies {",
+            'dependencies {\n    implementation "androidx.browser:browser:1.8.0"',
+            1,
+        )
+    # Signing keystore permanen opsional dari env GitHub Actions
+    if "PK_KEYSTORE_PATH" not in g:
+        sign_block = """
+def pkKsPath = System.getenv("PK_KEYSTORE_PATH")
+def pkHasKs = pkKsPath != null && !pkKsPath.trim().isEmpty() && new File(pkKsPath).exists()
+android {
+    defaultConfig {
+        def vcEnv = System.getenv("PK_VERSION_CODE")
+        if (vcEnv != null && vcEnv.isInteger()) {
+            versionCode vcEnv.toInteger()
+        }
+        def vnEnv = System.getenv("PK_VERSION_NAME")
+        if (vnEnv != null && !vnEnv.trim().isEmpty()) {
+            versionName vnEnv
+        }
+    }
+    signingConfigs {
+        if (pkHasKs) {
+            pkPermanent {
+                storeFile file(pkKsPath)
+                storePassword System.getenv("PK_KEYSTORE_PASSWORD") ?: ""
+                keyAlias System.getenv("PK_KEY_ALIAS") ?: ""
+                keyPassword System.getenv("PK_KEY_PASSWORD") ?: ""
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            if (pkHasKs) {
+                signingConfig signingConfigs.pkPermanent
+            }
+        }
+    }
+}
+"""
+        g = g + "\n" + sign_block
+    open(gradle_app, "w", encoding="utf-8").write(g)
+
+print("AndroidManifest.xml & app/build.gradle berhasil dipatch!")
