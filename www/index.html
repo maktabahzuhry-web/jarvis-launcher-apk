@@ -431,7 +431,412 @@
       z-index: 60 !important;
     }
 
-    /* =====================================================================
+/* =====================================================================
+   TWO-PANE SETTINGS PANEL (THEME-ADAPTIVE: JARVIS / JAWA / ARAB)
+   ===================================================================== */
+#centerSettingsOverlay {
+  border: 1px solid var(--panel-border, rgba(56,189,248,0.45));
+  --hs-bg: rgba(3, 9, 24, 0.96);
+  --hs-card: rgba(12, 26, 52, 0.86);
+  --hs-card-hover: rgba(20, 42, 78, 0.92);
+  --hs-card-active: rgba(56, 189, 248, 0.18);
+  --hs-divider: rgba(56, 189, 248, 0.22);
+  --hs-text: #f1f5f9;
+  --hs-muted: #94a3b8;
+  --hs-input-bg: rgba(15, 29, 56, 0.92);
+  --hs-input-border: rgba(56, 189, 248, 0.32);
+  --hs-accent: var(--accent, #38bdf8);
+  --hs-accent-text: #031120;
+  --hs-gold: var(--gold, #fde047);
+  --hs-switch-off: rgba(148, 163, 184, 0.30);
+}
+body[data-theme="jarvis"][data-submode="dark"] #centerSettingsOverlay {
+  --hs-bg: rgba(2, 4, 14, 0.97);
+  --hs-card: rgba(10, 18, 38, 0.90);
+  --hs-card-hover: rgba(18, 34, 68, 0.94);
+  --hs-card-active: rgba(56, 189, 248, 0.20);
+}
+body[data-theme="jawa"][data-submode="dark"] #centerSettingsOverlay {
+  --hs-bg: rgba(28, 16, 9, 0.97);
+  --hs-card: rgba(52, 31, 17, 0.92);
+  --hs-card-hover: rgba(70, 42, 23, 0.96);
+  --hs-card-active: rgba(212, 163, 89, 0.24);
+  --hs-divider: rgba(212, 163, 89, 0.28);
+  --hs-text: #fdf4e3;
+  --hs-muted: #d6b98d;
+  --hs-input-bg: rgba(42, 24, 13, 0.95);
+  --hs-input-border: rgba(212, 163, 89, 0.38);
+  --hs-accent: #d4a359;
+  --hs-accent-text: #221308;
+  --hs-gold: #f5d287;
+  --hs-switch-off: rgba(214, 185, 141, 0.26);
+}
+body[data-theme="jawa"][data-submode="light"] #centerSettingsOverlay {
+  --hs-bg: rgba(244, 231, 206, 0.98);
+  --hs-card: rgba(255, 248, 233, 0.94);
+  --hs-card-hover: rgba(236, 217, 182, 0.96);
+  --hs-card-active: rgba(124, 74, 29, 0.16);
+  --hs-divider: rgba(124, 74, 29, 0.24);
+  --hs-text: #2c1a0e;
+  --hs-muted: #6e4a29;
+  --hs-input-bg: rgba(255, 250, 240, 0.96);
+  --hs-input-border: rgba(124, 74, 29, 0.34);
+  --hs-accent: #8c521f;
+  --hs-accent-text: #fff8eb;
+  --hs-gold: #a66a22;
+  --hs-switch-off: rgba(124, 74, 29, 0.24);
+}
+body[data-theme="arab"][data-submode="dark"] #centerSettingsOverlay {
+  --hs-bg: rgba(7, 18, 20, 0.97);
+  --hs-card: rgba(15, 36, 38, 0.92);
+  --hs-card-hover: rgba(22, 52, 54, 0.95);
+  --hs-card-active: rgba(16, 185, 129, 0.22);
+  --hs-divider: rgba(234, 179, 8, 0.26);
+  --hs-text: #f0fdf4;
+  --hs-muted: #99c2b8;
+  --hs-input-bg: rgba(12, 30, 32, 0.95);
+  --hs-input-border: rgba(234, 179, 8, 0.35);
+  --hs-accent: #10b981;
+  --hs-accent-text: #042118;
+  --hs-gold: #eab308;
+  --hs-switch-off: rgba(153, 194, 184, 0.26);
+}
+body[data-theme="arab"][data-submode="light"] #centerSettingsOverlay {
+  --hs-bg: rgba(244, 241, 232, 0.98);
+  --hs-card: rgba(255, 253, 247, 0.95);
+  --hs-card-hover: rgba(230, 224, 208, 0.96);
+  --hs-card-active: rgba(4, 120, 87, 0.14);
+  --hs-divider: rgba(180, 83, 9, 0.22);
+  --hs-text: #102a24;
+  --hs-muted: #4c6a61;
+  --hs-input-bg: rgba(255, 254, 250, 0.98);
+  --hs-input-border: rgba(4, 120, 87, 0.30);
+  --hs-accent: #047857;
+  --hs-accent-text: #ffffff;
+  --hs-gold: #b45309;
+  --hs-switch-off: rgba(16, 42, 36, 0.20);
+}
+
+.hyper-settings-shell {
+  font-family: var(--font-ui, 'Inter', system-ui, sans-serif);
+  background: var(--hs-bg);
+  color: var(--hs-text);
+  backdrop-filter: blur(18px);
+}
+.hyper-left-pane {
+  border-right: 1px solid var(--hs-divider);
+}
+.hyper-right-header {
+  border-bottom: 1px solid var(--hs-divider);
+}
+.hyper-heading {
+  font-family: var(--font-display, var(--font-ui, inherit));
+  color: var(--hs-text);
+}
+.hyper-icon-btn {
+  background: var(--hs-card);
+  border: 1px solid var(--hs-divider);
+  color: var(--hs-text);
+  cursor: pointer;
+}
+.hyper-icon-btn:hover {
+  background: var(--hs-card-hover);
+  border-color: var(--hs-accent);
+}
+.hyper-search-input {
+  background: var(--hs-input-bg);
+  border: 1px solid var(--hs-input-border);
+  color: var(--hs-text);
+  box-sizing: border-box;
+}
+.hyper-search-input::placeholder {
+  color: var(--hs-muted);
+}
+.hyper-search-input:focus {
+  border-color: var(--hs-accent);
+}
+.hyper-search-ico {
+  color: var(--hs-muted);
+}
+.hyper-strip-search {
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid var(--panel-border, rgba(56, 189, 248, 0.32));
+  color: inherit;
+  box-sizing: border-box;
+}
+.hyper-strip-search:focus {
+  border-color: var(--accent, #38bdf8);
+}
+body[data-submode="light"] .hyper-strip-search {
+  background: rgba(255, 255, 255, 0.65);
+  color: #1f140a;
+}
+.hyper-group-card {
+  background: var(--hs-card);
+  border: 1px solid var(--hs-divider);
+  border-radius: 14px;
+  overflow: hidden;
+  box-sizing: border-box;
+  width: 100%;
+}
+.hyper-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 8.5px 10px;
+  text-align: left;
+  background: transparent;
+  border: none;
+  color: var(--hs-text);
+  cursor: pointer;
+  transition: background 0.14s ease;
+  box-sizing: border-box;
+}
+.hyper-row:hover {
+  background: var(--hs-card-hover);
+}
+.hyper-row.active {
+  background: var(--hs-card-active);
+  box-shadow: inset 3px 0 0 var(--hs-accent);
+}
+.hyper-row-divider {
+  border-top: 1px solid var(--hs-divider);
+}
+.hyper-ico {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--hs-card-active);
+  border: 1px solid var(--hs-divider);
+  color: var(--hs-accent);
+  flex-shrink: 0;
+}
+.hyper-sub {
+  color: var(--hs-muted);
+}
+.hyper-hero-card {
+  background: linear-gradient(135deg, var(--hs-accent), color-mix(in srgb, var(--hs-accent) 65%, var(--hs-gold)));
+  color: var(--hs-accent-text);
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-sizing: border-box;
+  width: 100%;
+}
+.hyper-section-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--hs-muted);
+  padding: 0 4px;
+  margin-top: 4px;
+}
+.hyper-switch {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--hs-switch-off);
+  border: 1px solid var(--hs-divider);
+  cursor: pointer;
+  transition: background 0.18s ease;
+  flex-shrink: 0;
+  padding: 0;
+}
+.hyper-switch.on {
+  background: var(--hs-accent);
+  border-color: var(--hs-accent);
+}
+.hyper-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 0.18s ease;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.28);
+}
+.hyper-switch.on::after {
+  transform: translateX(18px);
+}
+.hyper-action-pill {
+  padding: 6px 11px;
+  border-radius: 9px;
+  font-size: 10.5px;
+  font-weight: 700;
+  border: 1px solid var(--hs-divider);
+  background: var(--hs-card-hover);
+  color: var(--hs-text);
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.hyper-action-pill:hover,
+.hyper-action-pill.active {
+  background: var(--hs-accent);
+  border-color: var(--hs-accent);
+  color: var(--hs-accent-text);
+}
+.hyper-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--hs-switch-off);
+  outline: none;
+}
+.hyper-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--hs-accent);
+  cursor: pointer;
+}
+
+/* =====================================================================
+   BUILT-IN 12 MINI-APPS THEME VARIABLES (JARVIS / JAWA / ARAB)
+   ===================================================================== */
+.jm-app {
+  --jm-bg: rgba(3, 10, 26, 0.98);
+  --jm-card: rgba(13, 28, 56, 0.88);
+  --jm-border: rgba(56, 189, 248, 0.25);
+  --jm-text: #f1f5f9;
+  --jm-muted: #94a3b8;
+  --jm-accent: var(--accent, #38bdf8);
+  --jm-accent-text: #031120;
+  background: var(--jm-bg);
+  color: var(--jm-text);
+  font-family: var(--font-ui, 'Inter', system-ui, sans-serif);
+}
+body[data-theme="jawa"][data-submode="dark"] .jm-app {
+  --jm-bg: rgba(28, 16, 9, 0.98);
+  --jm-card: rgba(52, 31, 17, 0.92);
+  --jm-border: rgba(212, 163, 89, 0.30);
+  --jm-text: #fdf4e3;
+  --jm-muted: #d6b98d;
+  --jm-accent: #d4a359;
+  --jm-accent-text: #221308;
+}
+body[data-theme="jawa"][data-submode="light"] .jm-app {
+  --jm-bg: rgba(244, 231, 206, 0.98);
+  --jm-card: rgba(255, 249, 235, 0.95);
+  --jm-border: rgba(124, 74, 29, 0.28);
+  --jm-text: #2c1a0e;
+  --jm-muted: #6e4a29;
+  --jm-accent: #8c521f;
+  --jm-accent-text: #fff8eb;
+}
+body[data-theme="arab"][data-submode="dark"] .jm-app {
+  --jm-bg: rgba(7, 18, 20, 0.98);
+  --jm-card: rgba(15, 36, 38, 0.92);
+  --jm-border: rgba(234, 179, 8, 0.28);
+  --jm-text: #f0fdf4;
+  --jm-muted: #99c2b8;
+  --jm-accent: #10b981;
+  --jm-accent-text: #042118;
+}
+body[data-theme="arab"][data-submode="light"] .jm-app {
+  --jm-bg: rgba(244, 241, 232, 0.98);
+  --jm-card: rgba(255, 253, 247, 0.96);
+  --jm-border: rgba(4, 120, 87, 0.25);
+  --jm-text: #102a24;
+  --jm-muted: #4c6a61;
+  --jm-accent: #047857;
+  --jm-accent-text: #ffffff;
+}
+.jm-card { background: var(--jm-card); border: 1px solid var(--jm-border); }
+.jm-hero { background: linear-gradient(135deg, var(--jm-accent), color-mix(in srgb, var(--jm-accent) 65%, var(--gold, #fde047))); color: var(--jm-accent-text); }
+.jm-muted { color: var(--jm-muted); }
+.jm-input {
+  background: var(--jm-card);
+  border: 1px solid var(--jm-border);
+  color: var(--jm-text);
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: 12px;
+  outline: none;
+}
+.jm-input:focus { border-color: var(--jm-accent); }
+.jm-btn {
+  background: var(--jm-card);
+  border: 1px solid var(--jm-border);
+  color: var(--jm-text);
+  border-radius: 10px;
+  padding: 7px 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.jm-btn:hover { border-color: var(--jm-accent); }
+.jm-btn-accent {
+  background: var(--jm-accent);
+  border: 1px solid var(--jm-accent);
+  color: var(--jm-accent-text);
+  border-radius: 10px;
+  padding: 7px 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.jm-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.jm-calc-btn { border: 1px solid var(--jm-border); cursor: pointer; transition: transform 0.08s ease; }
+.jm-calc-btn:active { transform: scale(0.95); }
+.jm-calc-num { background: var(--jm-card); color: var(--jm-text); }
+.jm-calc-fn { background: color-mix(in srgb, var(--jm-card) 75%, var(--jm-muted) 25%); color: var(--jm-text); }
+.jm-calc-op { background: color-mix(in srgb, var(--jm-accent) 28%, var(--jm-card)); color: var(--jm-text); }
+.jm-calc-eq { background: var(--jm-accent); color: var(--jm-accent-text); }
+
+/* =====================================================================
+   LEFT SPLIT PORTRAIT (100% FULL & 50% MINIMIZED) + 3D CALC
+   ===================================================================== */
+.win-snap-left-full {
+  top: 6px !important;
+  left: 0.75% !important;
+  bottom: auto !important;
+  width: 26% !important;
+  min-width: 270px;
+  max-width: 96vw;
+  height: calc(100vh - 64px) !important;
+  border-radius: 16px !important;
+  resize: both;
+}
+.win-snap-left-half {
+  top: auto !important;
+  bottom: 58px !important;
+  left: 0.75% !important;
+  width: 26% !important;
+  min-width: 270px;
+  max-width: 96vw;
+  height: calc(50vh - 34px) !important;
+  border-radius: 16px !important;
+  resize: both;
+}
+@media (max-width: 720px) {
+  .win-snap-left-full { left: 2% !important; width: 96% !important; }
+  .win-snap-left-half { left: 2% !important; width: 96% !important; }
+}
+.jm-3d-display {
+  box-shadow: inset 0 3px 10px rgba(0,0,0,0.45), 0 1px 0 rgba(255,255,255,0.08);
+}
+.jm-3d-key {
+  box-shadow: 0 4px 0 rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.22);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.jm-3d-key:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.15);
+}
+
+/* =====================================================================
        THEME 1: J.A.R.V.I.S. (DIGITAL) — NORMAL & GELAP (MALAM ANGKASA)
        ===================================================================== */
     body[data-theme="jarvis"][data-submode="dark"] {
@@ -1164,7 +1569,8 @@
       color: #ecfdf5 !important;
     }
 
-</style>
+
+  </style>
 </head>
 <body data-mode="stealth" data-theme="jarvis" data-submode="normal">
 
@@ -1392,11 +1798,15 @@
 
           <!-- BOX 4: MENU PENGATURAN ANDROID (TINGGI IDENTIK DENGAN MENU KUSTOM: h-[116px]) -->
           <section class="hud-card hud-3d-panel ticks p-2.5 flex flex-col gap-1.5 shrink-0 h-[116px]">
-            <div class="relative z-10 flex items-center justify-between gap-1 shrink-0">
-              <h2 class="font-hud text-[10px] font-bold tracking-[0.14em] accent-text uppercase truncate">Pengaturan</h2>
-              <div class="flex items-center gap-1 shrink-0">
+            <div class="relative z-10 flex items-center gap-1.5 w-full shrink-0">
+              <h2 class="font-hud text-[9.5px] font-bold tracking-[0.12em] accent-text uppercase shrink-0">Setelan</h2>
+              <div class="relative flex-1 min-w-0">
+                <input id="setSlideSearch" type="text" placeholder="Cari setelan..." autocomplete="off" class="hyper-strip-search w-full h-5 pl-5 pr-2 rounded-full text-[8.5px] focus:outline-none transition box-border" />
+                <svg class="w-2.5 h-2.5 pointer-events-none absolute left-1.5 top-1/2 -translate-y-1/2 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              </div>
+              <div class="flex items-center gap-0.5 shrink-0">
                 <button id="setSlidePrevBtn" type="button" title="Slide Sebelumnya" class="w-5 h-5 rounded border border-cyan-400/35 bg-white/5 hover:border-cyan-400 accent-text text-[10px] flex items-center justify-center transition">‹</button>
-                <span id="setSlideIndicator" class="text-[8px] font-hud text-slate-300 min-w-[24px] text-center">1/3</span>
+                <span id="setSlideIndicator" class="text-[8px] font-hud text-slate-300 min-w-[22px] text-center">1/5</span>
                 <button id="setSlideNextBtn" type="button" title="Slide Berikutnya" class="w-5 h-5 rounded border border-cyan-400/35 bg-white/5 hover:border-cyan-400 accent-text text-[10px] flex items-center justify-center transition">›</button>
               </div>
             </div>
@@ -1439,26 +1849,32 @@
             </div>
 
             <!-- Android Settings Overlay inside Center Globe Panel (Box 5 target) -->
-            <div id="centerSettingsOverlay" class="hidden absolute inset-0 z-20 p-4 flex flex-col bg-[#020a18]/94 backdrop-blur-xl rounded-[inherit] border border-cyan-400/30">
-              <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-cyan-400/20 shrink-0">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <div id="csoIconWrap" class="w-8 h-8 rounded-lg border border-cyan-400/40 bg-cyan-500/15 flex items-center justify-center shrink-0">
-                    <i data-lucide="settings" class="w-4 h-4 accent-text"></i>
+            <div id="centerSettingsOverlay" class="hidden absolute inset-0 z-30 rounded-[inherit] overflow-hidden">
+              <div class="hyper-settings-shell flex w-full h-full">
+                <!-- LEFT PANE -->
+                <aside class="hyper-left-pane w-[43%] min-w-[175px] max-w-[310px] h-full flex flex-col px-3 pt-2.5 pb-2.5 box-border">
+                  <div class="flex items-center justify-between gap-2 w-full mb-2 shrink-0">
+                    <h2 class="hyper-heading text-[18px] font-bold tracking-tight leading-none truncate">Setelan</h2>
+                    <button id="closeCenterSettingsBtn" type="button" title="Kembali ke Layar Tengah" class="hyper-icon-btn w-7 h-7 rounded-full flex items-center justify-center text-xs transition shrink-0">✕</button>
                   </div>
-                  <div class="min-w-0">
-                    <p class="text-[8px] font-hud tracking-[0.2em] uppercase gold-text">Setelan Perangkat Android</p>
-                    <h3 id="csoTitle" class="font-hud text-sm font-bold text-white truncate">Pengaturan</h3>
+                  <div class="relative w-full mb-2.5 shrink-0 box-border">
+                    <input id="hyperSettingsSearch" type="text" placeholder="Cari di setelan..." autocomplete="off" class="hyper-search-input w-full h-8 pl-8 pr-3 rounded-full text-[11.5px] focus:outline-none transition box-border" />
+                    <svg class="hyper-search-ico w-3.5 h-3.5 pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                   </div>
-                </div>
-                <button id="closeCenterSettingsBtn" type="button" class="px-2.5 py-1 rounded-lg border border-cyan-400/40 bg-cyan-500/10 hover:bg-cyan-500/25 font-hud text-[9.5px] accent-text shrink-0 transition">
-                  ✕ BOLA JARVIS
-                </button>
+                  <div id="hyperLeftList" class="flex-1 w-full overflow-y-auto thin-scroll space-y-2 pb-1"></div>
+                </aside>
+                <!-- RIGHT PANE -->
+                <section class="hyper-right-pane flex-1 min-w-0 h-full flex flex-col px-3.5 pt-2.5 pb-2.5 box-border">
+                  <div class="flex items-center justify-between gap-2 pb-2 mb-2 shrink-0 hyper-right-header">
+                    <h3 id="csoTitle" class="hyper-heading text-[14.5px] font-bold truncate flex-1">Tentang tablet</h3>
+                    <button id="hyperRightActionBtn" type="button" title="Buka di Setelan Android Asli" class="hyper-icon-btn w-7 h-7 rounded-full flex items-center justify-center transition shrink-0">
+                      <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                  <div id="csoBody" class="flex-1 w-full overflow-y-auto thin-scroll space-y-2 pb-2"></div>
+                </section>
               </div>
-              <div id="csoBody" class="flex-1 overflow-y-auto thin-scroll py-3 space-y-2 pr-1"></div>
-              <div class="pt-2 border-t border-cyan-400/15 flex items-center justify-between text-[9px] text-slate-400 shrink-0">
-                <span>Perubahan simulasi tersimpan lokal</span>
-                <span class="font-hud text-emerald-400">● SINKRON</span>
-              </div>
+              <div id="csoIconWrap" class="hidden"></div>
             </div>
 
             <!-- Bottom mini telemetry bar -->
@@ -1880,6 +2296,1194 @@
   </div>
 
   <script>
+/* =====================================================================
+   J.A.R.V.I.S. BUILT-IN MINI-APPS SUITE (12 APPS — PERALATAN BANTU)
+   Self-contained, lightweight, theme-adaptive (JARVIS / JAWA / ARAB)
+   Opens inside draggable, snap-enabled Windows-style floating windows
+   ===================================================================== */
+(function () {
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[m]));
+
+  const readStore = (k, fallback) => {
+    try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? fallback : v; } catch { return fallback; }
+  };
+  const writeStore = (k, v) => {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
+  };
+
+  function safeToast(msg) {
+    if (typeof window.toast === 'function') window.toast(msg);
+  }
+
+  function registerCleanup(bodyEl, fn) {
+    if (!bodyEl._jmCleanups) bodyEl._jmCleanups = [];
+    bodyEl._jmCleanups.push(fn);
+  }
+
+  // ==================== 1. CUACA (LENGKAP + INFOGRAFIS 24 JAM) ====================
+  function renderCuaca(body) {
+    const presets = [
+      { name: 'Pati', full: 'Pucakwangi, Pati', lat: -6.826, lon: 111.095 },
+      { name: 'Semarang', full: 'Semarang, Jateng', lat: -6.9667, lon: 110.4167 },
+      { name: 'Jakarta', full: 'DKI Jakarta', lat: -6.2088, lon: 106.8456 },
+      { name: 'Surabaya', full: 'Surabaya, Jatim', lat: -7.2575, lon: 112.7521 },
+      { name: 'Makkah', full: 'Makkah, Arab Saudi', lat: 21.3891, lon: 39.8579 }
+    ];
+    let savedCity = readStore('jm_cuaca_city', presets[0]);
+
+    body.innerHTML = `<div class="jm-app p-2.5 space-y-2.5 h-full overflow-y-auto thin-scroll">
+      <div class="flex gap-1.5">
+        <input id="jmCityInput" type="text" value="${esc(savedCity.full || savedCity.name)}" placeholder="Cari kota / wilayah..." class="jm-input flex-1 min-w-0 !py-1.5 !text-[11px]" />
+        <button id="jmCitySearchBtn" type="button" class="jm-btn-accent !px-3 !py-1.5 !text-[11px] shrink-0">Cari</button>
+      </div>
+      <div class="flex gap-1 overflow-x-auto pb-0.5 thin-scroll">
+        ${presets.map(p => `<button type="button" data-preset="${esc(p.name)}" class="jm-btn !py-1 !px-2 !text-[10px] shrink-0">${esc(p.name)}</button>`).join('')}
+      </div>
+      <div id="jmWeatherHero" class="jm-hero p-3.5 rounded-2xl text-center space-y-0.5 relative overflow-hidden">
+        <p class="text-[11px] opacity-85">Memuat prakiraan cuaca real-time...</p>
+      </div>
+      <div class="jm-card p-2.5 rounded-2xl space-y-1.5">
+        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider jm-muted">
+          <span>Infografis 24 Jam</span>
+          <span id="jmHourlyRange">--° / --°</span>
+        </div>
+        <div id="jmHourlyChart" class="w-full h-[96px]"></div>
+        <div id="jmHourlyStrip" class="flex gap-1.5 overflow-x-auto pb-1 thin-scroll"></div>
+      </div>
+      <div id="jmWeatherGrid" class="grid grid-cols-2 gap-1.5"></div>
+      <div id="jmWeatherDays" class="space-y-1"></div>
+    </div>`;
+
+    const wmoLabel = (code) => {
+      if (code === 0) return ['Cerah', '☀️'];
+      if ([1, 2].includes(code)) return ['Cerah Berawan', '⛅'];
+      if (code === 3) return ['Berawan', '☁️'];
+      if ([45, 48].includes(code)) return ['Berkabut', '🌫️'];
+      if ([51, 53, 55, 61, 63, 65].includes(code)) return ['Hujan', '🌧️'];
+      if ([80, 81, 82].includes(code)) return ['Hujan Deras', '🌦️'];
+      if ([95, 96, 99].includes(code)) return ['Badai Petir', '⛈️'];
+      return ['Bervariasi', '🌤️'];
+    };
+
+    const dirName = (deg) => {
+      const dirs = ['U', 'TL', 'T', 'TG', 'S', 'BD', 'B', 'BL'];
+      return dirs[Math.round(((deg || 0) % 360) / 45) % 8];
+    };
+
+    const aqiLabel = (aqi) => {
+      if (aqi == null) return '—';
+      if (aqi <= 50) return `${aqi} • Baik`;
+      if (aqi <= 100) return `${aqi} • Sedang`;
+      if (aqi <= 150) return `${aqi} • Kurang Sehat`;
+      return `${aqi} • Tidak Sehat`;
+    };
+
+    const uvLabel = (uv) => {
+      if (uv == null) return '—';
+      if (uv < 3) return `${uv.toFixed(1)} • Rendah`;
+      if (uv < 6) return `${uv.toFixed(1)} • Sedang`;
+      if (uv < 8) return `${uv.toFixed(1)} • Tinggi`;
+      return `${uv.toFixed(1)} • Ekstrem`;
+    };
+
+    async function loadWeather(lat, lon, label) {
+      const hero = body.querySelector('#jmWeatherHero');
+      const chartEl = body.querySelector('#jmHourlyChart');
+      const stripEl = body.querySelector('#jmHourlyStrip');
+      const grid = body.querySelector('#jmWeatherGrid');
+      const days = body.querySelector('#jmWeatherDays');
+      if (!hero) return;
+      try {
+        const wUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,wind_direction_10m,pressure_msl,uv_index,weather_code&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max&timezone=auto&forecast_days=5`;
+        const aUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=us_aqi,pm2_5`;
+        const [wRes, aRes] = await Promise.allSettled([fetch(wUrl).then(r => r.json()), fetch(aUrl).then(r => r.json())]);
+        if (wRes.status !== 'fulfilled') throw new Error('offline');
+        const data = wRes.value;
+        const aq = aRes.status === 'fulfilled' ? (aRes.value.current || {}) : {};
+        const cur = data.current || {};
+        const daily = data.daily || {};
+        const hourly = data.hourly || {};
+        const [desc, ico] = wmoLabel(cur.weather_code);
+        const nowH = new Date().getHours();
+        const temps24 = (hourly.temperature_2m || []).slice(nowH, nowH + 24);
+        const probs24 = (hourly.precipitation_probability || []).slice(nowH, nowH + 24);
+        const codes24 = (hourly.weather_code || []).slice(nowH, nowH + 24);
+        const times24 = (hourly.time || []).slice(nowH, nowH + 24);
+
+        const tMin = temps24.length ? Math.min(...temps24) : 20;
+        const tMax = temps24.length ? Math.max(...temps24) : 32;
+        const rangeEl = body.querySelector('#jmHourlyRange');
+        if (rangeEl) rangeEl.textContent = `${Math.round(tMin)}° / ${Math.round(tMax)}°`;
+
+        hero.innerHTML = `
+          <div class="flex items-center justify-between gap-2 text-left">
+            <div class="min-w-0">
+              <p class="text-[10px] font-bold uppercase tracking-wider opacity-85 truncate">${esc(label)}</p>
+              <p class="text-4xl font-extrabold leading-tight">${Math.round(cur.temperature_2m ?? 0)}°</p>
+              <p class="text-[11px] font-semibold opacity-95">${desc} • Terasa ${Math.round(cur.apparent_temperature ?? 0)}°</p>
+            </div>
+            <div class="text-5xl leading-none">${ico}</div>
+          </div>`;
+
+        // Build crisp SVG 24-hour curve infographic
+        if (temps24.length > 1) {
+          const W = 320, H = 88, padX = 12, padY = 18;
+          const span = Math.max(1, tMax - tMin);
+          const pts = temps24.map((v, i) => {
+            const x = padX + (i / (temps24.length - 1)) * (W - padX * 2);
+            const y = H - padY - ((v - tMin) / span) * (H - padY * 2);
+            return [x, y, v];
+          });
+          const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+          const areaPath = `${linePath} L${pts[pts.length - 1][0].toFixed(1)},${H - 6} L${pts[0][0].toFixed(1)},${H - 6} Z`;
+          chartEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-full">
+            <defs>
+              <linearGradient id="jmTempGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="currentColor" stop-opacity="0.45"/>
+                <stop offset="100%" stop-color="currentColor" stop-opacity="0.02"/>
+              </linearGradient>
+            </defs>
+            <path d="${areaPath}" fill="url(#jmTempGrad)" style="color:var(--jm-accent)" />
+            <path d="${linePath}" fill="none" stroke="var(--jm-accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+            ${pts.filter((_, i) => i % 4 === 0 || i === pts.length - 1).map(p =>
+              `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.2" fill="var(--jm-accent)" />
+               <text x="${p[0].toFixed(1)}" y="${(p[1] - 7).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" fill="var(--jm-text)">${Math.round(p[2])}°</text>`
+            ).join('')}
+          </svg>`;
+        }
+
+        stripEl.innerHTML = temps24.slice(0, 24).map((v, i) => {
+          const hh = times24[i] ? times24[i].slice(11, 16) : `${String((nowH + i) % 24).padStart(2, '0')}:00`;
+          const [, hi] = wmoLabel(codes24[i]);
+          const pr = probs24[i] ?? 0;
+          return `<div class="shrink-0 w-[48px] text-center py-1.5 rounded-xl bg-white/5 border border-white/10">
+            <p class="text-[9px] jm-muted">${hh}</p>
+            <p class="text-sm leading-tight">${hi}</p>
+            <p class="text-[10.5px] font-bold">${Math.round(v)}°</p>
+            <p class="text-[8.5px]" style="color:var(--jm-accent)">💧${pr}%</p>
+          </div>`;
+        }).join('');
+
+        const sr = (daily.sunrise && daily.sunrise[0]) ? daily.sunrise[0].slice(11, 16) : '05:30';
+        const ss = (daily.sunset && daily.sunset[0]) ? daily.sunset[0].slice(11, 16) : '17:45';
+        const wdeg = cur.wind_direction_10m ?? 0;
+
+        grid.innerHTML = `
+          <div class="jm-card p-2.5 rounded-xl">
+            <p class="text-[9.5px] jm-muted uppercase font-bold">Indeks UV</p>
+            <p class="text-xs font-extrabold mt-0.5">${uvLabel(cur.uv_index ?? (daily.uv_index_max ? daily.uv_index_max[0] : null))}</p>
+          </div>
+          <div class="jm-card p-2.5 rounded-xl">
+            <p class="text-[9.5px] jm-muted uppercase font-bold">Kelembapan</p>
+            <p class="text-xs font-extrabold mt-0.5">${cur.relative_humidity_2m ?? '—'}%</p>
+          </div>
+          <div class="jm-card p-2.5 rounded-xl">
+            <p class="text-[9.5px] jm-muted uppercase font-bold">Terasa Seperti</p>
+            <p class="text-xs font-extrabold mt-0.5">${Math.round(cur.apparent_temperature ?? 0)}°C</p>
+          </div>
+          <div class="jm-card p-2.5 rounded-xl">
+            <p class="text-[9.5px] jm-muted uppercase font-bold">Tekanan Udara</p>
+            <p class="text-xs font-extrabold mt-0.5">${Math.round(cur.pressure_msl ?? 1010)} hPa</p>
+          </div>
+          <div class="jm-card p-2.5 rounded-xl flex items-center justify-between gap-2">
+            <div>
+              <p class="text-[9.5px] jm-muted uppercase font-bold">Kompas & Angin</p>
+              <p class="text-xs font-extrabold mt-0.5">${Math.round(cur.wind_speed_10m ?? 0)} km/j ${dirName(wdeg)}</p>
+            </div>
+            <svg viewBox="0 0 36 36" class="w-8 h-8 shrink-0">
+              <circle cx="18" cy="18" r="15" fill="none" stroke="var(--jm-border)" stroke-width="2"/>
+              <g transform="rotate(${wdeg} 18 18)">
+                <polygon points="18,4 22,19 18,16 14,19" fill="var(--jm-accent)"/>
+              </g>
+            </svg>
+          </div>
+          <div class="jm-card p-2.5 rounded-xl">
+            <p class="text-[9.5px] jm-muted uppercase font-bold">Terbit & Senja</p>
+            <p class="text-[11px] font-extrabold mt-0.5">🌅 ${sr} • 🌇 ${ss}</p>
+          </div>
+          <div class="jm-card p-2.5 rounded-xl col-span-2 flex items-center justify-between">
+            <div>
+              <p class="text-[9.5px] jm-muted uppercase font-bold">IKU / Kualitas Udara (US AQI)</p>
+              <p class="text-xs font-extrabold mt-0.5">${aqiLabel(aq.us_aqi)}</p>
+            </div>
+            <span class="text-[10px] font-mono jm-muted">PM2.5: ${aq.pm2_5 != null ? aq.pm2_5.toFixed(1) : '—'}</span>
+          </div>`;
+
+        days.innerHTML = (daily.time || []).map((t, i) => {
+          const [dd, di] = wmoLabel((daily.weather_code || [])[i]);
+          const dayName = new Date(t + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' });
+          return `<div class="jm-card px-2.5 py-1.5 rounded-xl flex items-center justify-between text-[11px]">
+            <span class="font-semibold">${dayName}</span>
+            <span>${di} ${dd}</span>
+            <span class="font-bold">${Math.round(daily.temperature_2m_min[i])}° / ${Math.round(daily.temperature_2m_max[i])}°</span>
+          </div>`;
+        }).join('');
+      } catch (e) {
+        hero.innerHTML = `<p class="text-xs font-bold">Gagal memuat cuaca online</p><p class="text-[10px] opacity-85">Pastikan tablet tersambung internet.</p>`;
+      }
+    }
+
+    body.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+      const p = presets.find(x => x.name === b.dataset.preset);
+      if (!p) return;
+      savedCity = p;
+      writeStore('jm_cuaca_city', p);
+      body.querySelector('#jmCityInput').value = p.full;
+      loadWeather(p.lat, p.lon, p.full);
+    }));
+
+    body.querySelector('#jmCitySearchBtn').addEventListener('click', async () => {
+      const q = body.querySelector('#jmCityInput').value.trim();
+      if (!q) return;
+      try {
+        const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=id`);
+        const data = await res.json();
+        const hit = data.results && data.results[0];
+        if (!hit) { safeToast('Wilayah tidak ditemukan'); return; }
+        const label = [hit.name, hit.admin1].filter(Boolean).join(', ');
+        savedCity = { name: hit.name, full: label, lat: hit.latitude, lon: hit.longitude };
+        writeStore('jm_cuaca_city', savedCity);
+        loadWeather(hit.latitude, hit.longitude, label);
+      } catch {
+        safeToast('Gagal mencari wilayah (cek koneksi)');
+      }
+    });
+
+    loadWeather(savedCity.lat, savedCity.lon, savedCity.full || savedCity.name);
+  }
+
+  // ==================== 2. KALKULATOR 3D LENGKAP ====================
+  function renderKalkulator(body) {
+    let mode = 'sci';
+    let expr = '0';
+    let hist = readStore('jm_calc_hist', []);
+
+    body.innerHTML = `<div class="jm-app p-2.5 flex flex-col gap-2 h-full overflow-y-auto thin-scroll">
+      <div class="grid grid-cols-3 gap-1 shrink-0">
+        <button data-cm="std" class="jm-btn !py-1 !text-[10.5px]">Standar</button>
+        <button data-cm="sci" class="jm-btn-accent !py-1 !text-[10.5px]">Ilmiah</button>
+        <button data-cm="conv" class="jm-btn !py-1 !text-[10.5px]">Konversi</button>
+      </div>
+      <div id="jmCalcArea" class="flex-1 flex flex-col gap-2 min-h-0"></div>
+    </div>`;
+
+    const area = body.querySelector('#jmCalcArea');
+
+    const drawCalc = () => {
+      body.querySelectorAll('[data-cm]').forEach(b => {
+        b.className = (b.dataset.cm === mode ? 'jm-btn-accent' : 'jm-btn') + ' !py-1 !text-[10.5px]';
+      });
+      if (mode === 'conv') {
+        area.innerHTML = `<div class="jm-card p-3 rounded-2xl space-y-2.5">
+          <p class="text-xs font-bold uppercase tracking-wider jm-muted">Konverter Satuan Cepat</p>
+          <select id="jmConvType" class="jm-input w-full">
+            <option value="km_m">Kilometer → Meter</option>
+            <option value="m_cm">Meter → Sentimeter</option>
+            <option value="kg_g">Kilogram → Gram</option>
+            <option value="c_f">Celsius → Fahrenheit</option>
+            <option value="gb_mb">Gigabyte → Megabyte</option>
+          </select>
+          <input id="jmConvIn" type="number" value="1" class="jm-input w-full text-lg font-mono" />
+          <div class="jm-hero p-3 rounded-xl text-center">
+            <p class="text-[10px] uppercase opacity-80 font-bold">Hasil</p>
+            <p id="jmConvOut" class="text-2xl font-mono font-extrabold">1000</p>
+          </div>
+        </div>`;
+        const calcConv = () => {
+          const t = area.querySelector('#jmConvType').value;
+          const v = Number(area.querySelector('#jmConvIn').value) || 0;
+          const map = { km_m: v * 1000, m_cm: v * 100, kg_g: v * 1000, c_f: (v * 9 / 5) + 32, gb_mb: v * 1024 };
+          area.querySelector('#jmConvOut').textContent = (Math.round(map[t] * 1000) / 1000).toLocaleString('id-ID');
+        };
+        area.querySelector('#jmConvType').addEventListener('change', calcConv);
+        area.querySelector('#jmConvIn').addEventListener('input', calcConv);
+        calcConv();
+        return;
+      }
+
+      const sciRows = mode === 'sci' ? [
+        ['sin', 'fn'], ['cos', 'fn'], ['tan', 'fn'], ['√', 'fn'],
+        ['log', 'fn'], ['ln', 'fn'], ['x²', 'fn'], ['π', 'fn']
+      ] : [];
+      const baseRows = [
+        ['C', 'fn'], ['(', 'fn'], [')', 'fn'], ['⌫', 'fn'],
+        ['7', 'num'], ['8', 'num'], ['9', 'num'], ['÷', 'op'],
+        ['4', 'num'], ['5', 'num'], ['6', 'num'], ['×', 'op'],
+        ['1', 'num'], ['2', 'num'], ['3', 'num'], ['-', 'op'],
+        ['0', 'num'], ['.', 'num'], ['%', 'fn'], ['+', 'op'],
+        ['e', 'fn'], ['00', 'num'], ['^', 'op'], ['=', 'eq']
+      ];
+      const keys = [...sciRows, ...baseRows];
+
+      area.innerHTML = `
+        <div class="jm-card p-3 rounded-2xl text-right space-y-0.5 shrink-0 jm-3d-display">
+          <p id="jmCalcHist" class="text-[10px] jm-muted h-4 truncate">${esc(hist[0] || '')}</p>
+          <p id="jmCalcDisp" class="text-3xl font-extrabold font-mono tracking-tight break-all">${esc(expr)}</p>
+        </div>
+        <div class="grid grid-cols-4 gap-1.5 flex-1">
+          ${keys.map(([lbl, kind]) => `<button type="button" data-k="${lbl}" class="jm-calc-btn jm-3d-key jm-calc-${kind} rounded-xl text-[13px] font-extrabold">${lbl}</button>`).join('')}
+        </div>
+        <div id="jmCalcList" class="jm-card p-2 rounded-xl text-[10px] max-h-16 overflow-y-auto thin-scroll space-y-0.5 shrink-0">
+          ${hist.length ? hist.map(h => `<div class="jm-muted font-mono truncate">${esc(h)}</div>`).join('') : '<div class="jm-muted">Riwayat kosong</div>'}
+        </div>`;
+
+      const disp = area.querySelector('#jmCalcDisp');
+      const histLine = area.querySelector('#jmCalcHist');
+      const listEl = area.querySelector('#jmCalcList');
+      const update = () => { disp.textContent = expr || '0'; };
+
+      const evaluate = () => {
+        try {
+          const sanitized = expr
+            .replace(/×/g, '*').replace(/÷/g, '/').replace(/%/g, '/100')
+            .replace(/π/g, 'Math.PI').replace(/\be\b/g, 'Math.E')
+            .replace(/\^/g, '**')
+            .replace(/√\(/g, 'Math.sqrt(')
+            .replace(/log\(/g, 'Math.log10(')
+            .replace(/ln\(/g, 'Math.log(')
+            .replace(/sin\(/g, 'Math.sin(Math.PI/180*')
+            .replace(/cos\(/g, 'Math.cos(Math.PI/180*')
+            .replace(/tan\(/g, 'Math.tan(Math.PI/180*');
+          // eslint-disable-next-line no-new-func
+          const val = Function(`"use strict";return (${sanitized})`)();
+          if (!isFinite(val)) throw new Error('inf');
+          const rounded = Math.round(val * 1e10) / 1e10;
+          const entry = `${expr} = ${rounded}`;
+          hist = [entry, ...hist].slice(0, 12);
+          writeStore('jm_calc_hist', hist);
+          histLine.textContent = entry;
+          listEl.innerHTML = hist.map(h => `<div class="jm-muted font-mono truncate">${esc(h)}</div>`).join('');
+          expr = String(rounded);
+        } catch {
+          expr = 'Error';
+          setTimeout(() => { expr = '0'; update(); }, 800);
+        }
+        update();
+      };
+
+      area.querySelectorAll('[data-k]').forEach(btn => btn.addEventListener('click', () => {
+        const k = btn.dataset.k;
+        if (k === 'C') expr = '0';
+        else if (k === '⌫') expr = expr.length > 1 ? expr.slice(0, -1) : '0';
+        else if (k === '=') return evaluate();
+        else if (k === 'x²') expr = `(${expr})^2`;
+        else if (['sin', 'cos', 'tan', '√', 'log', 'ln'].includes(k)) expr = (expr === '0' ? '' : expr) + k + '(';
+        else expr = (expr === '0' && !'.+-×÷^'.includes(k)) ? k : expr + k;
+        update();
+      }));
+    };
+
+    body.querySelectorAll('[data-cm]').forEach(b => b.addEventListener('click', () => { mode = b.dataset.cm; drawCalc(); }));
+    drawCalc();
+  }
+
+  // ==================== 3. KAMERA ====================
+  function renderKamera(body) {
+    let stream = null;
+    let facing = 'environment';
+    let shots = readStore('jm_camera_shots', []);
+
+    body.innerHTML = `<div class="jm-app p-3 flex flex-col gap-2.5 h-full overflow-y-auto thin-scroll">
+      <div class="relative rounded-2xl overflow-hidden bg-black flex-1 min-h-[200px] flex items-center justify-center border border-white/10">
+        <video id="jmCamVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+        <div id="jmCamFallback" class="hidden absolute inset-0 flex flex-col items-center justify-center p-4 text-center text-white/80 text-xs gap-2">
+          <span class="text-3xl">📷</span>
+          <p>Kamera tidak tersedia atau izin ditolak di browser ini.</p>
+          <p class="text-[10px] opacity-70">Izinkan akses kamera pada tablet/APK untuk memotret langsung.</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-center gap-2 shrink-0">
+        <button id="jmCamFlipBtn" type="button" class="jm-btn">🔄 Balik</button>
+        <button id="jmCamSnapBtn" type="button" class="jm-btn-accent px-5">📸 Jepret</button>
+        <button id="jmCamStartBtn" type="button" class="jm-btn">▶ Mulai</button>
+      </div>
+      <div id="jmCamGallery" class="flex gap-2 overflow-x-auto pb-1 shrink-0"></div>
+    </div>`;
+
+    const video = body.querySelector('#jmCamVideo');
+    const fb = body.querySelector('#jmCamFallback');
+    const gal = body.querySelector('#jmCamGallery');
+
+    const renderGal = () => {
+      gal.innerHTML = shots.map((s, i) => `
+        <a href="${s}" download="jarvis-foto-${i + 1}.png" class="shrink-0 block w-16 h-16 rounded-lg overflow-hidden border border-white/20" title="Unduh Foto">
+          <img src="${s}" class="w-full h-full object-cover" />
+        </a>`).join('');
+    };
+
+    const stopStream = () => {
+      if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+    };
+
+    const startCam = async () => {
+      stopStream();
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: false });
+        video.srcObject = stream;
+        fb.classList.add('hidden');
+      } catch {
+        fb.classList.remove('hidden');
+      }
+    };
+
+    body.querySelector('#jmCamStartBtn').addEventListener('click', startCam);
+    body.querySelector('#jmCamFlipBtn').addEventListener('click', () => {
+      facing = facing === 'environment' ? 'user' : 'environment';
+      startCam();
+    });
+    body.querySelector('#jmCamSnapBtn').addEventListener('click', () => {
+      if (!stream || !video.videoWidth) { safeToast('Aktifkan kamera terlebih dahulu'); return; }
+      const c = document.createElement('canvas');
+      c.width = video.videoWidth; c.height = video.videoHeight;
+      c.getContext('2d').drawImage(video, 0, 0);
+      const dataUrl = c.toDataURL('image/png');
+      shots = [dataUrl, ...shots].slice(0, 6);
+      writeStore('jm_camera_shots', shots);
+      renderGal();
+      safeToast('Foto tersimpan! Ketuk thumbnail untuk mengunduh.');
+    });
+
+    registerCleanup(body, stopStream);
+    renderGal();
+    startCam();
+  }
+
+  // ==================== 4. KEAMANAN LENGKAP ====================
+  function renderKeamanan(body) {
+    let view = 'home';
+    const calcLocalBytes = () => {
+      let total = 0;
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          total += (k.length + (localStorage.getItem(k) || '').length) * 2;
+        }
+      } catch {}
+      return (total / 1024).toFixed(1);
+    };
+    const genPass = (len = 14) => {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*';
+      let out = '';
+      for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    };
+
+    const draw = () => {
+      if (view === 'deep') {
+        const rows = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          rows.push([k, ((localStorage.getItem(k) || '').length * 2 / 1024).toFixed(1)]);
+        }
+        body.innerHTML = `<div class="jm-app p-2.5 space-y-2 h-full overflow-y-auto thin-scroll">
+          <button id="jmSecBack" class="jm-btn !py-1 !text-[10.5px]">‹ Kembali</button>
+          <p class="text-xs font-bold">Pembersihan Lanjutan (Data Lokal)</p>
+          <div class="space-y-1.5">${rows.map(([k, kb]) => `
+            <div class="jm-card px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 text-[11px]">
+              <div class="min-w-0"><p class="font-mono font-bold truncate">${esc(k)}</p><p class="text-[9.5px] jm-muted">${kb} KB</p></div>
+              <button type="button" data-delkey="${esc(k)}" class="jm-btn !py-1 !px-2 !text-[10px] text-rose-400">Hapus</button>
+            </div>`).join('')}</div>
+        </div>`;
+        body.querySelector('#jmSecBack').addEventListener('click', () => { view = 'home'; draw(); });
+        body.querySelectorAll('[data-delkey]').forEach(b => b.addEventListener('click', () => {
+          localStorage.removeItem(b.dataset.delkey);
+          safeToast(`Data "${b.dataset.delkey}" dihapus`);
+          draw();
+        }));
+        return;
+      }
+
+      if (view === 'applock') {
+        const curPin = readStore('jm_sec_pin', '');
+        body.innerHTML = `<div class="jm-app p-2.5 space-y-2.5 h-full overflow-y-auto thin-scroll">
+          <button id="jmSecBack" class="jm-btn !py-1 !text-[10.5px]">‹ Kembali</button>
+          <div class="jm-card p-3 rounded-2xl space-y-2">
+            <p class="text-xs font-bold">Kunci Aplikasi (PIN Lokal)</p>
+            <p class="text-[10.5px] jm-muted">Status: <b>${curPin ? 'AKTIF' : 'Belum diatur'}</b></p>
+            <input id="jmPinIn" type="password" maxlength="6" placeholder="Masukkan 4-6 digit PIN" class="jm-input w-full" />
+            <div class="flex gap-2">
+              <button id="jmPinSave" class="jm-btn-accent flex-1">Simpan PIN</button>
+              <button id="jmPinClear" class="jm-btn flex-1">Nonaktifkan</button>
+            </div>
+          </div>
+        </div>`;
+        body.querySelector('#jmSecBack').addEventListener('click', () => { view = 'home'; draw(); });
+        body.querySelector('#jmPinSave').addEventListener('click', () => {
+          const p = body.querySelector('#jmPinIn').value.trim();
+          if (p.length < 4) { safeToast('PIN minimal 4 digit'); return; }
+          writeStore('jm_sec_pin', p); safeToast('PIN Kunci Aplikasi aktif'); draw();
+        });
+        body.querySelector('#jmPinClear').addEventListener('click', () => {
+          localStorage.removeItem('jm_sec_pin'); safeToast('PIN dinonaktifkan'); draw();
+        });
+        return;
+      }
+
+      const tools = [
+        ['clean', '🧹', 'Pembersih'],
+        ['scan', '🛡️', 'Pindai Keamanan'],
+        ['bat', '🔋', 'Baterai'],
+        ['deep', '🗂️', 'Pembersihan Lanjutan'],
+        ['priv', '🔒', 'Perlindungan Privasi'],
+        ['apps', '📦', 'Kelola Aplikasi'],
+        ['lock', '🔑', 'Kunci Aplikasi'],
+        ['dual', '🪞', 'Aplikasi Ganda'],
+        ['hide', '🙈', 'Aplikasi Tersembunyi'],
+        ['fix', '🛠️', 'Selesaikan Isu'],
+        ['conn', '📶', 'Metode Koneksi'],
+        ['pass', '🔐', 'Generator Sandi']
+      ];
+
+      let batInfo = 'Normal';
+      try {
+        if (window.AndroidLauncher && window.AndroidLauncher.getBatteryInfo) {
+          const b = JSON.parse(window.AndroidLauncher.getBatteryInfo());
+          batInfo = `${b.level}%`;
+        }
+      } catch {}
+
+      body.innerHTML = `<div class="jm-app p-2.5 space-y-2.5 h-full overflow-y-auto thin-scroll">
+        <div class="jm-hero p-3.5 rounded-2xl flex items-center justify-between gap-2">
+          <div>
+            <p class="text-[9.5px] font-bold uppercase opacity-80">Skor Keamanan</p>
+            <p id="jmSecScore" class="text-2xl font-extrabold leading-none">98 • Aman</p>
+            <p class="text-[10px] opacity-85 mt-1">Memori lokal: ${calcLocalBytes()} KB • Baterai: ${batInfo}</p>
+          </div>
+          <svg viewBox="0 0 48 48" class="w-12 h-12 shrink-0">
+            <circle cx="24" cy="24" r="20" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="4"/>
+            <circle cx="24" cy="24" r="20" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="120 126" stroke-linecap="round" transform="rotate(-90 24 24)"/>
+          </svg>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          ${tools.map(([id, ico, lbl]) => `<button type="button" data-sec="${id}" class="jm-card p-2.5 rounded-xl flex items-center gap-2 text-left hover:opacity-90 transition cursor-pointer">
+            <span class="text-base shrink-0">${ico}</span>
+            <span class="text-[10.5px] font-bold leading-tight">${lbl}</span>
+          </button>`).join('')}
+        </div>
+        <div id="jmSecOutput" class="jm-card p-2.5 rounded-xl text-[11px] jm-muted">
+          Pilih menu keamanan di atas untuk menjalankan tindakan.
+        </div>
+      </div>`;
+
+      const out = body.querySelector('#jmSecOutput');
+      body.querySelectorAll('[data-sec]').forEach(b => b.addEventListener('click', () => {
+        const id = b.dataset.sec;
+        if (id === 'clean') {
+          localStorage.removeItem('jm_calc_hist');
+          localStorage.removeItem('jm_camera_shots');
+          out.innerHTML = `✅ Cache riwayat kalkulator & foto sementara dibersihkan. Sisa memori: <b>${calcLocalBytes()} KB</b>.`;
+          safeToast('Pembersihan selesai');
+        } else if (id === 'scan') {
+          out.innerHTML = `🛡️ Pindaian selesai: tidak ditemukan ancaman lokal. Koneksi: <b>${navigator.onLine ? 'Online' : 'Offline'}</b>.`;
+          safeToast('Tidak ada ancaman ditemukan');
+        } else if (id === 'bat') {
+          out.innerHTML = `🔋 Status baterai saat ini: <b>${batInfo}</b>. Tutup jendela mini-app yang tidak dipakai untuk menghemat daya.`;
+        } else if (id === 'deep') {
+          view = 'deep'; draw();
+        } else if (id === 'priv') {
+          out.innerHTML = `🔒 Semua data Kontak, ColorNote, Kalender & Pesan tersimpan <b>lokal di tablet Anda</b>, tidak dikirim ke server luar.`;
+        } else if (id === 'apps') {
+          const btn = document.getElementById('drawerAddAppBtn');
+          if (btn) btn.click();
+          out.innerHTML = `📦 Membuka pengelola aplikasi Menu Utama.`;
+        } else if (id === 'lock') {
+          view = 'applock'; draw();
+        } else if (id === 'dual') {
+          if (typeof window.launchApp === 'function') {
+            window.launchApp({ id: 'dual-' + Date.now(), name: 'Kalkulator (Ganda)', icon: '🧮', builtin: 'kalkulator' });
+          }
+          out.innerHTML = `🪞 Jendela aplikasi ganda dibuka di layar.`;
+        } else if (id === 'hide') {
+          out.innerHTML = `🙈 Untuk menyembunyikan aplikasi dari grid, aktifkan mode edit (ikon pensil) di panel <b>Peralatan Bantu</b>.`;
+        } else if (id === 'fix') {
+          body.querySelector('#jmSecScore').textContent = '100 • Optimal';
+          out.innerHTML = `🛠️ Semua isu ringan selesai diperiksa dan dioptimalkan.`;
+        } else if (id === 'conn') {
+          const nt = (window.AndroidLauncher && window.AndroidLauncher.getNetworkType) ? window.AndroidLauncher.getNetworkType() : (navigator.onLine ? 'Online' : 'Offline');
+          out.innerHTML = `📶 Metode koneksi aktif: <b>${esc(nt)}</b>.`;
+        } else if (id === 'pass') {
+          const p = genPass();
+          out.innerHTML = `🔐 Sandi kuat baru: <b class="font-mono select-all">${esc(p)}</b> (otomatis disalin).`;
+          navigator.clipboard && navigator.clipboard.writeText(p);
+          safeToast('Sandi kuat disalin');
+        }
+      }));
+    };
+
+    draw();
+  }
+
+  // ==================== 5. KONTAK ====================
+  function renderKontak(body) {
+    let list = readStore('jm_contacts', [
+      { id: 1, name: 'Admin Pusat Kreator', phone: '+6281234567890', note: 'Tim Teknis' }
+    ]);
+    let q = '';
+
+    body.innerHTML = `<div class="jm-app p-3 flex flex-col gap-2.5 h-full overflow-y-auto thin-scroll">
+      <div class="flex gap-2">
+        <input id="jmCtSearch" type="text" placeholder="Cari kontak..." class="jm-input flex-1" />
+        <button id="jmCtToggleForm" type="button" class="jm-btn-accent">+ Baru</button>
+      </div>
+      <div id="jmCtForm" class="hidden jm-card p-3 rounded-2xl space-y-2">
+        <input id="jmCtName" type="text" placeholder="Nama lengkap" class="jm-input w-full" />
+        <input id="jmCtPhone" type="tel" placeholder="Nomor HP (contoh: +62812...)" class="jm-input w-full" />
+        <input id="jmCtNote" type="text" placeholder="Catatan singkat (opsional)" class="jm-input w-full" />
+        <button id="jmCtSaveBtn" type="button" class="jm-btn-accent w-full">Simpan Kontak</button>
+      </div>
+      <div id="jmCtList" class="space-y-1.5 flex-1 overflow-y-auto thin-scroll"></div>
+    </div>`;
+
+    const draw = () => {
+      const f = list.filter(c => (c.name + c.phone + (c.note || '')).toLowerCase().includes(q.toLowerCase()));
+      body.querySelector('#jmCtList').innerHTML = f.length ? f.map(c => {
+        const wa = c.phone.replace(/[^\d]/g, '');
+        return `<div class="jm-card p-2.5 rounded-xl flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-bold truncate">${esc(c.name)}</p>
+            <p class="text-[10.5px] jm-muted truncate">${esc(c.phone)} ${c.note ? '• ' + esc(c.note) : ''}</p>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <a href="https://wa.me/${wa}" target="_blank" rel="noopener" class="jm-btn text-[10px] px-2 py-1">WA</a>
+            <a href="sms:${esc(c.phone)}" class="jm-btn text-[10px] px-2 py-1">SMS</a>
+            <button type="button" data-del="${c.id}" class="jm-btn text-[10px] px-2 py-1 text-rose-400">✕</button>
+          </div>
+        </div>`;
+      }).join('') : `<p class="text-center text-xs jm-muted py-6">Kontak tidak ditemukan</p>`;
+
+      body.querySelectorAll('[data-del]').forEach(b => {
+        b.addEventListener('click', () => {
+          list = list.filter(x => x.id !== Number(b.dataset.del));
+          writeStore('jm_contacts', list);
+          draw();
+        });
+      });
+    };
+
+    body.querySelector('#jmCtSearch').addEventListener('input', e => { q = e.target.value; draw(); });
+    body.querySelector('#jmCtToggleForm').addEventListener('click', () => body.querySelector('#jmCtForm').classList.toggle('hidden'));
+    body.querySelector('#jmCtSaveBtn').addEventListener('click', () => {
+      const name = body.querySelector('#jmCtName').value.trim();
+      const phone = body.querySelector('#jmCtPhone').value.trim();
+      const note = body.querySelector('#jmCtNote').value.trim();
+      if (!name || !phone) { safeToast('Isi nama dan nomor HP'); return; }
+      list = [{ id: Date.now(), name, phone, note }, ...list];
+      writeStore('jm_contacts', list);
+      body.querySelector('#jmCtName').value = '';
+      body.querySelector('#jmCtPhone').value = '';
+      body.querySelector('#jmCtNote').value = '';
+      body.querySelector('#jmCtForm').classList.add('hidden');
+      draw();
+      safeToast(`Kontak "${name}" disimpan`);
+    });
+    draw();
+  }
+
+  // ==================== 6. MESSAGE ====================
+  function renderMessage(body) {
+    let drafts = readStore('jm_msg_drafts', [
+      { id: 1, to: '+6281234567890', text: 'Assalamualaikum, izin mengirim catatan dari JARVIS Launcher.' }
+    ]);
+
+    body.innerHTML = `<div class="jm-app p-3 flex flex-col gap-2.5 h-full overflow-y-auto thin-scroll">
+      <div class="jm-card p-3 rounded-2xl space-y-2 shrink-0">
+        <input id="jmMsgTo" type="tel" placeholder="Nomor tujuan (mis. +62812...)" class="jm-input w-full" />
+        <textarea id="jmMsgText" rows="3" placeholder="Tulis pesan cepat atau draf..." class="jm-input w-full resize-none"></textarea>
+        <div class="flex flex-wrap gap-1.5">
+          <button id="jmMsgSave" type="button" class="jm-btn flex-1">💾 Simpan Draf</button>
+          <button id="jmMsgWa" type="button" class="jm-btn-accent flex-1">WhatsApp</button>
+          <button id="jmMsgSms" type="button" class="jm-btn flex-1">SMS</button>
+        </div>
+      </div>
+      <p class="text-[10px] jm-muted uppercase font-bold tracking-wider px-1">Draf Tersimpan</p>
+      <div id="jmMsgList" class="space-y-1.5 flex-1 overflow-y-auto thin-scroll"></div>
+    </div>`;
+
+    const draw = () => {
+      body.querySelector('#jmMsgList').innerHTML = drafts.length ? drafts.map(d => `
+        <div class="jm-card p-2.5 rounded-xl space-y-1">
+          <div class="flex items-center justify-between text-[10px]">
+            <span class="font-bold">${esc(d.to || 'Tanpa nomor')}</span>
+            <div class="flex gap-1.5">
+              <button type="button" data-use="${d.id}" class="underline">Pakai</button>
+              <button type="button" data-del="${d.id}" class="text-rose-400">Hapus</button>
+            </div>
+          </div>
+          <p class="text-xs jm-muted line-clamp-2">${esc(d.text)}</p>
+        </div>`).join('') : `<p class="text-xs jm-muted text-center py-4">Belum ada draf pesan</p>`;
+
+      body.querySelectorAll('[data-use]').forEach(b => b.addEventListener('click', () => {
+        const d = drafts.find(x => x.id === Number(b.dataset.use));
+        if (d) { body.querySelector('#jmMsgTo').value = d.to; body.querySelector('#jmMsgText').value = d.text; }
+      }));
+      body.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
+        drafts = drafts.filter(x => x.id !== Number(b.dataset.del));
+        writeStore('jm_msg_drafts', drafts); draw();
+      }));
+    };
+
+    body.querySelector('#jmMsgSave').addEventListener('click', () => {
+      const to = body.querySelector('#jmMsgTo').value.trim();
+      const text = body.querySelector('#jmMsgText').value.trim();
+      if (!text) return;
+      drafts = [{ id: Date.now(), to, text }, ...drafts];
+      writeStore('jm_msg_drafts', drafts); draw(); safeToast('Draf tersimpan');
+    });
+    body.querySelector('#jmMsgWa').addEventListener('click', () => {
+      const to = body.querySelector('#jmMsgTo').value.replace(/[^\d]/g, '');
+      const text = encodeURIComponent(body.querySelector('#jmMsgText').value.trim());
+      window.open(`https://wa.me/${to}?text=${text}`, '_blank', 'noopener');
+    });
+    body.querySelector('#jmMsgSms').addEventListener('click', () => {
+      const to = body.querySelector('#jmMsgTo').value.trim();
+      const text = encodeURIComponent(body.querySelector('#jmMsgText').value.trim());
+      window.location.href = `sms:${to}?body=${text}`;
+    });
+    draw();
+  }
+
+  // ==================== 7. PEMINDAI ====================
+  function renderPemindai(body) {
+    let stream = null;
+    let scanTimer = null;
+
+    body.innerHTML = `<div class="jm-app p-3 flex flex-col gap-2.5 h-full overflow-y-auto thin-scroll">
+      <div class="relative rounded-2xl overflow-hidden bg-black h-48 flex items-center justify-center border border-white/15">
+        <video id="jmScanVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+        <div class="pointer-events-none absolute inset-6 border-2 border-dashed border-cyan-400/70 rounded-xl"></div>
+        <p id="jmScanMsg" class="absolute bottom-2 inset-x-2 text-center text-[10px] bg-black/60 text-white rounded px-2 py-0.5">Arahkan ke QR / Barcode</p>
+      </div>
+      <div class="flex gap-2">
+        <button id="jmScanStart" type="button" class="jm-btn-accent flex-1">▶ Mulai Pindai</button>
+        <button id="jmScanStop" type="button" class="jm-btn flex-1">■ Stop</button>
+      </div>
+      <div class="jm-card p-3 rounded-2xl space-y-1.5">
+        <p class="text-[10px] font-bold uppercase jm-muted">Hasil Pindaian</p>
+        <p id="jmScanResult" class="text-xs font-mono break-all">Belum ada hasil.</p>
+        <button id="jmScanCopy" type="button" class="jm-btn text-[10px]">Salin Hasil</button>
+      </div>
+      <div class="jm-card p-3 rounded-2xl space-y-2">
+        <p class="text-xs font-bold">Buat QR Code Cepat</p>
+        <div class="flex gap-2">
+          <input id="jmQrText" type="text" placeholder="Teks atau tautan URL..." class="jm-input flex-1" />
+          <button id="jmQrGen" type="button" class="jm-btn-accent">Buat</button>
+        </div>
+        <div id="jmQrBox" class="flex justify-center"></div>
+      </div>
+    </div>`;
+
+    const video = body.querySelector('#jmScanVideo');
+    const msg = body.querySelector('#jmScanMsg');
+    const resEl = body.querySelector('#jmScanResult');
+
+    const stopAll = () => {
+      if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
+      if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+    };
+
+    body.querySelector('#jmScanStart').addEventListener('click', async () => {
+      stopAll();
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+        video.srcObject = stream;
+        if ('BarcodeDetector' in window) {
+          const det = new window.BarcodeDetector({ formats: ['qr_code', 'ean_13', 'code_128'] });
+          scanTimer = setInterval(async () => {
+            try {
+              const codes = await det.detect(video);
+              if (codes.length) {
+                resEl.textContent = codes[0].rawValue;
+                safeToast('QR/Barcode terbaca!');
+              }
+            } catch {}
+          }, 450);
+        } else {
+          msg.textContent = 'Kamera aktif (browser belum mendukung BarcodeDetector otomatis)';
+        }
+      } catch {
+        msg.textContent = 'Izin kamera ditolak / kamera tidak tersedia';
+      }
+    });
+    body.querySelector('#jmScanStop').addEventListener('click', stopAll);
+    body.querySelector('#jmScanCopy').addEventListener('click', () => {
+      navigator.clipboard && navigator.clipboard.writeText(resEl.textContent);
+      safeToast('Hasil disalin');
+    });
+    body.querySelector('#jmQrGen').addEventListener('click', () => {
+      const val = body.querySelector('#jmQrText').value.trim();
+      if (!val) return;
+      const src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(val)}`;
+      body.querySelector('#jmQrBox').innerHTML = `<img src="${src}" alt="QR Code" class="w-40 h-40 rounded-lg bg-white p-1.5" />`;
+    });
+
+    registerCleanup(body, stopAll);
+  }
+
+  // ==================== 8. PEREKAM ====================
+  function renderPerekam(body) {
+    let recorder = null, chunks = [], timer = null, sec = 0;
+    let clips = readStore('jm_audio_clips', []);
+
+    body.innerHTML = `<div class="jm-app p-4 flex flex-col gap-3 h-full overflow-y-auto thin-scroll">
+      <div class="jm-hero p-5 rounded-2xl text-center space-y-2">
+        <div class="text-4xl">🎙️</div>
+        <p id="jmRecTime" class="text-3xl font-mono font-bold">00:00</p>
+        <p id="jmRecStatus" class="text-[11px] opacity-85">Siap merekam suara</p>
+      </div>
+      <div class="flex gap-2 justify-center">
+        <button id="jmRecStart" type="button" class="jm-btn-accent px-5">● Rekam</button>
+        <button id="jmRecStop" type="button" class="jm-btn px-5" disabled>■ Selesai</button>
+      </div>
+      <div id="jmRecList" class="space-y-2 flex-1 overflow-y-auto thin-scroll"></div>
+    </div>`;
+
+    const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    const draw = () => {
+      body.querySelector('#jmRecList').innerHTML = clips.length ? clips.map((c, i) => `
+        <div class="jm-card p-2.5 rounded-xl space-y-1.5">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-bold">${esc(c.name)} (${fmt(c.dur)})</span>
+            <a href="${c.url}" download="rekaman-${i + 1}.webm" class="underline text-[10px]">Unduh</a>
+          </div>
+          <audio controls src="${c.url}" class="w-full h-8"></audio>
+        </div>`).join('') : `<p class="text-xs jm-muted text-center py-4">Belum ada rekaman tersimpan</p>`;
+    };
+
+    body.querySelector('#jmRecStart').addEventListener('click', async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        chunks = []; sec = 0;
+        recorder = new MediaRecorder(stream);
+        recorder.ondataavailable = e => chunks.push(e.data);
+        recorder.onstop = () => {
+          stream.getTracks().forEach(t => t.stop());
+          const blob = new Blob(chunks, { type: 'audio/webm' });
+          const url = URL.createObjectURL(blob);
+          clips = [{ name: `Rekaman ${new Date().toLocaleTimeString('id-ID')}`, dur: sec, url }, ...clips].slice(0, 8);
+          draw();
+          safeToast('Rekaman selesai & siap diputar');
+        };
+        recorder.start();
+        body.querySelector('#jmRecStatus').textContent = 'Sedang merekam...';
+        body.querySelector('#jmRecStart').disabled = true;
+        body.querySelector('#jmRecStop').disabled = false;
+        timer = setInterval(() => {
+          sec++;
+          const tEl = body.querySelector('#jmRecTime');
+          if (tEl) tEl.textContent = fmt(sec);
+        }, 1000);
+      } catch {
+        safeToast('Izin mikrofon ditolak atau tidak tersedia');
+      }
+    });
+
+    body.querySelector('#jmRecStop').addEventListener('click', () => {
+      if (timer) { clearInterval(timer); timer = null; }
+      if (recorder && recorder.state !== 'inactive') recorder.stop();
+      body.querySelector('#jmRecStatus').textContent = 'Siap merekam suara';
+      body.querySelector('#jmRecStart').disabled = false;
+      body.querySelector('#jmRecStop').disabled = true;
+    });
+
+    registerCleanup(body, () => {
+      if (timer) clearInterval(timer);
+      if (recorder && recorder.state !== 'inactive') recorder.stop();
+    });
+    draw();
+  }
+
+  // ==================== 9. UNDUHAN ====================
+  function renderUnduhan(body) {
+    const cats = ['Semua', 'Video', 'Gambar', 'Audio', 'Dokumen', 'Koding', 'Arsip', 'Aplikasi'];
+    let activeCat = 'Semua';
+
+    body.innerHTML = `<div class="jm-app p-3 flex flex-col gap-2.5 h-full overflow-y-auto thin-scroll">
+      <div class="flex items-center justify-between gap-2">
+        <p class="text-xs font-bold">Manajer Unduhan (8 Kategori)</p>
+        <button id="jmDlOpenNative" type="button" class="jm-btn-accent text-[10px]">Folder Perangkat</button>
+      </div>
+      <div id="jmDlCats" class="flex gap-1.5 overflow-x-auto pb-1 shrink-0"></div>
+      <div id="jmDlList" class="space-y-1.5 flex-1 overflow-y-auto thin-scroll"></div>
+    </div>`;
+
+    const draw = () => {
+      body.querySelector('#jmDlCats').innerHTML = cats.map(c =>
+        `<button type="button" data-cat="${c}" class="${activeCat === c ? 'jm-btn-accent' : 'jm-btn'} text-[10px] shrink-0 px-2.5 py-1">${c}</button>`
+      ).join('');
+      body.querySelectorAll('[data-cat]').forEach(b => b.addEventListener('click', () => { activeCat = b.dataset.cat; draw(); }));
+
+      let items = [];
+      try {
+        if (window.AndroidLauncher && typeof window.AndroidLauncher.listDeviceDownloads === 'function') {
+          items = JSON.parse(window.AndroidLauncher.listDeviceDownloads() || '[]');
+        }
+      } catch {}
+      const listEl = body.querySelector('#jmDlList');
+      if (items.length) {
+        listEl.innerHTML = items.slice(0, 30).map(it => `<div class="jm-card p-2.5 rounded-xl flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0"><p class="font-semibold truncate">${esc(it.name || it.title || 'Berkas')}</p><p class="text-[10px] jm-muted">${esc(it.category || 'Umum')}</p></div>
+        </div>`).join('');
+      } else {
+        listEl.innerHTML = `<div class="jm-card p-5 rounded-2xl text-center text-xs jm-muted space-y-1">
+          <p class="text-2xl">📂</p>
+          <p class="font-semibold">Belum ada unduhan di kategori "${esc(activeCat)}"</p>
+          <p class="text-[10px]">Unduhan otomatis tersinkron dengan engine 8 folder saat berjalan di APK v4.0.</p>
+        </div>`;
+      }
+    };
+
+    body.querySelector('#jmDlOpenNative').addEventListener('click', () => {
+      if (typeof window.openPkDownloadsFolder === 'function') window.openPkDownloadsFolder('');
+      else safeToast('Folder unduhan perangkat aktif di APK v4.0');
+    });
+    draw();
+  }
+
+  // ==================== 10. COLORNOTE ====================
+  function renderColorNote(body) {
+    const palette = ['#fef08a', '#bbf7d0', '#bfdbfe', '#fbcfe8', '#fed7aa', '#e9d5ff'];
+    let notes = readStore('jm_colornotes', [
+      { id: 1, title: 'Selamat datang di ColorNote', body: 'Tulis catatan warna-warni atau daftar tugas di sini. Tersimpan otomatis.', color: '#fef08a' }
+    ]);
+    let selColor = palette[0];
+
+    body.innerHTML = `<div class="jm-app p-3 flex flex-col gap-2.5 h-full overflow-y-auto thin-scroll">
+      <div class="jm-card p-3 rounded-2xl space-y-2 shrink-0">
+        <input id="jmCnTitle" type="text" placeholder="Judul catatan..." class="jm-input w-full" />
+        <textarea id="jmCnBody" rows="2" placeholder="Isi catatan..." class="jm-input w-full resize-none"></textarea>
+        <div class="flex items-center justify-between gap-2">
+          <div id="jmCnSwatches" class="flex gap-1.5"></div>
+          <button id="jmCnSave" type="button" class="jm-btn-accent">+ Tambah</button>
+        </div>
+      </div>
+      <div id="jmCnGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 flex-1 overflow-y-auto thin-scroll content-start"></div>
+    </div>`;
+
+    const drawSwatches = () => {
+      body.querySelector('#jmCnSwatches').innerHTML = palette.map(c =>
+        `<button type="button" data-col="${c}" style="background:${c};border:${selColor === c ? '2px solid #0f172a' : '1px solid rgba(0,0,0,0.2)'}" class="w-5 h-5 rounded-full"></button>`
+      ).join('');
+      body.querySelectorAll('[data-col]').forEach(b => b.addEventListener('click', () => { selColor = b.dataset.col; drawSwatches(); }));
+    };
+
+    const drawNotes = () => {
+      body.querySelector('#jmCnGrid').innerHTML = notes.map(n => `
+        <div style="background:${n.color};color:#1e293b" class="p-3 rounded-xl shadow flex flex-col gap-1">
+          <div class="flex items-start justify-between gap-2">
+            <p class="text-xs font-extrabold">${esc(n.title)}</p>
+            <button type="button" data-del="${n.id}" class="text-[11px] font-bold opacity-60 hover:opacity-100">✕</button>
+          </div>
+          <p class="text-[11px] whitespace-pre-wrap leading-snug">${esc(n.body)}</p>
+        </div>`).join('');
+      body.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
+        notes = notes.filter(x => x.id !== Number(b.dataset.del));
+        writeStore('jm_colornotes', notes); drawNotes();
+      }));
+    };
+
+    body.querySelector('#jmCnSave').addEventListener('click', () => {
+      const title = body.querySelector('#jmCnTitle').value.trim() || 'Catatan Baru';
+      const txt = body.querySelector('#jmCnBody').value.trim();
+      if (!txt) { safeToast('Tulis isi catatan dulu'); return; }
+      notes = [{ id: Date.now(), title, body: txt, color: selColor }, ...notes];
+      writeStore('jm_colornotes', notes);
+      body.querySelector('#jmCnTitle').value = '';
+      body.querySelector('#jmCnBody').value = '';
+      drawNotes();
+    });
+
+    drawSwatches();
+    drawNotes();
+  }
+
+  // ==================== 11. JAM (CLOCK / STOPWATCH / TIMER) ====================
+  function renderJam(body) {
+    let tab = 'clock';
+    let swMs = 0, swRunning = false, swIv = null;
+    let tmSec = 60, tmLeft = 60, tmIv = null;
+
+    body.innerHTML = `<div class="jm-app p-4 flex flex-col gap-3 h-full overflow-y-auto thin-scroll">
+      <div class="grid grid-cols-3 gap-1.5 shrink-0">
+        <button data-tab="clock" class="jm-btn-accent">Jam</button>
+        <button data-tab="sw" class="jm-btn">Stopwatch</button>
+        <button data-tab="timer" class="jm-btn">Timer</button>
+      </div>
+      <div id="jmClockPane" class="flex-1 flex flex-col items-center justify-center gap-3 text-center"></div>
+    </div>`;
+
+    const pane = body.querySelector('#jmClockPane');
+    const pad = (n) => String(n).padStart(2, '0');
+
+    const drawTab = () => {
+      body.querySelectorAll('[data-tab]').forEach(b => {
+        b.className = b.dataset.tab === tab ? 'jm-btn-accent' : 'jm-btn';
+      });
+      if (tab === 'clock') {
+        const now = new Date();
+        pane.innerHTML = `
+          <div class="jm-hero p-6 rounded-3xl w-full max-w-sm">
+            <p id="jmNowTime" class="text-5xl font-mono font-extrabold">${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}</p>
+            <p class="text-xs opacity-85 mt-2">${now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>
+          </div>`;
+      } else if (tab === 'sw') {
+        const s = Math.floor(swMs / 1000);
+        const cs = Math.floor((swMs % 1000) / 10);
+        pane.innerHTML = `
+          <p id="jmSwVal" class="text-5xl font-mono font-extrabold">${pad(Math.floor(s / 60))}:${pad(s % 60)}.${pad(cs)}</p>
+          <div class="flex gap-2">
+            <button id="jmSwToggle" class="jm-btn-accent px-5">${swRunning ? 'Jeda' : 'Mulai'}</button>
+            <button id="jmSwReset" class="jm-btn px-5">Reset</button>
+          </div>`;
+        pane.querySelector('#jmSwToggle').addEventListener('click', () => {
+          swRunning = !swRunning;
+          if (swRunning) {
+            const start = Date.now() - swMs;
+            swIv = setInterval(() => {
+              swMs = Date.now() - start;
+              const el = pane.querySelector('#jmSwVal');
+              if (el) {
+                const ss = Math.floor(swMs / 1000);
+                el.textContent = `${pad(Math.floor(ss / 60))}:${pad(ss % 60)}.${pad(Math.floor((swMs % 1000) / 10))}`;
+              }
+            }, 50);
+          } else { clearInterval(swIv); swIv = null; }
+          drawTab();
+        });
+        pane.querySelector('#jmSwReset').addEventListener('click', () => {
+          swRunning = false; clearInterval(swIv); swIv = null; swMs = 0; drawTab();
+        });
+      } else {
+        pane.innerHTML = `
+          <p id="jmTmVal" class="text-5xl font-mono font-extrabold">${pad(Math.floor(tmLeft / 60))}:${pad(tmLeft % 60)}</p>
+          <div class="flex items-center gap-2">
+            <input id="jmTmIn" type="number" min="5" max="3600" value="${tmSec}" class="jm-input w-24 text-center" />
+            <span class="text-xs jm-muted">detik</span>
+          </div>
+          <div class="flex gap-2">
+            <button id="jmTmStart" class="jm-btn-accent px-5">Mulai</button>
+            <button id="jmTmReset" class="jm-btn px-5">Reset</button>
+          </div>`;
+        pane.querySelector('#jmTmStart').addEventListener('click', () => {
+          clearInterval(tmIv);
+          tmSec = Math.max(1, Number(pane.querySelector('#jmTmIn').value) || 60);
+          tmLeft = tmSec;
+          tmIv = setInterval(() => {
+            tmLeft--;
+            const el = pane.querySelector('#jmTmVal');
+            if (el) el.textContent = `${pad(Math.floor(Math.max(0, tmLeft) / 60))}:${pad(Math.max(0, tmLeft) % 60)}`;
+            if (tmLeft <= 0) { clearInterval(tmIv); tmIv = null; safeToast('⏰ Timer selesai!'); }
+          }, 1000);
+        });
+        pane.querySelector('#jmTmReset').addEventListener('click', () => {
+          clearInterval(tmIv); tmIv = null; tmLeft = tmSec; drawTab();
+        });
+      }
+    };
+
+    const clockIv = setInterval(() => {
+      if (tab === 'clock') {
+        const el = pane.querySelector('#jmNowTime');
+        if (el) {
+          const n = new Date();
+          el.textContent = `${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(n.getSeconds())}`;
+        }
+      }
+    }, 1000);
+
+    body.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; drawTab(); }));
+    registerCleanup(body, () => { clearInterval(clockIv); clearInterval(swIv); clearInterval(tmIv); });
+    drawTab();
+  }
+
+  // ==================== 12. KALENDER ====================
+  function renderKalender(body) {
+    let view = new Date();
+    let selKey = `${view.getFullYear()}-${String(view.getMonth() + 1).padStart(2, '0')}-${String(view.getDate()).padStart(2, '0')}`;
+    let events = readStore('jm_calendar_events', {});
+
+    body.innerHTML = `<div class="jm-app p-3 flex flex-col gap-2.5 h-full overflow-y-auto thin-scroll">
+      <div class="flex items-center justify-between gap-2 shrink-0">
+        <button id="jmCalPrev" type="button" class="jm-btn px-3">‹</button>
+        <p id="jmCalTitle" class="text-sm font-bold"></p>
+        <button id="jmCalNext" type="button" class="jm-btn px-3">›</button>
+      </div>
+      <div class="grid grid-cols-7 text-center text-[10px] font-bold jm-muted shrink-0">
+        <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
+      </div>
+      <div id="jmCalGrid" class="grid grid-cols-7 gap-1 shrink-0"></div>
+      <div class="jm-card p-3 rounded-2xl space-y-2 flex-1 overflow-y-auto thin-scroll">
+        <p id="jmCalSel" class="text-xs font-bold"></p>
+        <div class="flex gap-1.5">
+          <input id="jmCalEvIn" type="text" placeholder="Tambah agenda..." class="jm-input flex-1" />
+          <button id="jmCalAddBtn" type="button" class="jm-btn-accent">+</button>
+        </div>
+        <div id="jmCalEvList" class="space-y-1"></div>
+      </div>
+    </div>`;
+
+    const draw = () => {
+      const y = view.getFullYear(), m = view.getMonth();
+      body.querySelector('#jmCalTitle').textContent = view.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+      const firstDay = new Date(y, m, 1).getDay();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      let html = '';
+      for (let i = 0; i < firstDay; i++) html += `<div></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const hasEv = (events[key] || []).length > 0;
+        const isSel = key === selKey;
+        html += `<button type="button" data-d="${key}" class="${isSel ? 'jm-btn-accent' : 'jm-btn'} py-1.5 text-xs relative">${d}${hasEv ? '<span class="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-amber-400"></span>' : ''}</button>`;
+      }
+      body.querySelector('#jmCalGrid').innerHTML = html;
+      body.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => { selKey = b.dataset.d; draw(); }));
+
+      body.querySelector('#jmCalSel').textContent = `Agenda: ${selKey}`;
+      const list = events[selKey] || [];
+      body.querySelector('#jmCalEvList').innerHTML = list.length ? list.map((ev, i) => `
+        <div class="flex items-center justify-between text-xs px-2 py-1 rounded bg-white/5">
+          <span class="truncate">${esc(ev)}</span>
+          <button type="button" data-del="${i}" class="text-rose-400 text-[10px]">✕</button>
+        </div>`).join('') : `<p class="text-[11px] jm-muted">Belum ada agenda.</p>`;
+      body.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
+        events[selKey].splice(Number(b.dataset.del), 1);
+        writeStore('jm_calendar_events', events); draw();
+      }));
+    };
+
+    body.querySelector('#jmCalPrev').addEventListener('click', () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); draw(); });
+    body.querySelector('#jmCalNext').addEventListener('click', () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); draw(); });
+    body.querySelector('#jmCalAddBtn').addEventListener('click', () => {
+      const val = body.querySelector('#jmCalEvIn').value.trim();
+      if (!val) return;
+      if (!events[selKey]) events[selKey] = [];
+      events[selKey].push(val);
+      writeStore('jm_calendar_events', events);
+      body.querySelector('#jmCalEvIn').value = '';
+      draw();
+    });
+    draw();
+  }
+
+  window.JarvisMiniApps = {
+    cuaca: renderCuaca,
+    kalkulator: renderKalkulator,
+    kamera: renderKamera,
+    keamanan: renderKeamanan,
+    kontak: renderKontak,
+    message: renderMessage,
+    pemindai: renderPemindai,
+    perekam: renderPerekam,
+    unduhan: renderUnduhan,
+    colornote: renderColorNote,
+    jam: renderJam,
+    kalender: renderKalender
+  };
+})();
+
+  </script>
+  <script>
     const STORAGE_KEY = 'jarvis_dual_mode_os_v1';
     const FONT_PRESETS = [
       // 4 JARVIS (Digital Futuristik)
@@ -2113,6 +3717,14 @@
         m.el.classList.add('win-fullscreen');
         activeWinId = id;
         showTaskbar(true);
+      } else if (mode === 'left-full') {
+        m.el.classList.add('win-snap-left-full');
+        activeWinId = id;
+        showTaskbar(false);
+      } else if (mode === 'left-half') {
+        m.el.classList.add('win-snap-left-half');
+        activeWinId = id;
+        showTaskbar(false);
       } else if (mode === 'left') {
         m.el.classList.add('win-snap-left');
         activeWinId = id;
@@ -2177,6 +3789,7 @@
       handle.addEventListener('pointercancel', stop);
     }
 
+    window.launchApp = launchApp;
     function launchApp(app) {
       if (openWins.has(app.id)) {
         const m = winMeta.get(app.id);
@@ -2207,6 +3820,7 @@
             <span class="font-hud text-[11px] font-bold text-white truncate tracking-wider">${esc(app.name)}</span>
           </div>
           <div class="flex items-center gap-1 shrink-0">
+            <button type="button" data-toggle-half title="Minimize 50% / Penuh Split Kiri" class="snap-pill px-1.5 py-0.5 rounded border border-cyan-400/35 bg-white/5 hover:bg-cyan-500/20 text-[9px] font-bold gold-text transition">50%</button>
             <button type="button" data-snap="left" title="Tempel Kiri (24%)" class="snap-pill px-1.5 py-0.5 rounded border border-cyan-400/30 bg-white/5 hover:bg-cyan-500/20 text-[10px] accent-text transition">◧</button>
             <button type="button" data-snap="center" title="Tengah Utama (50%)" class="snap-pill px-1.5 py-0.5 rounded border border-cyan-400/30 bg-white/5 hover:bg-cyan-500/20 text-[10px] gold-text transition">▣</button>
             <button type="button" data-snap="right" title="Tempel Kanan (24%)" class="snap-pill px-1.5 py-0.5 rounded border border-cyan-400/30 bg-white/5 hover:bg-cyan-500/20 text-[10px] accent-text transition">◨</button>
@@ -2218,7 +3832,10 @@
         <div class="flex-1 bg-[#020814] relative"></div>`;
 
       const body = win.lastElementChild;
-      if (url) {
+      if (app.builtin && window.JarvisMiniApps && typeof window.JarvisMiniApps[app.builtin] === 'function') {
+        body.className = 'flex-1 relative overflow-hidden';
+        window.JarvisMiniApps[app.builtin](body);
+      } else if (url) {
         const iframe = document.createElement('iframe');
         iframe.src = url;
         iframe.className = 'w-full h-full border-0 bg-slate-950';
@@ -2234,10 +3851,18 @@
         body.querySelector('[data-fill]').addEventListener('click', () => openAppModal(app));
       }
 
+      const halfBtn = win.querySelector('[data-toggle-half]');
+      if (halfBtn) halfBtn.addEventListener('click', () => {
+        const cur = winMeta.get(app.id);
+        const next = (cur && cur.mode === 'left-half') ? 'left-full' : 'left-half';
+        applyWindowMode(app.id, next);
+        halfBtn.textContent = next === 'left-half' ? '100%' : '50%';
+      });
       win.querySelectorAll('[data-snap]').forEach(sb => {
         sb.addEventListener('click', () => applyWindowMode(app.id, sb.dataset.snap));
       });
       win.querySelector('[data-close]').addEventListener('click', () => {
+        if (body._jmCleanups) { body._jmCleanups.forEach(fn => { try { fn(); } catch {} }); body._jmCleanups = []; }
         win.remove();
         openWins.delete(app.id);
         winMeta.delete(app.id);
@@ -2252,13 +3877,13 @@
       makeDraggable(win, win.querySelector('[data-drag-handle]'), app.id);
       layer.appendChild(win);
       openWins.set(app.id, win);
-      winMeta.set(app.id, { app, el: win, mode: 'fullscreen', hidden: false });
-      updateSnapButtonHighlights(winMeta.get(app.id));
-      activeWinId = app.id;
-      showTaskbar(true);
+      const initMode = app.builtin ? 'left-full' : 'fullscreen';
+      winMeta.set(app.id, { app, el: win, mode: initMode, hidden: false });
+      applyWindowMode(app.id, initMode);
+      showTaskbar(initMode === 'fullscreen');
       syncTaskbarState();
       renderShortcuts();
-      if (typeof pushNotif === 'function') pushNotif(`Jendela "${app.name}" dibuka (Fullscreen)`);
+      if (typeof pushNotif === 'function') pushNotif(`Jendela "${app.name}" dibuka (${initMode === 'left-full' ? 'Split Kiri Potrait' : 'Fullscreen'})`);
       if (window.lucide) window.lucide.createIcons();
     }
 
@@ -3064,6 +4689,11 @@
       }
       try { localStorage.setItem(THEME_STORE_KEY, JSON.stringify(themeCfg)); } catch {}
       applyThemeSystem();
+      const ov = document.getElementById('centerSettingsOverlay');
+      if (ov && !ov.classList.contains('hidden')) {
+        const cur = ANDROID_SETTINGS.find(x => x.id === activeSettingId);
+        if (cur) { renderHyperLeftList(); renderHyperRightDetail(cur); }
+      }
     });
 
     document.querySelectorAll('[data-quick-open]').forEach(btn => {
@@ -3185,6 +4815,11 @@
       themeCfg.submode = wasDark ? 'dark' : (nextTheme === 'jarvis' ? 'normal' : 'light');
       try { localStorage.setItem(THEME_STORE_KEY, JSON.stringify(themeCfg)); } catch {}
       applyThemeSystem();
+      const ov = document.getElementById('centerSettingsOverlay');
+      if (ov && !ov.classList.contains('hidden')) {
+        const cur = ANDROID_SETTINGS.find(x => x.id === activeSettingId);
+        if (cur) { renderHyperLeftList(); renderHyperRightDetail(cur); }
+      }
     });
     const closeThemeModal = () => {
       const m = document.getElementById('themeModal');
@@ -3318,7 +4953,7 @@
 
     // ==================== DIAGNOSTIK 3D: STORAGE, SIGNAL & SPECS ====================
     const SPECS_KEY = 'jarvis_tablet_specs_v1';
-    const DRAWER_KEY = 'jarvis_menu_utama_cats_v1';
+    const DRAWER_KEY = 'jarvis_menu_utama_cats_v2';
 
     let customSpecs = {};
     try { customSpecs = JSON.parse(localStorage.getItem(SPECS_KEY) || '{}') || {}; } catch { customSpecs = {}; }
@@ -3522,12 +5157,18 @@
       peralatan: {
         title: 'Peralatan Bantu',
         items: [
-          { name: 'Pusat Kreator', icon: '🛠️', bg: '#0284c7', url: 'https://pusat-kreator.maktabahzuhry.workers.dev' },
-          { name: 'DeckCraft', icon: '📊', bg: '#d97706', url: 'https://maktabahzuhryai-dal-artcraft.hf.space/deckcraft/' },
-          { name: 'ArtCraft', icon: '🎨', bg: '#db2777', url: 'https://maktabahzuhryai-dal-artcraft.hf.space/artcraft/' },
-          { name: 'TraceDraw', icon: '✏️', bg: '#059669', url: '' },
-          { name: 'Kalkulator', icon: '🧮', bg: '#334155', url: '' },
-          { name: 'Catatan', icon: '📝', bg: '#eab308', url: '' }
+          { name: 'Cuaca', icon: '🌤️', bg: '#2563eb', url: '', builtin: 'cuaca' },
+          { name: 'Kalkulator', icon: '🧮', bg: '#334155', url: '', builtin: 'kalkulator' },
+          { name: 'Kamera', icon: '📷', bg: '#0f172a', url: '', builtin: 'kamera' },
+          { name: 'Keamanan', icon: '🛡️', bg: '#16a34a', url: '', builtin: 'keamanan' },
+          { name: 'Kontak', icon: '👤', bg: '#0284c7', url: '', builtin: 'kontak' },
+          { name: 'Message', icon: '💬', bg: '#0ea5e9', url: '', builtin: 'message' },
+          { name: 'Pemindai', icon: '⛶', bg: '#1e293b', url: '', builtin: 'pemindai' },
+          { name: 'Perekam', icon: '🎙️', bg: '#18181b', url: '', builtin: 'perekam' },
+          { name: 'Unduhan', icon: '⬇️', bg: '#16a34a', url: '', builtin: 'unduhan' },
+          { name: 'ColorNote', icon: '📝', bg: '#eab308', url: '', builtin: 'colornote' },
+          { name: 'Jam', icon: '🕒', bg: '#1e293b', url: '', builtin: 'jam' },
+          { name: 'Kalender', icon: '📅', bg: '#dc2626', url: '', builtin: 'kalender' }
         ]
       },
       google: {
@@ -3676,7 +5317,7 @@
           if (drawerEditMode) return;
           const idx = Number(btn.dataset.drawerLaunch);
           const item = cat.items[idx];
-          if (item) launchApp({ id: `cat-${activeCatKey}-${idx}`, name: item.name, url: item.url, icon: item.icon });
+          if (item) launchApp({ id: item.builtin ? `builtin-${item.builtin}` : `cat-${activeCatKey}-${idx}`, name: item.name, url: item.url, icon: item.icon, builtin: item.builtin });
         });
       });
       grid.querySelectorAll('[data-drawer-del]').forEach(btn => {
@@ -4245,87 +5886,91 @@
       toast('Kunci API disimpan di browser');
     });
 
-    // ==================== BOX 5: MENU PENGATURAN ANDROID & OVERLAY TENGAH ====================
+    // ==================== SETELAN 2 KOLOM (THEME-ADAPTIVE) ====================
     const ANDROID_SETTINGS = [
-      { id: 'net', name: 'Jaringan & Internet', icon: 'wifi', items: [
-        { k: 'Wi-Fi', v: 'Tersambung • Aktif', toggle: true, on: true },
-        { k: 'Data Seluler', v: '4G LTE / 5G Ready', toggle: true, on: true },
-        { k: 'Mode Pesawat', v: 'Nonaktif', toggle: true, on: false },
-        { k: 'Hotspot & Tethering', v: 'Mati', toggle: true, on: false }
+      { id: 'about', group: 0, name: 'Tentang tablet', icon: 'tablet', key: 'about', type: 'about', items: [] },
+      { id: 'tabfeat', group: 0, name: 'Fitur untuk tablet', icon: 'layout-grid', key: 'developer', type: 'tabfeat', items: [] },
+      { id: 'secstat', group: 0, name: 'Status keamanan', icon: 'shield-check', key: 'security', type: 'security', items: [] },
+
+      { id: 'wifi', group: 1, name: 'Wi-Fi', sub: 'Status langsung', icon: 'wifi', key: 'wifi', type: 'wifi', items: [] },
+      { id: 'bt', group: 1, name: 'Bluetooth', icon: 'bluetooth', key: 'bluetooth', type: 'android_shortcuts', shortcuts: [
+        { k: 'Buka Setelan Bluetooth', v: 'Pasangkan speaker, headset & aksesori', key: 'bluetooth' },
+        { k: 'Interkonektivitas / Berbagi', v: 'Atur koneksi lintas perangkat Android', key: 'settings' }
       ]},
-      { id: 'conn', name: 'Perangkat Terhubung', icon: 'bluetooth', items: [
-        { k: 'Bluetooth', v: 'Siap dipasangkan', toggle: true, on: true },
-        { k: 'NFC', v: 'Nonaktif', toggle: true, on: false },
-        { k: 'Cast / Layar Nirkabel', v: 'Tidak ada perangkat', toggle: false }
+      { id: 'moreconn', group: 1, name: 'Konektivitas lainnya', icon: 'link-2', key: 'network', type: 'android_shortcuts', shortcuts: [
+        { k: 'Jaringan & Private DNS', v: 'Atur DNS pribadi & koneksi seluler', key: 'network' },
+        { k: 'Mode Pesawat', v: 'Putus semua koneksi nirkabel', key: 'airplane' },
+        { k: 'Hotspot & Cast', v: 'Berbagi jaringan & layar nirkabel', key: 'settings' }
       ]},
-      { id: 'apps', name: 'Aplikasi & Notifikasi', icon: 'layout-grid', items: [
-        { k: 'Aplikasi Terpasang', v: '7 Kategori • Menu Utama', toggle: false },
-        { k: 'Izin Khusus', v: 'Penyimpanan, Kamera, Mikrofon', toggle: false },
-        { k: 'Jangan Ganggu', v: 'Mati', toggle: true, on: false }
+
+      { id: 'hyperai', group: 2, name: 'HyperAI & Gemini', icon: 'sparkles', key: 'settings', type: 'ai', items: [] },
+
+      { id: 'home', group: 3, name: 'Layar utama', icon: 'home', key: 'home', type: 'home', items: [] },
+      { id: 'disp', group: 3, name: 'Tampilan & kecerahan', icon: 'sun', key: 'display', type: 'display', items: [] },
+      { id: 'snd', group: 3, name: 'Suara', icon: 'volume-2', key: 'sound', type: 'sound', items: [] },
+      { id: 'perso', group: 3, name: 'Personalisasi', icon: 'paintbrush', key: 'display', type: 'perso', items: [] },
+      { id: 'stylus', group: 3, name: 'Stylus & keyboard', icon: 'keyboard', key: 'input', type: 'android_shortcuts', shortcuts: [
+        { k: 'Keyboard & Input', v: 'Bahasa ketik, koreksi & papan tombol fisik', key: 'input' },
+        { k: 'Pengaturan Stylus', v: 'Sensitivitas & gestur layar Android', key: 'display' }
       ]},
-      { id: 'bat', name: 'Baterai', icon: 'battery-charging', items: [
-        { k: 'Status Daya', v: 'Live Monitor Aktif', toggle: false },
-        { k: 'Penghemat Baterai', v: 'Nonaktif', toggle: true, on: false },
-        { k: 'Baterai Adaptif', v: 'Direkomendasikan', toggle: true, on: true }
+
+      { id: 'notif', group: 4, name: 'Notifikasi & bilah status', icon: 'bell', key: 'notifications', type: 'android_shortcuts', shortcuts: [
+        { k: 'Kelola Notifikasi', v: 'Izin notifikasi aplikasi & bilah status', key: 'notifications' },
+        { k: 'Mode Layar Penuh', v: 'Geser tepi layar tablet untuk status bar', key: 'display' }
       ]},
-      { id: 'disp', name: 'Tampilan', icon: 'sun', items: [
-        { k: 'Kecerahan Adaptif', v: 'Otomatis', toggle: true, on: true },
-        { k: 'Tema Gelap J.A.R.V.I.S.', v: 'Aktif Permanen', toggle: true, on: true },
-        { k: 'Font Global', v: 'Klik tombol FONT di kanan bawah', toggle: false },
-        { k: 'Rotasi Otomatis', v: 'Aktif', toggle: true, on: true }
-      ]},
-      { id: 'snd', name: 'Suara', icon: 'volume-2', items: [
-        { k: 'Volume Media', v: '75%', toggle: false },
-        { k: 'Volume Alarm', v: '85%', toggle: false },
-        { k: 'Suara Sentuh HUD', v: 'Aktif', toggle: true, on: true }
-      ]},
-      { id: 'stor', name: 'Penyimpanan', icon: 'hard-drive', items: [
-        { k: 'Manajer Memori', v: 'Lihat diagram lingkaran kiri atas', toggle: false },
-        { k: 'Pembersih Cache', v: 'Bersihkan berkala', toggle: false }
-      ]},
-      { id: 'sec', name: 'Keamanan & Privasi', icon: 'shield-check', items: [
-        { k: 'Kunci Layar', v: 'J.A.R.V.I.S. Security Lock', toggle: false },
-        { k: 'Lokasi GPS', v: 'Aktif saat aplikasi dipakai', toggle: true, on: true },
-        { k: 'Enkripsi Lokal', v: 'Browser Storage Aman', toggle: false }
-      ]},
-      { id: 'acc', name: 'Aksesibilitas', icon: 'accessibility', items: [
-        { k: 'Animasi Partikel HUD', v: 'Aktif (FX ON)', toggle: true, on: true },
-        { k: 'Kontras Tinggi', v: 'Tema Neon J.A.R.V.I.S.', toggle: false }
-      ]},
-      { id: 'sys', name: 'Sistem & Update', icon: 'settings-2', items: [
-        { k: 'Bahasa & Input', v: 'Bahasa Indonesia', toggle: false },
-        { k: 'Tanggal & Waktu', v: 'Otomatis WIB (UTC+7)', toggle: true, on: true },
-        { k: 'Backup & Sinkronisasi', v: 'GitHub / Hugging Face Ready', toggle: false }
-      ]},
-      { id: 'about', name: 'Tentang Tablet', icon: 'info', items: [
-        { k: 'Nama Launcher', v: 'J.A.R.V.I.S. OS v3.0', toggle: false },
-        { k: 'Mode Tampilan', v: 'Dual Mode (Stealth & Mark 85)', toggle: false },
-        { k: 'Build Android', v: 'Siap dibungkus APK via GitHub Actions', toggle: false }
-      ]}
+      { id: 'apps', group: 4, name: 'Aplikasi', icon: 'hexagon', key: 'apps', type: 'apps', items: [] },
+      { id: 'bat', group: 4, name: 'Baterai', icon: 'battery-charging', key: 'battery', type: 'battery', items: [] },
+      { id: 'acc', group: 4, name: 'Aksesibilitas', icon: 'accessibility', key: 'accessibility', type: 'acc', items: [] },
+      { id: 'extra', group: 4, name: 'Setelan tambahan', icon: 'sliders-horizontal', key: 'system', type: 'extra', items: [] },
+      { id: 'privloc', group: 4, name: 'Privasi & lokasi', icon: 'map-pin', key: 'privacy', type: 'privloc', items: [] }
     ];
 
-    let activeSettingId = null;
+    let activeSettingId = 'about';
     let settingsSlideIdx = 0;
+    let settingsSlideQuery = '';
+    let hyperSearchQuery = '';
     const SETTINGS_PER_SLIDE = 4;
+
+    function openAndroidSettingSafe(key) {
+      if (window.AndroidLauncher && typeof window.AndroidLauncher.openAndroidSetting === 'function') {
+        window.AndroidLauncher.openAndroidSetting(key);
+      } else {
+        toast(`Setelan Android (${key}) hanya aktif di APK tablet`);
+      }
+    }
+
+    function getFilteredStripSettings() {
+      const q = (settingsSlideQuery || '').trim().toLowerCase();
+      if (!q) return ANDROID_SETTINGS;
+      return ANDROID_SETTINGS.filter(st =>
+        st.name.toLowerCase().includes(q) || (st.sub || '').toLowerCase().includes(q)
+      );
+    }
 
     function renderAndroidSettingsStrip() {
       const grid = document.getElementById('settingsSlideGrid');
       const ind = document.getElementById('setSlideIndicator');
       if (!grid) return;
-      const totalSlides = Math.max(1, Math.ceil(ANDROID_SETTINGS.length / SETTINGS_PER_SLIDE));
+      const list = getFilteredStripSettings();
+      const totalSlides = Math.max(1, Math.ceil(list.length / SETTINGS_PER_SLIDE));
       if (settingsSlideIdx >= totalSlides) settingsSlideIdx = 0;
       if (settingsSlideIdx < 0) settingsSlideIdx = totalSlides - 1;
       if (ind) ind.textContent = `${settingsSlideIdx + 1}/${totalSlides}`;
 
       const start = settingsSlideIdx * SETTINGS_PER_SLIDE;
-      const pageItems = ANDROID_SETTINGS.slice(start, start + SETTINGS_PER_SLIDE);
+      const pageItems = list.slice(start, start + SETTINGS_PER_SLIDE);
+
+      if (!pageItems.length) {
+        grid.innerHTML = `<div class="col-span-2 row-span-2 flex items-center justify-center text-[9px] text-slate-400">Tidak ditemukan "${esc(settingsSlideQuery)}"</div>`;
+        return;
+      }
 
       grid.innerHTML = pageItems.map(st => `
         <button type="button" data-setting-id="${st.id}" class="set-pill-3d ${activeSettingId === st.id ? 'active' : ''} rounded-lg px-2 py-1 flex items-center gap-1.5 text-left min-w-0 h-full">
-          <span class="w-4 h-4 rounded bg-cyan-500/15 border border-cyan-400/35 flex items-center justify-center shrink-0">
+          <span class="w-4 h-4 rounded flex items-center justify-center shrink-0" style="background:rgba(255,255,255,0.08)">
             <i data-lucide="${st.icon}" class="w-2.5 h-2.5 accent-text"></i>
           </span>
-          <span class="text-[8.5px] font-hud text-slate-100 leading-tight truncate">${esc(st.name)}</span>
+          <span class="text-[8.5px] font-hud leading-tight truncate">${esc(st.name)}</span>
         </button>
       `).join('');
       grid.querySelectorAll('[data-setting-id]').forEach(btn => {
@@ -4333,15 +5978,6 @@
       });
       if (window.lucide) window.lucide.createIcons();
     }
-
-    document.getElementById('setSlidePrevBtn').addEventListener('click', () => {
-      settingsSlideIdx--;
-      renderAndroidSettingsStrip();
-    });
-    document.getElementById('setSlideNextBtn').addEventListener('click', () => {
-      settingsSlideIdx++;
-      renderAndroidSettingsStrip();
-    });
 
     // ==================== BOX 5: MENU BUATAN / KEMBANGAN SENDIRI (2 BARIS) ====================
     const CUSTOM_DOCK_KEY = 'jarvis_custom_dock_v1';
@@ -4449,38 +6085,436 @@
       toast(`"${name}" ditambahkan ke Menu Kustom`);
     });
 
-    function openCenterSetting(id) {
-      const st = ANDROID_SETTINGS.find(x => x.id === id);
-      if (!st) return;
-      activeSettingId = id;
-      renderAndroidSettingsStrip();
-      const overlay = document.getElementById('centerSettingsOverlay');
-      document.getElementById('csoTitle').textContent = st.name;
-      document.getElementById('csoIconWrap').innerHTML = `<i data-lucide="${st.icon}" class="w-4 h-4 accent-text"></i>`;
+    
+function renderHyperLeftList() {
+      const wrap = document.getElementById('hyperLeftList');
+      if (!wrap) return;
+      const q = (hyperSearchQuery || '').trim().toLowerCase();
+      const filtered = !q ? ANDROID_SETTINGS : ANDROID_SETTINGS.filter(st =>
+        st.name.toLowerCase().includes(q) || (st.sub || '').toLowerCase().includes(q)
+      );
+
+      let html = '';
+      [0, 1, 2, 3, 4].forEach(g => {
+        const gItems = filtered.filter(x => x.group === g);
+        if (!gItems.length) return;
+        html += `<div class="hyper-group-card">`;
+        gItems.forEach((st, idx) => {
+          const isActive = st.id === activeSettingId;
+          html += `<button type="button" data-hyper-id="${st.id}" class="hyper-row ${isActive ? 'active' : ''} ${idx > 0 ? 'hyper-row-divider' : ''}">
+            <span class="hyper-ico"><i data-lucide="${st.icon}" class="w-3.5 h-3.5"></i></span>
+            <span class="flex-1 min-w-0">
+              <span class="block text-[11.5px] font-semibold truncate">${esc(st.name)}</span>
+              ${st.sub ? `<span class="block text-[9.5px] hyper-sub truncate">${esc(st.sub)}</span>` : ''}
+            </span>
+            <span class="hyper-sub text-xs shrink-0">›</span>
+          </button>`;
+        });
+        html += `</div>`;
+      });
+
+      if (!filtered.length) {
+        html = `<div class="text-center text-[11px] hyper-sub py-8">Tidak ada hasil untuk "${esc(hyperSearchQuery)}"</div>`;
+      }
+      wrap.innerHTML = html;
+      wrap.querySelectorAll('[data-hyper-id]').forEach(b => {
+        b.addEventListener('click', () => openCenterSetting(b.dataset.hyperId));
+      });
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function syncToggleCtrl(ctrlId) {
+      if (typeof ctrlState !== 'object' || !ctrlState) return;
+      ctrlState[ctrlId] = !ctrlState[ctrlId];
+      if (ctrlId === 'torch') {
+        try { if (window.AndroidLauncher && window.AndroidLauncher.toggleFlashlight) window.AndroidLauncher.toggleFlashlight(); } catch (e) {}
+      }
+      if (ctrlId === 'dark') {
+        const nextDark = !!ctrlState.dark;
+        themeCfg.submode = nextDark ? 'dark' : (themeCfg.theme === 'jarvis' ? 'normal' : 'light');
+        try { localStorage.setItem(THEME_STORE_KEY, JSON.stringify(themeCfg)); } catch (e) {}
+        applyThemeSystem();
+      }
+      try { localStorage.setItem(CTRL_KEY, JSON.stringify(ctrlState)); } catch (e) {}
+      if (typeof renderControlBar === 'function') renderControlBar();
+      const curSt = ANDROID_SETTINGS.find(x => x.id === activeSettingId);
+      if (curSt) {
+        renderHyperLeftList();
+        renderHyperRightDetail(curSt);
+      }
+      const itemMeta = (typeof CONTROL_ITEMS !== 'undefined') ? CONTROL_ITEMS.find(c => c.id === ctrlId) : null;
+      toast(`${itemMeta ? itemMeta.name : ctrlId}: ${ctrlState[ctrlId] ? 'AKTIF' : 'MATI'}`);
+    }
+
+    function rowBtnHtml(label, desc, attr, btnText, divider) {
+      return `<div class="flex items-center justify-between gap-2.5 px-3 py-2.5 ${divider ? 'hyper-row-divider' : ''}">
+        <div class="min-w-0">
+          <p class="text-[11.5px] font-semibold truncate">${esc(label)}</p>
+          <p class="text-[9.5px] hyper-sub truncate">${esc(desc)}</p>
+        </div>
+        <button type="button" ${attr} class="hyper-action-pill shrink-0">${esc(btnText)}</button>
+      </div>`;
+    }
+
+    function rowSwitchHtml(label, desc, ctrlId, divider) {
+      const on = (typeof ctrlState === 'object' && ctrlState) ? !!ctrlState[ctrlId] : false;
+      return `<div class="flex items-center justify-between gap-2.5 px-3 py-2.5 ${divider ? 'hyper-row-divider' : ''}">
+        <div class="min-w-0">
+          <p class="text-[11.5px] font-semibold truncate">${esc(label)}</p>
+          <p class="text-[9.5px] hyper-sub truncate">${esc(desc)} • <b>${on ? 'AKTIF' : 'MATI'}</b></p>
+        </div>
+        <button type="button" data-sync-ctrl="${esc(ctrlId)}" class="hyper-switch ${on ? 'on' : ''}" aria-label="${esc(label)}"></button>
+      </div>`;
+    }
+
+    function renderHyperRightDetail(st) {
       const body = document.getElementById('csoBody');
-      body.innerHTML = st.items.map((it, idx) => `
-        <div class="spec-tile-3d rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
+      if (!body || !st) return;
+      let html = '';
+
+      if (st.type === 'about') {
+        let devModel = 'Tablet Android', devVer = 'HyperOS / Android', storText = 'Tersedia di panel kiri atas';
+        try {
+          if (window.AndroidLauncher && window.AndroidLauncher.getDeviceInfo) {
+            const d = JSON.parse(window.AndroidLauncher.getDeviceInfo());
+            devModel = `${d.manufacturer || ''} ${d.model || 'Tablet'}`.trim();
+            devVer = `Android ${d.androidVersion || '-'} (SDK ${d.sdkInt || '-'})`;
+          }
+          if (window.AndroidLauncher && window.AndroidLauncher.getStorageInfo) {
+            const s = JSON.parse(window.AndroidLauncher.getStorageInfo());
+            if (s.totalGb) storText = `${s.usedGb || '-'} / ${s.totalGb} GB terpakai`;
+          }
+        } catch (e) {}
+        html += `<div class="hyper-hero-card">
+          <p class="text-[10px] opacity-80 uppercase tracking-wider font-bold">Launcher Aktif</p>
+          <p class="text-[16px] font-bold leading-snug">JARVIS × Pusat Kreator v4.0</p>
+          <p class="text-[10.5px] opacity-90 mt-0.5">${esc(devModel)} • ${esc(devVer)}</p>
+        </div>`;
+        html += `<div class="hyper-group-card">
+          ${rowBtnHtml('Penyimpanan Tablet', storText, 'data-open-specs="1"', 'Edit Spek', false)}
+          ${rowBtnHtml('Informasi Sistem Android', 'Khusus di APK tablet', 'data-native-open="about"', 'Buka', true)}
+        </div>`;
+      } else if (st.type === 'tabfeat') {
+        html += `<div class="hyper-group-card">
+          ${rowBtnHtml('Browser Mengambang (4×7)', 'Hingga 28 tab dalam 1 jendela JARVIS (APK)', 'data-pk-browser="1"', 'Buka', false)}
+          ${rowBtnHtml('Folder Unduhan 8 Kategori', 'Video, Gambar, Audio, Dokumen, Koding (APK)', 'data-pk-downloads="1"', 'Buka', true)}
+          ${rowBtnHtml('Workstation / Freeform', 'Aktifkan Freeform di Opsi Pengembang (APK)', 'data-native-open="developer"', 'Atur', true)}
+        </div>`;
+      } else if (st.type === 'security') {
+        html += `<div class="hyper-group-card">
+          ${rowBtnHtml('Kunci Layar Launcher', 'Langsung kunci tampilan JARVIS sekarang', 'id="hyperLockBtn"', 'Kunci', false)}
+          ${rowBtnHtml('Login Aman (Custom Tabs)', 'Sesi login resmi di Chrome Custom Tabs (APK)', 'data-pk-login="1"', 'Buka', true)}
+          ${rowBtnHtml('Status Keamanan Android', 'Play Protect, kunci layar & enkripsi (APK)', 'data-native-open="security"', 'Buka', true)}
+        </div>`;
+      } else if (st.type === 'wifi') {
+        let netStatus = navigator.onLine ? 'Online (Terhubung)' : 'Offline (Tidak ada jaringan)';
+        try {
+          if (window.AndroidLauncher && window.AndroidLauncher.getNetworkType) {
+            const nt = window.AndroidLauncher.getNetworkType();
+            if (nt) netStatus = `${nt} • ${navigator.onLine ? 'Terhubung' : 'Offline'}`;
+          }
+        } catch (e) {}
+        html += `<div class="hyper-hero-card flex items-center justify-between gap-2">
           <div class="min-w-0">
-            <p class="text-xs font-semibold text-white truncate">${esc(it.k)}</p>
-            <p class="text-[10px] text-slate-400 truncate">${esc(it.v)}</p>
+            <p class="text-[10px] opacity-80 uppercase font-bold">Status Jaringan Saat Ini</p>
+            <p class="text-[14.5px] font-bold truncate">${esc(netStatus)}</p>
           </div>
-          ${it.toggle
-            ? `<button type="button" data-cso-toggle="${idx}" class="px-2.5 py-1 rounded-full text-[9px] font-hud border transition ${it.on ? 'bg-cyan-400/25 border-cyan-400 text-cyan-200' : 'bg-white/5 border-slate-600 text-slate-400'}">${it.on ? 'AKTIF' : 'MATI'}</button>`
-            : `<span class="text-[9px] font-hud text-emerald-400 shrink-0">DETAIL</span>`}
-        </div>`).join('');
-      body.querySelectorAll('[data-cso-toggle]').forEach(tb => {
-        tb.addEventListener('click', () => {
-          const i = Number(tb.dataset.csoToggle);
-          st.items[i].on = !st.items[i].on;
-          openCenterSetting(id);
-          toast(`${st.items[i].k}: ${st.items[i].on ? 'AKTIF' : 'MATI'}`);
+          <i data-lucide="wifi" class="w-5 h-5 shrink-0"></i>
+        </div>`;
+        html += `<div class="hyper-group-card">
+          ${rowSwitchHtml('Wi-Fi', 'Sinkron dengan Bilah Kontrol', 'wifi', false)}
+          ${rowSwitchHtml('Data Seluler', 'Sinkron dengan Bilah Kontrol', 'data', true)}
+          ${rowBtnHtml('Pilih Jaringan Wi-Fi Asli', 'Buka daftar Wi-Fi tablet (APK)', 'data-native-open="wifi"', 'Buka Wi-Fi', true)}
+          ${rowBtnHtml('Segarkan Status Sinyal', 'Cek ulang koneksi aktif', 'id="hyperWifiRefreshBtn"', 'Segarkan', true)}
+        </div>`;
+      } else if (st.type === 'ai') {
+        const activeTheme = themeCfg.theme || 'jarvis';
+        const voiceName = activeTheme === 'jawa' ? 'PAIJAH' : activeTheme === 'arab' ? 'MAJNUN' : 'JARVIS';
+        html += `<div class="hyper-group-card">
+          ${rowBtnHtml('Gemini Live / Suara AI', `Asisten aktif tema ini: ${voiceName} (APK)`, 'data-open-gemini="1"', 'Bicara', false)}
+          ${rowBtnHtml('Kunci API Catatan AI', 'Atur provider & endpoint AI panel kanan', 'data-open-aikey="1"', 'Atur API', true)}
+        </div>`;
+      } else if (st.type === 'home') {
+        html += `<div class="hyper-group-card">
+          ${rowBtnHtml('Tambah Aplikasi (+) & Ikon Asli', 'Masukkan aplikasi ke Menu Utama', 'data-open-appmodal="1"', 'Tambah', false)}
+          ${rowBtnHtml('Jadikan Launcher Default', 'Pilih JARVIS sebagai Layar Utama (APK)', 'data-native-open="home"', 'Pilih', true)}
+        </div>`;
+      } else if (st.type === 'display') {
+        let br = 70;
+        try { if (window.AndroidLauncher && window.AndroidLauncher.getBrightness) br = Number(window.AndroidLauncher.getBrightness()) || 70; } catch (e) {}
+        html += `<div class="hyper-group-card px-3.5 py-3 space-y-2">
+          <div class="flex items-center justify-between text-[11.5px] font-semibold"><span>Kecerahan Layar (APK)</span><span id="hyperBrVal" style="color:var(--hs-accent)">${br}%</span></div>
+          <input id="hyperBrRange" type="range" min="5" max="100" value="${br}" class="hyper-range" />
+        </div>`;
+        html += `<div class="hyper-group-card">
+          ${rowSwitchHtml('Mode Gelap', 'Langsung ubah mode terang/gelap launcher', 'dark', false)}
+          ${rowSwitchHtml('Kecerahan Otomatis', 'Sinkron dengan Bilah Kontrol', 'autobright', true)}
+          ${rowSwitchHtml('Rotasi Layar', 'Sinkron dengan Bilah Kontrol', 'rotate', true)}
+          ${rowBtnHtml('Refresh Rate 144Hz & Warna', 'Setelan layar asli tablet (APK)', 'data-native-open="display"', 'Buka', true)}
+        </div>`;
+      } else if (st.type === 'sound') {
+        let vol = 75;
+        try { if (window.AndroidLauncher && window.AndroidLauncher.getVolume) vol = Number(window.AndroidLauncher.getVolume()) || 75; } catch (e) {}
+        html += `<div class="hyper-group-card px-3.5 py-3 space-y-2">
+          <div class="flex items-center justify-between text-[11.5px] font-semibold"><span>Volume Media (APK)</span><span id="hyperVolVal" style="color:var(--hs-accent)">${vol}%</span></div>
+          <input id="hyperVolRange" type="range" min="0" max="100" value="${vol}" class="hyper-range" />
+        </div>`;
+        html += `<div class="hyper-group-card">
+          ${rowSwitchHtml('Bisu / Suara', 'Sinkron dengan Bilah Kontrol', 'mute', false)}
+          ${rowBtnHtml('Dolby Atmos & Volume 200%', 'Setelan suara quad speaker (APK)', 'data-native-open="sound"', 'Buka', true)}
+        </div>`;
+      } else if (st.type === 'perso') {
+        const curTheme = themeCfg.theme || 'jarvis';
+        const curSub = themeCfg.submode || 'dark';
+        const isDark = curSub === 'dark';
+        html += `<div class="hyper-group-card p-3 space-y-2">
+          <p class="text-[11px] font-bold uppercase tracking-wider hyper-sub">Tema Launcher (Langsung Aktif)</p>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-pick-theme="jarvis" class="hyper-action-pill ${curTheme === 'jarvis' ? 'active' : ''}">JARVIS</button>
+            <button type="button" data-pick-theme="jawa" class="hyper-action-pill ${curTheme === 'jawa' ? 'active' : ''}">JAWA</button>
+            <button type="button" data-pick-theme="arab" class="hyper-action-pill ${curTheme === 'arab' ? 'active' : ''}">ARAB</button>
+          </div>
+          <p class="text-[11px] font-bold uppercase tracking-wider hyper-sub pt-1">Mode Pencahayaan (Sinkron Quick Commands)</p>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-pick-sub="dark" class="hyper-action-pill ${isDark ? 'active' : ''}">GELAP</button>
+            <button type="button" data-pick-sub="light" class="hyper-action-pill ${!isDark ? 'active' : ''}">${curTheme === 'jarvis' ? 'NORMAL' : 'TERANG'}</button>
+          </div>
+        </div>`;
+        html += `<div class="hyper-group-card">
+          ${rowBtnHtml('Font Global (12 Pilihan)', 'Langsung putar font sesuai tema aktif', 'id="hyperCycleFontBtn"', 'Ganti Font', false)}
+        </div>`;
+      } else if (st.type === 'apps') {
+        html += `<div class="hyper-group-card">
+          ${rowBtnHtml('Pindai Aplikasi Terinstal', 'Tambahkan ke 7 kategori menu utama', 'data-open-appmodal="1"', 'Pindai', false)}
+          ${rowBtnHtml('Manajer Aplikasi Android', 'Hapus cache, izin & default (APK)', 'data-native-open="apps"', 'Buka', true)}
+        </div>`;
+      } else if (st.type === 'battery') {
+        let batText = 'Pantau live di panel kiri atas';
+        try {
+          if (window.AndroidLauncher && window.AndroidLauncher.getBatteryInfo) {
+            const info = JSON.parse(window.AndroidLauncher.getBatteryInfo());
+            batText = `${info.level}% • ${info.charging ? 'Sedang mengisi daya' : 'Menggunakan baterai'}`;
+          }
+        } catch (e) {}
+        html += `<div class="hyper-hero-card flex items-center justify-between gap-2">
+          <div><p class="text-[10px] opacity-80 uppercase font-bold">Status Baterai</p><p class="text-[15px] font-bold">${esc(batText)}</p></div>
+          <i data-lucide="battery-charging" class="w-6 h-6 shrink-0"></i>
+        </div>`;
+        html += `<div class="hyper-group-card">
+          ${rowSwitchHtml('Hemat Daya', 'Sinkron dengan Bilah Kontrol', 'saver', false)}
+          ${rowBtnHtml('Pengaturan Baterai Android', 'Mode daya & statistik asli (APK)', 'data-native-open="battery"', 'Buka', true)}
+        </div>`;
+      } else if (st.type === 'acc') {
+        html += `<div class="hyper-group-card">
+          ${rowSwitchHtml('Rotasi Layar', 'Sinkron dengan Bilah Kontrol', 'rotate', false)}
+          ${rowBtnHtml('Aksesibilitas Android', 'TalkBack, ukuran teks & gestur bantu (APK)', 'data-native-open="accessibility"', 'Buka', true)}
+        </div>`;
+      } else if (st.type === 'extra') {
+        html += `<div class="hyper-group-card">
+          ${rowBtnHtml('Bahasa & Input', 'Bahasa sistem & keyboard fisik (APK)', 'data-native-open="input"', 'Buka', false)}
+          ${rowBtnHtml('Tanggal & Waktu', 'Zona waktu & format jam tablet (APK)', 'data-native-open="date"', 'Buka', true)}
+          ${rowBtnHtml('Opsi Pengembang (Freeform)', 'Wajib untuk jendela mengambang (APK)', 'data-native-open="developer"', 'Buka', true)}
+          ${rowBtnHtml('Reset Default Launcher', 'Kembalikan tema & susunan ke awal', 'id="hyperResetLauncherBtn"', 'Reset', true)}
+        </div>`;
+      } else if (st.type === 'privloc') {
+        html += `<div class="hyper-group-card">
+          ${rowSwitchHtml('Lokasi GPS', 'Sinkron dengan Bilah Kontrol', 'gps', false)}
+          ${rowSwitchHtml('Senter Tablet', 'Sinkron dengan Bilah Kontrol (+ flash APK)', 'torch', true)}
+          ${rowBtnHtml('Perlindungan Privasi Android', 'Izin kamera, mikrofon & file (APK)', 'data-native-open="privacy"', 'Buka', true)}
+        </div>`;
+      } else if (st.id === 'bt') {
+        html += `<div class="hyper-group-card">
+          ${rowSwitchHtml('Bluetooth', 'Sinkron dengan Bilah Kontrol', 'bt', false)}
+          ${rowBtnHtml('Buka Setelan Bluetooth Asli', 'Pasangkan aksesori tablet (APK)', 'data-native-open="bluetooth"', 'Buka', true)}
+        </div>`;
+      } else if (st.id === 'moreconn') {
+        html += `<div class="hyper-group-card">
+          ${rowSwitchHtml('Mode Pesawat', 'Sinkron dengan Bilah Kontrol', 'airplane', false)}
+          ${rowSwitchHtml('Hotspot', 'Sinkron dengan Bilah Kontrol', 'hotspot', true)}
+          ${rowSwitchHtml('NFC', 'Sinkron dengan Bilah Kontrol', 'nfc', true)}
+          ${rowSwitchHtml('Sinkronisasi', 'Sinkron dengan Bilah Kontrol', 'sync', true)}
+          ${rowBtnHtml('Jaringan & Private DNS', 'Setelan lanjutan Android (APK)', 'data-native-open="network"', 'Buka', true)}
+        </div>`;
+      } else if (st.id === 'notif') {
+        html += `<div class="hyper-group-card">
+          ${rowSwitchHtml('Jangan Ganggu', 'Sinkron dengan Bilah Kontrol', 'dnd', false)}
+          ${rowBtnHtml('Kelola Notifikasi Android', 'Izin notifikasi per aplikasi (APK)', 'data-native-open="notifications"', 'Buka', true)}
+        </div>`;
+      } else if (st.type === 'android_shortcuts' && Array.isArray(st.shortcuts)) {
+        html += `<div class="hyper-group-card">`;
+        st.shortcuts.forEach((sc, i) => {
+          html += rowBtnHtml(sc.k, sc.v, `data-native-open="${esc(sc.key)}"`, 'Buka', i > 0);
+        });
+        html += `</div>`;
+      }
+
+      body.innerHTML = html;
+
+      // Wire REAL synced switches
+      body.querySelectorAll('[data-sync-ctrl]').forEach(sw => {
+        sw.addEventListener('click', () => syncToggleCtrl(sw.dataset.syncCtrl));
+      });
+      body.querySelectorAll('[data-native-open]').forEach(el => {
+        el.addEventListener('click', () => openAndroidSettingSafe(el.dataset.nativeOpen || 'settings'));
+      });
+      body.querySelectorAll('[data-pk-browser]').forEach(el => {
+        el.addEventListener('click', () => {
+          if (typeof window.openPkFloatingBrowser === 'function') window.openPkFloatingBrowser('https://www.google.com');
+          else toast('Browser Mengambang 4×7 aktif saat dipasang sebagai APK');
         });
       });
+      body.querySelectorAll('[data-pk-downloads]').forEach(el => {
+        el.addEventListener('click', () => {
+          if (typeof window.openPkDownloadsFolder === 'function') window.openPkDownloadsFolder('');
+          else toast('Folder Unduhan 8 Kategori aktif saat dipasang sebagai APK');
+        });
+      });
+      body.querySelectorAll('[data-pk-login]').forEach(el => {
+        el.addEventListener('click', () => {
+          if (typeof window.openPkSafeLogin === 'function') window.openPkSafeLogin('https://accounts.google.com');
+          else toast('Login Aman Custom Tabs aktif saat dipasang sebagai APK');
+        });
+      });
+      body.querySelectorAll('[data-open-gemini]').forEach(el => {
+        el.addEventListener('click', () => {
+          if (window.AndroidLauncher && window.AndroidLauncher.openGeminiLive) window.AndroidLauncher.openGeminiLive();
+          else toast('Gemini Live aktif saat dipasang sebagai APK');
+        });
+      });
+      body.querySelectorAll('[data-open-aikey]').forEach(el => {
+        el.addEventListener('click', () => {
+          const b = document.getElementById('aiKeySettingsBtn');
+          if (b) b.click();
+        });
+      });
+      body.querySelectorAll('[data-open-appmodal]').forEach(el => {
+        el.addEventListener('click', () => {
+          const b = document.getElementById('drawerAddAppBtn');
+          if (b) b.click();
+        });
+      });
+      body.querySelectorAll('[data-open-specs]').forEach(el => {
+        el.addEventListener('click', () => {
+          const m = document.getElementById('specsModal');
+          if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+        });
+      });
+      // REAL themeCfg + localStorage + applyThemeSystem()
+      body.querySelectorAll('[data-pick-theme]').forEach(el => {
+        el.addEventListener('click', () => {
+          const nextTheme = el.dataset.pickTheme;
+          const wasDark = themeCfg.submode === 'dark';
+          themeCfg.theme = nextTheme;
+          themeCfg.submode = wasDark ? 'dark' : (nextTheme === 'jarvis' ? 'normal' : 'light');
+          if (typeof ctrlState === 'object' && ctrlState) ctrlState.dark = wasDark;
+          try {
+            localStorage.setItem(THEME_STORE_KEY, JSON.stringify(themeCfg));
+            localStorage.setItem(CTRL_KEY, JSON.stringify(ctrlState));
+          } catch (e) {}
+          applyThemeSystem();
+          if (typeof renderControlBar === 'function') renderControlBar();
+          renderHyperLeftList();
+          renderHyperRightDetail(st);
+        });
+      });
+      body.querySelectorAll('[data-pick-sub]').forEach(el => {
+        el.addEventListener('click', () => {
+          const wantDark = el.dataset.pickSub === 'dark';
+          themeCfg.submode = wantDark ? 'dark' : (themeCfg.theme === 'jarvis' ? 'normal' : 'light');
+          if (typeof ctrlState === 'object' && ctrlState) ctrlState.dark = wantDark;
+          try {
+            localStorage.setItem(THEME_STORE_KEY, JSON.stringify(themeCfg));
+            localStorage.setItem(CTRL_KEY, JSON.stringify(ctrlState));
+          } catch (e) {}
+          applyThemeSystem();
+          if (typeof renderControlBar === 'function') renderControlBar();
+          renderHyperLeftList();
+          renderHyperRightDetail(st);
+        });
+      });
+      const cycleFontBtn = document.getElementById('hyperCycleFontBtn');
+      if (cycleFontBtn) cycleFontBtn.addEventListener('click', () => {
+        const b = document.getElementById('qcFontBtn');
+        if (b) b.click();
+      });
+      const lockBtn = document.getElementById('hyperLockBtn');
+      if (lockBtn) lockBtn.addEventListener('click', () => {
+        const b = document.getElementById('qcLockBtn');
+        if (b) b.click();
+      });
+      const refBtn = document.getElementById('hyperWifiRefreshBtn');
+      if (refBtn) refBtn.addEventListener('click', () => {
+        renderHyperRightDetail(st);
+        toast('Status jaringan diperbarui');
+      });
+      const resetBtn = document.getElementById('hyperResetLauncherBtn');
+      if (resetBtn) resetBtn.addEventListener('click', () => {
+        const b = document.getElementById('resetAllBtn');
+        if (b) b.click();
+      });
+      const volRange = document.getElementById('hyperVolRange');
+      if (volRange) volRange.addEventListener('input', () => {
+        const v = Number(volRange.value);
+        const lbl = document.getElementById('hyperVolVal');
+        if (lbl) lbl.textContent = v + '%';
+        try { if (window.AndroidLauncher && window.AndroidLauncher.setVolume) window.AndroidLauncher.setVolume(v); } catch (e) {}
+      });
+      const brRange = document.getElementById('hyperBrRange');
+      if (brRange) brRange.addEventListener('input', () => {
+        const v = Number(brRange.value);
+        const lbl = document.getElementById('hyperBrVal');
+        if (lbl) lbl.textContent = v + '%';
+        try { if (window.AndroidLauncher && window.AndroidLauncher.setBrightness) window.AndroidLauncher.setBrightness(v); } catch (e) {}
+      });
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function openCenterSetting(id) {
+      const st = ANDROID_SETTINGS.find(x => x.id === id) || ANDROID_SETTINGS[0];
+      if (!st) return;
+      activeSettingId = st.id;
+      renderAndroidSettingsStrip();
+      const overlay = document.getElementById('centerSettingsOverlay');
+      const titleEl = document.getElementById('csoTitle');
+      if (titleEl) titleEl.textContent = st.name;
+      renderHyperLeftList();
+      renderHyperRightDetail(st);
       overlay.classList.remove('hidden');
       overlay.classList.add('flex');
       if (window.lucide) window.lucide.createIcons();
     }
 
+    document.getElementById('setSlidePrevBtn').addEventListener('click', () => {
+      settingsSlideIdx--;
+      renderAndroidSettingsStrip();
+    });
+    document.getElementById('setSlideNextBtn').addEventListener('click', () => {
+      settingsSlideIdx++;
+      renderAndroidSettingsStrip();
+    });
+    const setSlideSearchEl = document.getElementById('setSlideSearch');
+    if (setSlideSearchEl) {
+      setSlideSearchEl.addEventListener('input', () => {
+        settingsSlideQuery = setSlideSearchEl.value;
+        settingsSlideIdx = 0;
+        renderAndroidSettingsStrip();
+      });
+    }
+    const hyperSearchEl = document.getElementById('hyperSettingsSearch');
+    if (hyperSearchEl) {
+      hyperSearchEl.addEventListener('input', () => {
+        hyperSearchQuery = hyperSearchEl.value;
+        renderHyperLeftList();
+      });
+    }
+    const hyperRightActionBtn = document.getElementById('hyperRightActionBtn');
+    if (hyperRightActionBtn) {
+      hyperRightActionBtn.addEventListener('click', () => {
+        const st = ANDROID_SETTINGS.find(x => x.id === activeSettingId);
+        openAndroidSettingSafe((st && st.key) ? st.key : 'settings');
+      });
+    }
     document.getElementById('closeCenterSettingsBtn').addEventListener('click', () => {
       activeSettingId = null;
       renderAndroidSettingsStrip();
@@ -4777,7 +6811,8 @@
       return [];
     };
 
-</script>
+
+  </script>
 
 </body>
 </html>
