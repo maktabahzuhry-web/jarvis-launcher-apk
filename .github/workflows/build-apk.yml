@@ -1,5 +1,4 @@
-
-name: Build Android Tablet Launcher APK
+name: Build JARVIS x Pusat Kreator Launcher APK
 
 on:
   push:
@@ -33,6 +32,18 @@ jobs:
             yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
           fi
 
+      - name: Prepare Permanent Keystore & Auto Version
+        env:
+          PK_KEYSTORE_BASE64: ${{ secrets.PK_KEYSTORE_BASE64 }}
+        run: |
+          echo "PK_VERSION_CODE=$(( ${GITHUB_RUN_NUMBER} + 10 ))" >> "$GITHUB_ENV"
+          echo "PK_VERSION_NAME=4.${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+          if [ -n "$PK_KEYSTORE_BASE64" ]; then
+            echo "$PK_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > "$RUNNER_TEMP/jarvis.jks"
+            echo "PK_KEYSTORE_PATH=$RUNNER_TEMP/jarvis.jks" >> "$GITHUB_ENV"
+            echo "Permanent keystore loaded — update APK langsung menimpa tanpa hapus data."
+          fi
+
       - name: Install dependencies
         run: npm install
 
@@ -43,20 +54,17 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Install native MainActivity.java
+      - name: Install integrated native Java classes
         run: |
-          if [ -f "native/MainActivity.java" ]; then
-            mkdir -p android/app/src/main/java/com/maktabahzuhry/jarvislauncher
-            cp native/MainActivity.java android/app/src/main/java/com/maktabahzuhry/jarvislauncher/MainActivity.java
-          fi
+          DEST="android/app/src/main/java/com/maktabahzuhry/jarvislauncher"
+          mkdir -p "$DEST"
+          cp native/MainActivity.java "$DEST/MainActivity.java"
+          cp native/FloatingBrowserOverlay.java "$DEST/FloatingBrowserOverlay.java"
+          cp native/PkDownloadEngine.java "$DEST/PkDownloadEngine.java"
 
-      - name: Configure AndroidManifest as Tablet Home Launcher
-        run: |
-          if [ -f "patch_manifest.py" ]; then
-            python3 patch_manifest.py
-          else
-            echo "patch_manifest.py tidak ditemukan, melewati patch manifest."
-          fi
+      - name: Patch AndroidManifest.xml & Gradle
+        run: python3 patch_manifest.py
+
       - name: Switch Maven Central to Google mirror (avoid 429)
         run: |
           if [ -f "android/build.gradle" ]; then
@@ -65,6 +73,10 @@ jobs:
 
       - name: Build Debug APK with Gradle
         working-directory: android
+        env:
+          PK_KEYSTORE_PASSWORD: ${{ secrets.PK_KEYSTORE_PASSWORD }}
+          PK_KEY_ALIAS: ${{ secrets.PK_KEY_ALIAS }}
+          PK_KEY_PASSWORD: ${{ secrets.PK_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
@@ -72,6 +84,6 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: JARVIS-Launcher-APK
+          name: JARVIS-PusatKreator-Launcher-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
