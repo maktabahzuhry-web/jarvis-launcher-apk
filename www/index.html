@@ -2609,8 +2609,6 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
 /* === GPU COMPOSITING & RINGAN (TANPA KURANGI 3D & ANIMASI) === */
 #bgCanvas, #globeCanvas {
   transform: translateZ(0);
-  will-change: transform;
-  contain: strict;
 }
 .hud-card, .hud-3d-panel {
   contain: layout style;
@@ -6847,11 +6845,12 @@ header, #mainTaskbar {
     window.addEventListener('resize', resizeBg);
     window.addEventListener('pointermove', e => { pointer.x = e.clientX; pointer.y = e.clientY; });
 
-    let _bgFrameSkip = 0;
-    function drawBg() {
+    let _bgLastTs = 0;
+    function drawBg(ts) {
       if (document.hidden) { requestAnimationFrame(drawBg); return; }
-      _bgFrameSkip = (_bgFrameSkip + 1) & 1;
-      if (_bgFrameSkip === 1) { requestAnimationFrame(drawBg); return; }
+      const now = ts || performance.now();
+      if (now - _bgLastTs < 50) { requestAnimationFrame(drawBg); return; }
+      _bgLastTs = now;
       bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
       const isM85 = state.mode === 'mark85';
       const maxDist = isM85 ? 148 : 125;
@@ -8383,31 +8382,30 @@ header, #mainTaskbar {
       }
     }
 
-    let _gcRect = { width: 480, height: 360 };
-    let _gcCtx = null;
-    function _syncGlobeRect() {
-      const gc = document.getElementById('globeCanvas');
-      if (!gc) return;
-      const r = gc.getBoundingClientRect();
-      if (r.width > 0 && r.height > 0) {
-        _gcRect = { width: r.width, height: r.height };
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-        const tw = Math.round(r.width * dpr), th = Math.round(r.height * dpr);
-        if (gc.width !== tw || gc.height !== th) { gc.width = tw; gc.height = th; }
-      }
-    }
-    window.addEventListener('resize', _syncGlobeRect, { passive: true });
-    function drawGlobe() {
+    let _gcLastTs = 0;
+    function drawGlobe(ts) {
       const gc = document.getElementById('globeCanvas');
       if (!gc) return;
       if (document.hidden) { requestAnimationFrame(drawGlobe); return; }
+      const now = ts || performance.now();
+      if (_gcLastTs && now - _gcLastTs < 32) { requestAnimationFrame(drawGlobe); return; }
+      _gcLastTs = now;
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      if (gc.width === 0 || gc.height === 0) _syncGlobeRect();
-      if (!_gcCtx) _gcCtx = gc.getContext('2d');
-      const gCtx = _gcCtx;
+      const rect = gc.getBoundingClientRect();
+      const w = rect.width || gc.clientWidth || 480;
+      const h = rect.height || gc.clientHeight || 360;
+      if (w > 10 && h > 10) {
+        const tw = Math.round(w * dpr), th = Math.round(h * dpr);
+        if (gc.width !== tw || gc.height !== th) {
+          gc.width = tw;
+          gc.height = th;
+        }
+      }
+      const gCtx = gc.getContext('2d');
+      if (!gCtx) { requestAnimationFrame(drawGlobe); return; }
+      gCtx.setTransform(1, 0, 0, 1, 0, 0);
       gCtx.save();
       gCtx.scale(dpr, dpr);
-      const w = _gcRect.width || 480, h = _gcRect.height || 360;
       const animOn = (typeof launcherPrefs !== 'object' || !launcherPrefs || launcherPrefs.animCore !== false);
       const nowT = animOn ? (performance.now() / 1000) : (window.__jarvisFrozenT || 12.5);
       if (animOn) window.__jarvisFrozenT = nowT;
@@ -8885,12 +8883,13 @@ header, #mainTaskbar {
       renderSignalBars('sigHealthBars', healthBars, healthColor);
     }
 
+    const CPU_SAMPLE_MS = 2500;
     function sampleCpuLoad() {
       const now = performance.now();
       const delta = now - lastCpuSampleTs;
       lastCpuSampleTs = now;
-      const jitter = Math.max(0, delta - 1200);
-      const target = Math.min(92, Math.max(14, Math.round(22 + jitter * 0.55 + (Math.random() * 14 - 5))));
+      const jitter = Math.max(0, delta - CPU_SAMPLE_MS);
+      const target = Math.min(92, Math.max(12, Math.round(18 + jitter * 0.18 + (Math.random() * 10 - 4))));
       liveCpuPct = Math.round(liveCpuPct * 0.55 + target * 0.45);
       updateDiagnosticsUI();
     }
@@ -11051,7 +11050,8 @@ function renderHyperLeftList() {
     renderAndroidSettingsStrip();
     renderCustomDock();
     populateAiSelect();
-    setInterval(sampleCpuLoad, 2500);
+    lastCpuSampleTs = performance.now();
+    setInterval(sampleCpuLoad, CPU_SAMPLE_MS);
     resizeBg();
     drawBg();
     drawGlobe();
@@ -11225,12 +11225,7 @@ function renderHyperLeftList() {
         });
       }
       applyRealIcons();
-      let _niTimer = null;
-      const _niObs = new MutationObserver(() => {
-        if (_niTimer) return;
-        _niTimer = setTimeout(() => { _niTimer = null; applyRealIcons(); }, 300);
-      });
-      _niObs.observe(document.body, { childList: true, subtree: true });
+      window.refreshNativeIcons = applyRealIcons;
     })();
 
 
