@@ -11975,45 +11975,63 @@ function renderHyperLeftList() {
 
   function readIconFileFast(file, cb) {
     if (!file) return;
-    const isSvg = (file.type && file.type.includes('svg')) || /\.svg$/i.test(file.name || '');
-    const reader = new FileReader();
-    reader.onload = () => {
-      let raw = String(reader.result || '');
-      const nameLow = String(file.name || '').toLowerCase();
-      if (raw.startsWith('data:application/octet-stream;') || raw.startsWith('data:;')) {
-        const idxComma = raw.indexOf(',');
-        if (idxComma !== -1) {
-          const mimeFix = nameLow.endsWith('.svg') ? 'image/svg+xml'
-            : (nameLow.endsWith('.webp') ? 'image/webp'
-            : (nameLow.endsWith('.jpg') || nameLow.endsWith('.jpeg') ? 'image/jpeg' : 'image/png'));
-          raw = 'data:' + mimeFix + ';base64,' + raw.slice(idxComma + 1);
+    const nameLow = String(file.name || '').toLowerCase();
+    const isSvg = (file.type && file.type.includes('svg')) || nameLow.endsWith('.svg');
+
+    if (isSvg) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        let raw = String(reader.result || '');
+        if (raw.startsWith('data:application/octet-stream;') || raw.startsWith('data:;')) {
+          const comma = raw.indexOf(',');
+          if (comma !== -1) raw = 'data:image/svg+xml;base64,' + raw.slice(comma + 1);
         }
-      }
-      if (isSvg || raw.startsWith('data:image/svg+xml')) {
-        cb(raw, Math.round(file.size / 1024));
-        return;
-      }
-      // Resize PNG/JPG/WEBP ke maks 144x144 agar ringan & instan di WebView
-      const img = new Image();
-      img.onload = () => {
-        try {
-          const MAX = 144;
-          const scale = Math.min(1, MAX / Math.max(img.width || 1, img.height || 1));
-          const w = Math.max(1, Math.round((img.width || MAX) * scale));
-          const h = Math.max(1, Math.round((img.height || MAX) * scale));
-          const cv = document.createElement('canvas');
-          cv.width = w; cv.height = h;
-          cv.getContext('2d').drawImage(img, 0, 0, w, h);
-          const out = cv.toDataURL('image/png');
-          cb(out, Math.round(out.length * 0.75 / 1024));
-        } catch {
-          cb(raw, Math.round(file.size / 1024));
-        }
+        cb(raw, Math.max(1, Math.round((file.size || raw.length) / 1024)));
       };
-      img.onerror = () => cb(raw, Math.round(file.size / 1024));
-      img.src = raw;
+      reader.onerror = () => notify('Gagal membaca file SVG', true);
+      reader.readAsDataURL(file);
+      return;
+    }
+
+    // Untuk PNG/JPG/WEBP: pakai ObjectURL (nol beban RAM Base64 awal → anti-crash di tablet!)
+    let objUrl = '';
+    try { objUrl = URL.createObjectURL(file); } catch {}
+    if (!objUrl) {
+      notify('Peramban tidak mendukung ObjectURL', true);
+      return;
+    }
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const MAX = 192;
+        const scale = Math.min(1, MAX / Math.max(img.width || 1, img.height || 1));
+        const w = Math.max(1, Math.round((img.width || MAX) * scale));
+        const h = Math.max(1, Math.round((img.height || MAX) * scale));
+        const cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        const ctx = cv.getContext('2d');
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        // Coba WebP dulu (jauh lebih kecil), fallback PNG jika WebP tidak didukung
+        let out = cv.toDataURL('image/png');
+        if (out.length > 90000) {
+          try {
+            const wOut = cv.toDataURL('image/webp', 0.86);
+            if (wOut.startsWith('data:image/webp')) out = wOut;
+          } catch {}
+        }
+        cb(out, Math.max(1, Math.round(out.length * 0.75 / 1024)));
+      } catch (e) {
+        notify('Gagal memproses gambar: ' + (e && e.message ? e.message : 'error'), true);
+      } finally {
+        try { URL.revokeObjectURL(objUrl); } catch {}
+      }
     };
-    reader.readAsDataURL(file);
+    img.onerror = () => {
+      try { URL.revokeObjectURL(objUrl); } catch {}
+      notify('Format gambar tidak dapat dibaca', true);
+    };
+    img.src = objUrl;
   }
 
   function formatIconLabel(uri) {
@@ -12301,7 +12319,10 @@ function renderHyperLeftList() {
               <div class="me-grid-2">
                 <div>
                   <label class="me-label">Upload File Ikon (.svg / .png)</label>
-                  <input type="file" accept="*/*,.svg,.png,.webp,.jpg,.jpeg,image/*" class="me-input" id="meFile_${idx}" style="padding:5px;" />
+                  <label class="me-btn me-btn-primary" style="cursor:pointer; width:100%;">
+                    <span>⬆ Pilih PNG / SVG</span>
+                    <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,.png,.jpg,.jpeg,.webp,.svg" id="meFile_${idx}" style="display:none;" />
+                  </label>
                 </div>
                 <div>
                   <label class="me-label">Emoji Cadangan</label>
@@ -12346,6 +12367,7 @@ function renderHyperLeftList() {
         fInput.addEventListener('change', () => {
           const file = fInput.files && fInput.files[0];
           if (!file) return;
+          fInput.value = '';
           notify(`Memproses "${file.name}"...`);
           readIconFileFast(file, (val, kb) => {
             srcInput.dataset.uri = val;
@@ -12482,7 +12504,10 @@ function renderHyperLeftList() {
               <div class="me-grid-2">
                 <div>
                   <label class="me-label">Upload Ikon (.svg / .png)</label>
-                  <input type="file" accept="*/*,.svg,.png,.webp,.jpg,.jpeg,image/*" class="me-input" id="meDFile_${idx}" style="padding:5px;" />
+                  <label class="me-btn me-btn-primary" style="cursor:pointer; width:100%;">
+                    <span>⬆ Pilih PNG / SVG</span>
+                    <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,.png,.jpg,.jpeg,.webp,.svg" id="meDFile_${idx}" style="display:none;" />
+                  </label>
                 </div>
                 <div>
                   <label class="me-label">Emoji Cadangan</label>
@@ -12526,6 +12551,7 @@ function renderHyperLeftList() {
         fInput.addEventListener('change', () => {
           const file = fInput.files && fInput.files[0];
           if (!file) return;
+          fInput.value = '';
           notify(`Memproses "${file.name}"...`);
           readIconFileFast(file, (val, kb) => {
             srcInput.dataset.uri = val;
