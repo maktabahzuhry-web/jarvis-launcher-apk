@@ -96,6 +96,9 @@ public class MainActivity extends BridgeActivity {
             settings.setMediaPlaybackRequiresUserGesture(false);
             settings.setJavaScriptCanOpenWindowsAutomatically(true);
             settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                settings.setOffscreenPreRaster(true);
+            }
 
             CookieManager.getInstance().setAcceptCookie(true);
             CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
@@ -131,32 +134,29 @@ public class MainActivity extends BridgeActivity {
                     }
                     fileChooserCallback = filePathCallback;
 
-                    Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-                    intent.addCategory(Intent.CATEGORY_OPENABLE);
-                    intent.setType("*/*");
-
-                    if (fileChooserParams != null && fileChooserParams.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) {
-                        intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
-                    }
-
-                    // Prioritaskan Files by Google (com.google.android.apps.nbu.files)
+                    // Gunakan ACTION_OPEN_DOCUMENT (pemilih sistem ringan & instan, tanpa cold-start berat)
                     try {
-                        intent.setPackage(FILES_BY_GOOGLE_PKG);
-                        if (intent.resolveActivity(getPackageManager()) != null) {
-                            startActivityForResult(intent, REQ_FILE_CHOOSER);
-                            return true;
+                        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                        intent.addCategory(Intent.CATEGORY_OPENABLE);
+                        intent.setType("*/*");
+                        intent.putExtra(Intent.EXTRA_LOCAL_ONLY, true);
+                        if (fileChooserParams != null && fileChooserParams.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) {
+                            intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
                         }
+                        startActivityForResult(intent, REQ_FILE_CHOOSER);
+                        return true;
                     } catch (Exception ignored) {}
 
-                    // Fallback ke pemilih file standar Android
+                    // Fallback ke ACTION_GET_CONTENT standar tanpa memaksa package
                     try {
                         Intent fallback = new Intent(Intent.ACTION_GET_CONTENT);
                         fallback.addCategory(Intent.CATEGORY_OPENABLE);
                         fallback.setType("*/*");
+                        fallback.putExtra(Intent.EXTRA_LOCAL_ONLY, true);
                         if (fileChooserParams != null && fileChooserParams.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) {
                             fallback.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
                         }
-                        startActivityForResult(Intent.createChooser(fallback, "Pilih File (Files by Google)"), REQ_FILE_CHOOSER);
+                        startActivityForResult(fallback, REQ_FILE_CHOOSER);
                         return true;
                     } catch (Exception e) {
                         if (fileChooserCallback != null) {
