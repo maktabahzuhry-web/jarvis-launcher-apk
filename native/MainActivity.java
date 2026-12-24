@@ -34,12 +34,14 @@ import android.view.ViewGroup;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
-import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.widget.FrameLayout;
 import android.widget.Toast;
+import android.webkit.ValueCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.browser.customtabs.CustomTabsIntent;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
@@ -55,9 +57,28 @@ import java.util.List;
 
 public class MainActivity extends BridgeActivity {
     private static final int REQ_PERMS = 1001;
-    private static final int REQ_FILE_CHOOSER = 1002;
     private static final String FILES_BY_GOOGLE_PKG = "com.google.android.apps.nbu.files";
-    private ValueCallback<Uri[]> fileChooserCallback;
+    private ValueCallback<Uri[]> filePathCallback;
+    private final ActivityResultLauncher<Intent> fileChooserLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                ValueCallback<Uri[]> cb = filePathCallback;
+                filePathCallback = null;
+                if (cb == null) return;
+                Intent data = result.getData();
+                Uri[] uris = null;
+                if (result.getResultCode() == Activity.RESULT_OK && data != null) {
+                    if (data.getClipData() != null && data.getClipData().getItemCount() > 0) {
+                        int n = data.getClipData().getItemCount();
+                        uris = new Uri[n];
+                        for (int i = 0; i < n; i++) {
+                            uris[i] = data.getClipData().getItemAt(i).getUri();
+                        }
+                    } else if (data.getData() != null) {
+                        uris = new Uri[] { data.getData() };
+                    }
+                }
+                cb.onReceiveValue(uris);
+            });
     private boolean torchOn = false;
     private FloatingBrowserOverlay floatingBrowser;
 
@@ -95,6 +116,12 @@ public class MainActivity extends BridgeActivity {
             settings.setLoadsImagesAutomatically(true);
             settings.setMediaPlaybackRequiresUserGesture(false);
             settings.setJavaScriptCanOpenWindowsAutomatically(true);
+            settings.setAllowContentAccess(true);
+            settings.setAllowFileAccess(true);
+            settings.setLoadWithOverviewMode(true);
+            settings.setUseWideViewPort(true);
+            settings.setBlockNetworkImage(false);
+            settings.setBlockNetworkLoads(false);
             settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 settings.setOffscreenPreRaster(true);
@@ -120,83 +147,40 @@ public class MainActivity extends BridgeActivity {
                 } catch (Exception ignored) {}
             });
 
-            webView.setWebChromeClient(new WebChromeClient() {
+            // Adopsi langsung pola Pusat Kreator MainActivity.kt (ActivityResultLauncher + createIntent())
+            // agar Google Photo Picker native, izin content:// URI, dan upload PNG/SVG super ringan & anti-crash!
+            webView.setWebChromeClient(new com.getcapacitor.BridgeWebChromeClient(getBridge()) {
                 @Override
-                public void onPermissionRequest(final PermissionRequest request) {
-                    runOnUiThread(() -> request.grant(request.getResources()));
-                }
-
-                @Override
-                public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> filePathCallback, FileChooserParams fileChooserParams) {
-                    if (fileChooserCallback != null) {
-                        fileChooserCallback.onReceiveValue(null);
-                        fileChooserCallback = null;
+                public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams fileChooserParams) {
+                    if (filePathCallback != null) {
+                        filePathCallback.onReceiveValue(null);
                     }
-                    fileChooserCallback = filePathCallback;
-
-                    // Deteksi apakah input meminta gambar (PNG/JPG/WEBP/SVG) seperti Pusat Kreator
-                    boolean wantsImage = false;
-                    if (fileChooserParams != null && fileChooserParams.getAcceptTypes() != null) {
-                        for (String t : fileChooserParams.getAcceptTypes()) {
-                            if (t != null) {
-                                String tl = t.toLowerCase();
-                                if (tl.contains("image") || tl.contains(".png") || tl.contains(".jpg") || tl.contains(".webp") || tl.contains(".svg")) {
-                                    wantsImage = true;
-                                    break;
-                                }
-                            }
-                        }
-                    }
-
-                    // Jika gambar: pakai ACTION_GET_CONTENT image/* agar Android membuka Photo Picker cepat & ringan!
-                    if (wantsImage) {
-                        try {
-                            Intent imgIntent = new Intent(Intent.ACTION_GET_CONTENT);
-                            imgIntent.addCategory(Intent.CATEGORY_OPENABLE);
-                            imgIntent.setType("image/*");
-                            imgIntent.putExtra(Intent.EXTRA_MIME_TYPES, new String[] {
-                                "image/png", "image/jpeg", "image/webp", "image/svg+xml"
-                            });
-                            if (fileChooserParams != null && fileChooserParams.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) {
-                                imgIntent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
-                            }
-                            startActivityForResult(imgIntent, REQ_FILE_CHOOSER);
-                            return true;
-                        } catch (Exception ignored) {}
-                    }
-
-                    // Untuk file non-gambar (mis. backup .json): pakai ACTION_OPEN_DOCUMENT ringan
+                    filePathCallback = callback;
                     try {
-                        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-                        intent.addCategory(Intent.CATEGORY_OPENABLE);
-                        intent.setType("*/*");
-                        intent.putExtra(Intent.EXTRA_LOCAL_ONLY, true);
+                        Intent intent = (fileChooserParams != null) ? fileChooserParams.createIntent() : null;
+                        if (intent == null) {
+                            intent = new Intent(Intent.ACTION_GET_CONTENT);
+                            intent.addCategory(Intent.CATEGORY_OPENABLE);
+                            intent.setType("*/*");
+                        }
                         if (fileChooserParams != null && fileChooserParams.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) {
                             intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
                         }
-                        startActivityForResult(intent, REQ_FILE_CHOOSER);
-                        return true;
-                    } catch (Exception ignored) {}
-
-                    // Fallback ke ACTION_GET_CONTENT standar tanpa memaksa package
-                    try {
-                        Intent fallback = new Intent(Intent.ACTION_GET_CONTENT);
-                        fallback.addCategory(Intent.CATEGORY_OPENABLE);
-                        fallback.setType("*/*");
-                        fallback.putExtra(Intent.EXTRA_LOCAL_ONLY, true);
-                        if (fileChooserParams != null && fileChooserParams.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) {
-                            fallback.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
-                        }
-                        startActivityForResult(fallback, REQ_FILE_CHOOSER);
+                        fileChooserLauncher.launch(intent);
                         return true;
                     } catch (Exception e) {
-                        if (fileChooserCallback != null) {
-                            fileChooserCallback.onReceiveValue(null);
-                            fileChooserCallback = null;
+                        if (filePathCallback != null) {
+                            filePathCallback.onReceiveValue(null);
+                            filePathCallback = null;
                         }
-                        runOnUiThread(() -> Toast.makeText(MainActivity.this, "Tidak ada aplikasi pemilih file", Toast.LENGTH_SHORT).show());
+                        runOnUiThread(() -> Toast.makeText(MainActivity.this, "Gagal membuka pemilih file: " + e.getMessage(), Toast.LENGTH_SHORT).show());
                         return false;
                     }
+                }
+
+                @Override
+                public void onPermissionRequest(final PermissionRequest request) {
+                    runOnUiThread(() -> request.grant(request.getResources()));
                 }
             });
         } catch (Exception ignored) {}
@@ -296,6 +280,75 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public String saveBlobDataUrl(String fileName, String mimeType, String dataUrl) {
             return PkDownloadEngine.saveDataUrl(MainActivity.this, fileName, mimeType, dataUrl).toString();
+        }
+
+        @JavascriptInterface
+        public boolean expandNotifications() {
+            try {
+                Object sb = getSystemService("statusbar");
+                if (sb != null) {
+                    Class<?> cls = Class.forName("android.app.StatusBarManager");
+                    cls.getMethod("expandNotificationsPanel").invoke(sb);
+                    return true;
+                }
+            } catch (Exception ignored) {}
+            return false;
+        }
+
+
+        @JavascriptInterface
+        public boolean expandQuickSettings() {
+            try {
+                Object sb = getSystemService("statusbar");
+                if (sb != null) {
+                    Class<?> cls = Class.forName("android.app.StatusBarManager");
+                    cls.getMethod("expandSettingsPanel").invoke(sb);
+                    return true;
+                }
+            } catch (Exception ignored) {}
+            return expandNotifications();
+        }
+
+        @JavascriptInterface
+        public boolean uninstallApp(String pkg) {
+            try {
+                if (pkg == null || pkg.trim().isEmpty()) return false;
+                Intent i = new Intent(Intent.ACTION_DELETE);
+                i.setData(Uri.parse("package:" + pkg.trim()));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+                return true;
+            } catch (Exception ignored) { return false; }
+        }
+
+        @JavascriptInterface
+        public boolean openDefaultHomePicker() {
+            try {
+                Intent i = new Intent(Settings.ACTION_HOME_SETTINGS);
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+                return true;
+            } catch (Exception ignored) {
+                try {
+                    Intent fb = new Intent(Intent.ACTION_MAIN);
+                    fb.addCategory(Intent.CATEGORY_HOME);
+                    fb.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(Intent.createChooser(fb, "Pilih Launcher Utama"));
+                    return true;
+                } catch (Exception ignored2) { return false; }
+            }
+        }
+
+        @JavascriptInterface
+        public boolean openAppInfo(String pkg) {
+            try {
+                if (pkg == null || pkg.trim().isEmpty()) return false;
+                Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                i.setData(Uri.parse("package:" + pkg.trim()));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+                return true;
+            } catch (Exception ignored) { return false; }
         }
 
         @JavascriptInterface
