@@ -6617,7 +6617,7 @@ header, #mainTaskbar {
       win.innerHTML = `
         <div data-drag-handle class="win-chrome-header shrink-0 h-10 px-3 flex items-center justify-between gap-2 cursor-move select-none">
           <div class="flex items-center gap-2 min-w-0">
-            ${app.iconImg ? `<img src="${esc(app.iconImg)}" alt="" class="w-5 h-5 rounded-md object-cover shrink-0" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'" /><span class="text-sm" style="display:none">${esc(app.icon || '📦')}</span>` : `<span class="text-sm">${esc(app.icon || '📦')}</span>`}
+            ${app.iconImg ? `<img src="${esc(app.iconImg)}" alt="" class="w-5 h-5 rounded-md object-contain p-0.5 shrink-0" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'" /><span class="text-sm" style="display:none">${esc(app.icon || '📦')}</span>` : `<span class="text-sm">${esc(app.icon || '📦')}</span>`}
             <span class="win-chrome-title font-hud text-[11px] font-bold truncate tracking-wider">${esc(app.name)}</span>
           </div>
           <div class="flex items-center gap-1 shrink-0">
@@ -9319,7 +9319,7 @@ header, #mainTaskbar {
           html += `
             <div class="relative flex flex-col items-center justify-center min-w-0">
               <button type="button" data-drawer-launch="${realIdx}" class="android-app-btn flex flex-col items-center gap-0.5 w-full focus:outline-none">
-                <div class="android-icon-frame w-7 h-7 xl:w-8 xl:h-8 rounded-[9px] flex items-center justify-center p-0.5">
+                <div class="android-icon-frame w-7 h-7 xl:w-8 xl:h-8 rounded-[9px] flex items-center justify-center p-1">
                   <div class="android-app-badge w-full h-full rounded-[8px] flex items-center justify-center text-sm xl:text-base overflow-hidden" style="${badgeStyle}">
                     ${badgeInner}
                   </div>
@@ -10479,7 +10479,7 @@ header, #mainTaskbar {
           html += `
             <div class="relative min-w-0 h-full">
               <button type="button" data-cd-launch="${i}" title="${esc(item.note || item.name)}" class="set-pill-3d w-full h-full rounded-xl px-1.5 py-1.5 flex flex-col items-center justify-center gap-1 text-center min-w-0">
-                <span class="android-icon-frame w-10 h-10 rounded-xl border border-cyan-400/35 flex items-center justify-center text-xl shrink-0 overflow-hidden">${item.iconImg ? `<img src="${esc(item.iconImg)}" alt="${esc(item.name)}" class="w-full h-full object-cover rounded-xl" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'" /><span style="display:none">${esc(item.icon || '🚀')}</span>` : esc(item.icon || '🚀')}</span>
+                <span class="android-icon-frame w-10 h-10 rounded-xl p-1.5 border border-cyan-400/35 flex items-center justify-center text-xl shrink-0 overflow-hidden">${item.iconImg ? `<img src="${esc(item.iconImg)}" alt="${esc(item.name)}" class="w-full h-full object-contain rounded-lg" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'" /><span style="display:none">${esc(item.icon || '🚀')}</span>` : esc(item.icon || '🚀')}</span>
                 <span class="block w-full text-[9px] font-hud font-bold text-slate-100 truncate leading-tight">${esc(item.name)}</span>
               </button>
               ${customDockEditMode ? `<button type="button" data-cd-del="${i}" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center shadow">×</button>` : ''}
@@ -11461,7 +11461,17 @@ function renderHyperLeftList() {
     const isSvg = (file.type && file.type.includes('svg')) || /\.svg$/i.test(file.name || '');
     const reader = new FileReader();
     reader.onload = () => {
-      const raw = String(reader.result || '');
+      let raw = String(reader.result || '');
+      const nameLow = String(file.name || '').toLowerCase();
+      if (raw.startsWith('data:application/octet-stream;') || raw.startsWith('data:;')) {
+        const idxComma = raw.indexOf(',');
+        if (idxComma !== -1) {
+          const mimeFix = nameLow.endsWith('.svg') ? 'image/svg+xml'
+            : (nameLow.endsWith('.webp') ? 'image/webp'
+            : (nameLow.endsWith('.jpg') || nameLow.endsWith('.jpeg') ? 'image/jpeg' : 'image/png'));
+          raw = 'data:' + mimeFix + ';base64,' + raw.slice(idxComma + 1);
+        }
+      }
       if (isSvg || raw.startsWith('data:image/svg+xml')) {
         cb(raw, Math.round(file.size / 1024));
         return;
@@ -11638,7 +11648,8 @@ function renderHyperLeftList() {
       body[data-submode="normal"] .me-btn-danger,
       body[data-submode="light"] .me-btn-danger { color: #be123c; }
       .me-ico-prev {
-        width: 52px; height: 52px; border-radius: 13px; flex-shrink: 0;
+        width: 56px; height: 56px; border-radius: 14px; flex-shrink: 0;
+        padding: 7px; box-sizing: border-box;
         display: flex; align-items: center; justify-content: center;
         overflow: hidden; font-size: 24px;
         border: 1px solid rgba(56, 189, 248, 0.45);
@@ -11646,7 +11657,19 @@ function renderHyperLeftList() {
       }
       body[data-submode="normal"] .me-ico-prev,
       body[data-submode="light"] .me-ico-prev { background: #e2e8f0; }
-      .me-ico-prev img { width: 100%; height: 100%; object-fit: cover; }
+      .me-ico-prev img { width: 100%; height: 100%; object-fit: contain; border-radius: 8px; }
+      #meStatusBar {
+        display: none; padding: 8px 18px; font-size: 11.5px; font-weight: 700;
+        text-align: center; border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+        background: rgba(16, 185, 129, 0.22); color: #d1fae5;
+      }
+      #meStatusBar.show { display: block; }
+      #meStatusBar.err { background: rgba(244, 63, 94, 0.25); color: #ffe4e6; }
+      body[data-submode="normal"] #meStatusBar,
+      body[data-submode="light"] #meStatusBar { background: #d1fae5; color: #065f46; }
+      body[data-submode="normal"] #meStatusBar.err,
+      body[data-submode="light"] #meStatusBar.err { background: #ffe4e6; color: #9f1239; }
+      .me-btn-saved { background: #10b981 !important; border-color: #059669 !important; color: #ffffff !important; }
     `;
     document.head.appendChild(css);
   }
@@ -11675,6 +11698,7 @@ function renderHyperLeftList() {
           <button type="button" class="me-tab" data-me-tab="fonts">🔤 Font &amp; Tipografi</button>
           <button type="button" class="me-tab" data-me-tab="backup">💾 Export / Import</button>
         </div>
+        <div id="meStatusBar" role="status" aria-live="polite"></div>
         <div class="me-body" id="meBody"></div>
       </div>
     `;
@@ -11697,9 +11721,27 @@ function renderHyperLeftList() {
     return window.jarvisMasterBridge || null;
   }
 
-  function notify(msg) {
+  let _meStatTimer = null;
+  function notify(msg, isErr) {
+    const bar = document.getElementById('meStatusBar');
+    if (bar) {
+      bar.textContent = msg;
+      bar.classList.toggle('err', !!isErr);
+      bar.classList.add('show');
+      if (_meStatTimer) clearTimeout(_meStatTimer);
+      _meStatTimer = setTimeout(() => bar.classList.remove('show'), 3200);
+    }
     const b = getBridge();
     if (b && typeof b.toast === 'function') b.toast(msg);
+  }
+  function flashSavedBtn(btn, defaultTxt) {
+    if (!btn) return;
+    btn.classList.add('me-btn-saved');
+    btn.textContent = '✓ Tersimpan!';
+    setTimeout(() => {
+      btn.classList.remove('me-btn-saved');
+      btn.textContent = defaultTxt;
+    }, 1500);
   }
 
   function renderAppsTab(body) {
@@ -11800,6 +11842,7 @@ function renderHyperLeftList() {
         srcInput.addEventListener('input', () => {
           const raw = srcInput.value.trim();
           const uri = raw.toLowerCase().includes('<svg') ? svgTextToDataUri(raw) : raw;
+          srcInput.dataset.uri = uri;
           if (uri) prev.innerHTML = `<img src="${escHtml(uri)}" alt="" />`;
           else prev.textContent = body.querySelector(`#meEmoji_${idx}`).value || '🚀';
         });
@@ -11808,21 +11851,29 @@ function renderHyperLeftList() {
 
     body.querySelectorAll('[data-me-save]').forEach(btn => {
       btn.addEventListener('click', () => {
-        const idx = Number(btn.dataset.meSave);
-        const list = b.getDock();
-        if (!list[idx]) return;
-        const elIco = body.querySelector(`#meIconSrc_${idx}`); const txtIco = elIco.value.trim(); const rawIco = txtIco.startsWith('[Ikon gambar tersimpan') ? (elIco.dataset.uri || '') : txtIco;
-        const iconImg = rawIco.toLowerCase().includes('<svg') ? svgTextToDataUri(rawIco) : rawIco;
-        list[idx] = {
-          ...list[idx],
-          name: body.querySelector(`#meName_${idx}`).value.trim() || list[idx].name,
-          url: body.querySelector(`#meUrl_${idx}`).value.trim(),
-          openMode: body.querySelector(`#meMode_${idx}`).value,
-          icon: body.querySelector(`#meEmoji_${idx}`).value.trim() || '🚀',
-          iconImg
-        };
-        b.setDock(list);
-        notify(`Slot "${list[idx].name}" tersimpan!`);
+        try {
+          if (!b) { notify('Bridge launcher belum siap', true); return; }
+          const idx = Number(btn.dataset.meSave);
+          const list = b.getDock();
+          if (!list[idx]) { notify('Slot tidak ditemukan', true); return; }
+          const elIco = body.querySelector(`#meIconSrc_${idx}`);
+          const txtIco = (elIco ? elIco.value : '').trim();
+          const rawIco = txtIco.startsWith('[Ikon gambar tersimpan') ? (elIco.dataset.uri || '') : txtIco;
+          const iconImg = rawIco.toLowerCase().includes('<svg') ? svgTextToDataUri(rawIco) : rawIco;
+          list[idx] = {
+            ...list[idx],
+            name: body.querySelector(`#meName_${idx}`).value.trim() || list[idx].name,
+            url: body.querySelector(`#meUrl_${idx}`).value.trim(),
+            openMode: body.querySelector(`#meMode_${idx}`).value,
+            icon: body.querySelector(`#meEmoji_${idx}`).value.trim() || '🚀',
+            iconImg
+          };
+          b.setDock(list);
+          flashSavedBtn(btn, '💾 Simpan Slot');
+          notify(`Slot "${list[idx].name}" berhasil disimpan!`);
+        } catch (err) {
+          notify('Gagal menyimpan slot: ' + (err && err.message ? err.message : 'memori penuh'), true);
+        }
       });
     });
 
@@ -11971,6 +12022,7 @@ function renderHyperLeftList() {
         srcInput.addEventListener('input', () => {
           const raw = srcInput.value.trim();
           const uri = raw.toLowerCase().includes('<svg') ? svgTextToDataUri(raw) : raw;
+          srcInput.dataset.uri = uri;
           if (uri) prev.innerHTML = `<img src="${escHtml(uri)}" alt="" />`;
           else prev.textContent = body.querySelector(`#meDEmoji_${idx}`).value || '📱';
         });
@@ -11979,21 +12031,29 @@ function renderHyperLeftList() {
 
     body.querySelectorAll('[data-med-save]').forEach(btn => {
       btn.addEventListener('click', () => {
-        const idx = Number(btn.dataset.medSave);
-        const list = [...items];
-        if (!list[idx]) return;
-        const elIco = body.querySelector(`#meDIconSrc_${idx}`); const txtIco = elIco.value.trim(); const rawIco = txtIco.startsWith('[Ikon gambar tersimpan') ? (elIco.dataset.uri || '') : txtIco;
-        const iconImg = rawIco.toLowerCase().includes('<svg') ? svgTextToDataUri(rawIco) : rawIco;
-        list[idx] = {
-          ...list[idx],
-          name: body.querySelector(`#meDName_${idx}`).value.trim() || list[idx].name,
-          url: body.querySelector(`#meDUrl_${idx}`).value.trim(),
-          openMode: body.querySelector(`#meDMode_${idx}`).value,
-          icon: body.querySelector(`#meDEmoji_${idx}`).value.trim() || '📱',
-          iconImg
-        };
-        b.setCategoryItems(activeKey, list);
-        notify(`"${list[idx].name}" di ${cat.title} tersimpan!`);
+        try {
+          if (!b) { notify('Bridge launcher belum siap', true); return; }
+          const idx = Number(btn.dataset.medSave);
+          const list = [...items];
+          if (!list[idx]) { notify('Item tidak ditemukan', true); return; }
+          const elIco = body.querySelector(`#meDIconSrc_${idx}`);
+          const txtIco = (elIco ? elIco.value : '').trim();
+          const rawIco = txtIco.startsWith('[Ikon gambar tersimpan') ? (elIco.dataset.uri || '') : txtIco;
+          const iconImg = rawIco.toLowerCase().includes('<svg') ? svgTextToDataUri(rawIco) : rawIco;
+          list[idx] = {
+            ...list[idx],
+            name: body.querySelector(`#meDName_${idx}`).value.trim() || list[idx].name,
+            url: body.querySelector(`#meDUrl_${idx}`).value.trim(),
+            openMode: body.querySelector(`#meDMode_${idx}`).value,
+            icon: body.querySelector(`#meDEmoji_${idx}`).value.trim() || '📱',
+            iconImg
+          };
+          b.setCategoryItems(activeKey, list);
+          flashSavedBtn(btn, '💾 Simpan');
+          notify(`"${list[idx].name}" di ${cat.title} berhasil disimpan!`);
+        } catch (err) {
+          notify('Gagal menyimpan: ' + (err && err.message ? err.message : 'memori penuh'), true);
+        }
       });
     });
 
