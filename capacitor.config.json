@@ -4,10 +4,8 @@
   "webDir": "www",
   "bundledWebRuntime": false,
   "server": {
-    "url": "https://maktabahzuhryai-launcher-jarvis.static.hf.space",
     "androidScheme": "https",
     "allowNavigation": [
-      "maktabahzuhryai-launcher-jarvis.static.hf.space",
       "script.google.com",
       "*.googleusercontent.com",
       "*.google.com",
