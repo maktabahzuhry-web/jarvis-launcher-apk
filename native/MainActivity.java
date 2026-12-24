@@ -1,6 +1,7 @@
 package com.maktabahzuhry.jarvislauncher;
 
 import android.Manifest;
+import android.app.Activity;
 import android.app.ActivityManager;
 import android.app.ActivityOptions;
 import android.app.DownloadManager;
@@ -33,6 +34,7 @@ import android.view.ViewGroup;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -53,6 +55,9 @@ import java.util.List;
 
 public class MainActivity extends BridgeActivity {
     private static final int REQ_PERMS = 1001;
+    private static final int REQ_FILE_CHOOSER = 1002;
+    private static final String FILES_BY_GOOGLE_PKG = "com.google.android.apps.nbu.files";
+    private ValueCallback<Uri[]> fileChooserCallback;
     private boolean torchOn = false;
     private FloatingBrowserOverlay floatingBrowser;
 
@@ -116,6 +121,51 @@ public class MainActivity extends BridgeActivity {
                 @Override
                 public void onPermissionRequest(final PermissionRequest request) {
                     runOnUiThread(() -> request.grant(request.getResources()));
+                }
+
+                @Override
+                public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> filePathCallback, FileChooserParams fileChooserParams) {
+                    if (fileChooserCallback != null) {
+                        fileChooserCallback.onReceiveValue(null);
+                        fileChooserCallback = null;
+                    }
+                    fileChooserCallback = filePathCallback;
+
+                    Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    intent.setType("*/*");
+
+                    if (fileChooserParams != null && fileChooserParams.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) {
+                        intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                    }
+
+                    // Prioritaskan Files by Google (com.google.android.apps.nbu.files)
+                    try {
+                        intent.setPackage(FILES_BY_GOOGLE_PKG);
+                        if (intent.resolveActivity(getPackageManager()) != null) {
+                            startActivityForResult(intent, REQ_FILE_CHOOSER);
+                            return true;
+                        }
+                    } catch (Exception ignored) {}
+
+                    // Fallback ke pemilih file standar Android
+                    try {
+                        Intent fallback = new Intent(Intent.ACTION_GET_CONTENT);
+                        fallback.addCategory(Intent.CATEGORY_OPENABLE);
+                        fallback.setType("*/*");
+                        if (fileChooserParams != null && fileChooserParams.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) {
+                            fallback.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                        }
+                        startActivityForResult(Intent.createChooser(fallback, "Pilih File (Files by Google)"), REQ_FILE_CHOOSER);
+                        return true;
+                    } catch (Exception e) {
+                        if (fileChooserCallback != null) {
+                            fileChooserCallback.onReceiveValue(null);
+                            fileChooserCallback = null;
+                        }
+                        runOnUiThread(() -> Toast.makeText(MainActivity.this, "Tidak ada aplikasi pemilih file", Toast.LENGTH_SHORT).show());
+                        return false;
+                    }
                 }
             });
         } catch (Exception ignored) {}
@@ -255,6 +305,14 @@ public class MainActivity extends BridgeActivity {
 
         @JavascriptInterface
         public boolean openDownloadsFolder() {
+            try {
+                Intent fg = getPackageManager().getLaunchIntentForPackage(FILES_BY_GOOGLE_PKG);
+                if (fg != null) {
+                    fg.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(fg);
+                    return true;
+                }
+            } catch (Exception ignored) {}
             try {
                 Intent i = new Intent(DownloadManager.ACTION_VIEW_DOWNLOADS);
                 i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
