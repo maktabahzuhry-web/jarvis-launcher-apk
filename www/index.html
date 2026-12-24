@@ -10518,6 +10518,8 @@ header, #mainTaskbar {
           }
           if (item.openMode === 'browser' && typeof window.openInOwnBrowser === 'function') {
             window.openInOwnBrowser(targetUrl);
+          } else if ((/\bsmz\b/i.test(item.name || '') || String(targetUrl || '').includes('AKfycbyCFvXM5Szk7ftwkrQDM1A-Q6Q3ev6hUdthCIQx5c4BwanmP9_MpFUEt7ps9U3t1QFE')) && window.JarvisMiniApps && typeof window.JarvisMiniApps.smz === 'function') {
+            launchApp({ id: 'builtin-smz', name: item.name, url: '', icon: item.icon, iconImg: item.iconImg, builtin: 'smz' }, { defaultMode: 'center' });
           } else {
             launchApp({ id: `custom-${idx}`, name: item.name, url: targetUrl, icon: item.icon, iconImg: item.iconImg }, { defaultMode: 'center' });
           }
@@ -10532,6 +10534,8 @@ header, #mainTaskbar {
           }
           if (item.openMode === 'browser' && typeof window.openInOwnBrowser === 'function') {
             window.openInOwnBrowser(targetUrl);
+          } else if ((/\bsmz\b/i.test(item.name || '') || String(targetUrl || '').includes('AKfycbyCFvXM5Szk7ftwkrQDM1A-Q6Q3ev6hUdthCIQx5c4BwanmP9_MpFUEt7ps9U3t1QFE')) && window.JarvisMiniApps && typeof window.JarvisMiniApps.smz === 'function') {
+            launchApp({ id: 'builtin-smz', name: item.name, url: '', icon: item.icon, iconImg: item.iconImg, builtin: 'smz' }, { defaultMode: 'center' });
           } else {
             launchApp({ id: `custom-${idx}`, name: item.name, url: targetUrl, icon: item.icon, iconImg: item.iconImg }, { defaultMode: 'center' });
           }
@@ -11356,6 +11360,294 @@ function renderHyperLeftList() {
       setTimeout(fetchSmzStatsLive, 1200);
     })();
 
+
+</script>
+  <script>
+/* ============================================================================
+ * SMZ STORAGE HUB — BUILT-IN INSTAN DI DALAM J.A.R.V.I.S. LAUNCHER
+ * Tampil 0ms tanpa iframe Google Apps Script, sinkron otomatis dengan tema
+ * (jarvis | jawa | arab | kutub × Terang/Gelap), & tetap bisa dibuka mandiri!
+ * ============================================================================ */
+(function initJarvisSmzHub() {
+  const DEFAULT_SMZ_EXEC = 'https://script.google.com/macros/s/AKfycbyCFvXM5Szk7ftwkrQDM1A-Q6Q3ev6hUdthCIQx5c4BwanmP9_MpFUEt7ps9U3t1QFE/exec';
+  const STATS_KEY = 'jarvis_smz_stats_v1';
+  const CFG_KEY = 'jarvis_smz_hub_cfg_v1';
+
+  function esc(s) {
+    return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function fmtMb(mb) {
+    const n = Number(mb) || 0;
+    if (n >= 1024) {
+      const gb = n / 1024;
+      return gb >= 100 ? `${gb.toFixed(0)} GB` : `${gb.toFixed(1)} GB`;
+    }
+    return n >= 10 ? `${n.toFixed(1)} MB` : `${n.toFixed(2)} MB`;
+  }
+
+  function getCfg() {
+    try {
+      const c = JSON.parse(localStorage.getItem(CFG_KEY) || 'null');
+      return { url: (c && c.url) || DEFAULT_SMZ_EXEC };
+    } catch {
+      return { url: DEFAULT_SMZ_EXEC };
+    }
+  }
+
+  function getCachedStats() {
+    try {
+      const d = JSON.parse(localStorage.getItem(STATS_KEY) || 'null');
+      return (d && d.ok) ? d : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function ensureSmzHubCss() {
+    if (document.getElementById('jarvisSmzHubCss')) return;
+    const st = document.createElement('style');
+    st.id = 'jarvisSmzHubCss';
+    st.textContent = `
+      .smzh-wrap {
+        height: 100%; overflow-y: auto; padding: 14px;
+        display: flex; flex-direction: column; gap: 12px;
+        color: #e2e8f0;
+        background: transparent;
+      }
+      body[data-submode="normal"] .smzh-wrap,
+      body[data-submode="light"] .smzh-wrap { color: #0f172a; }
+      .smzh-card {
+        border-radius: 14px; padding: 12px 14px;
+        background: rgba(10, 22, 42, 0.72);
+        border: 1px solid rgba(0, 229, 255, 0.28);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      }
+      body[data-submode="normal"] .smzh-card,
+      body[data-submode="light"] .smzh-card {
+        background: rgba(255, 255, 255, 0.94);
+        border-color: rgba(2, 132, 199, 0.24);
+        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      }
+      .smzh-head {
+        display: flex; align-items: center; justify-content: space-between;
+        flex-wrap: wrap; gap: 10px;
+      }
+      .smzh-kpis {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px;
+      }
+      .smzh-kpi-lbl { font-size: 10px; opacity: 0.72; font-weight: 600; }
+      .smzh-kpi-val { font-size: 18px; font-weight: 800; margin-top: 2px; line-height: 1.2; }
+      .smzh-grid {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px;
+      }
+      .smzh-mod {
+        border-radius: 13px; padding: 12px; cursor: pointer; text-align: left;
+        border: 1px solid rgba(56, 189, 248, 0.26);
+        background: rgba(15, 30, 56, 0.6); color: inherit;
+        transition: transform .15s ease, border-color .15s ease;
+      }
+      body[data-submode="normal"] .smzh-mod,
+      body[data-submode="light"] .smzh-mod {
+        background: rgba(241, 245, 249, 0.92);
+        border-color: rgba(2, 132, 199, 0.22);
+      }
+      .smzh-mod:hover { transform: translateY(-2px); border-color: rgba(0, 229, 255, 0.65); }
+      .smzh-btn {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 6px 12px; border-radius: 9px; font-size: 11px; font-weight: 700;
+        cursor: pointer; border: 1px solid rgba(56, 189, 248, 0.45);
+        background: rgba(14, 165, 233, 0.2); color: inherit;
+      }
+      body[data-submode="normal"] .smzh-btn,
+      body[data-submode="light"] .smzh-btn {
+        background: #0284c7; color: #ffffff; border-color: #0369a1;
+      }
+      .smzh-btn-ghost { background: transparent; }
+      body[data-submode="normal"] .smzh-btn-ghost,
+      body[data-submode="light"] .smzh-btn-ghost {
+        background: rgba(15, 23, 42, 0.05); color: #0f172a; border-color: rgba(15, 23, 42, 0.2);
+      }
+      .smzh-bar-track {
+        height: 7px; border-radius: 999px; overflow: hidden;
+        background: rgba(148, 163, 184, 0.24); margin-top: 6px;
+      }
+      .smzh-bar-fill {
+        height: 100%; border-radius: 999px;
+        background: linear-gradient(90deg, #0ea5e9, #34d399);
+        transition: width .4s ease;
+      }
+      .smzh-badge {
+        display: inline-flex; align-items: center; gap: 5px;
+        font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+        border: 1px solid rgba(52, 211, 153, 0.45);
+        background: rgba(16, 185, 129, 0.16); color: #34d399;
+      }
+      body[data-submode="normal"] .smzh-badge,
+      body[data-submode="light"] .smzh-badge { color: #047857; background: #d1fae5; }
+    `;
+    document.head.appendChild(st);
+  }
+
+  function fetchStatsLive(execUrl, onDone) {
+    // 1. Coba fetch CORS dulu (paling cepat & bersih)
+    fetch(`${execUrl}?action=stats&t=${Date.now()}`, { method: 'GET', mode: 'cors', redirect: 'follow' })
+      .then(r => r.json())
+      .then(d => {
+        if (d && d.ok) {
+          try { localStorage.setItem(STATS_KEY, JSON.stringify(d)); } catch {}
+          onDone(d, 'live');
+          return;
+        }
+        throw new Error('bad');
+      })
+      .catch(() => {
+        // 2. Fallback JSONP
+        const cb = '__smzhCb_' + Date.now();
+        const sc = document.createElement('script');
+        let done = false;
+        const timer = setTimeout(() => {
+          if (done) return;
+          done = true;
+          try { delete window[cb]; } catch {}
+          sc.remove();
+          onDone(null, 'offline');
+        }, 7000);
+        window[cb] = function (data) {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          try { delete window[cb]; } catch {}
+          sc.remove();
+          if (data && data.ok) {
+            try { localStorage.setItem(STATS_KEY, JSON.stringify(data)); } catch {}
+            onDone(data, 'live');
+          } else {
+            onDone(null, 'offline');
+          }
+        };
+        sc.onerror = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          try { delete window[cb]; } catch {}
+          sc.remove();
+          onDone(null, 'offline');
+        };
+        sc.src = `${execUrl}?action=stats&callback=${cb}&t=${Date.now()}`;
+        document.head.appendChild(sc);
+      });
+  }
+
+  function openStandalone(url) {
+    if (typeof window.openInOwnBrowser === 'function') {
+      window.openInOwnBrowser(url);
+      return;
+    }
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+
+  function renderSmzHub(body) {
+    ensureSmzHubCss();
+    const cfg = getCfg();
+    const cached = getCachedStats();
+
+    const mods = [
+      { ico: '☁️', title: 'Akun Cloud', desc: 'Kelola slot Drive, link folder, & kuota.' },
+      { ico: '⬆️', title: 'Upload File', desc: 'Unggah file atau simpan tautan luar.' },
+      { ico: '🗂️', title: 'Katalog File', desc: 'Cari, filter, buka, & kelola arsip.' },
+      { ico: '🔗', title: 'Integrasi', desc: 'Hubungkan JARVIS, PK, & DAL.' },
+      { ico: '🔁', title: 'Import & Ekspor', desc: 'Cadangkan & pulihkan katalog JSON.' },
+      { ico: '🔐', title: 'API & Keamanan', desc: 'Token akses & izin integrasi.' }
+    ];
+
+    body.innerHTML = `
+      <div class="smzh-wrap">
+        <div class="smzh-card smzh-head">
+          <div>
+            <div class="font-hud" style="font-size:14px; font-weight:800; letter-spacing:0.06em;">SMZ STORAGE HUB</div>
+            <div style="font-size:10.5px; opacity:0.72;">Maktabah Zuhry • Mode Instan Built-in + Mandiri</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <span class="smzh-badge" id="smzhStatus">● ${cached ? 'CACHE SIAP' : 'SINKRON...'}</span>
+            <button type="button" class="smzh-btn smzh-btn-ghost" id="smzhSyncBtn">🔄 Sync Live</button>
+            <button type="button" class="smzh-btn" id="smzhOpenStandaloneBtn">↗ Buka Mandiri</button>
+          </div>
+        </div>
+
+        <div class="smzh-kpis">
+          <div class="smzh-card"><div class="smzh-kpi-lbl">Kapasitas Terdaftar</div><div class="smzh-kpi-val" id="smzhTot">—</div></div>
+          <div class="smzh-card"><div class="smzh-kpi-lbl">Ruang Terpakai</div><div class="smzh-kpi-val" id="smzhUsed">—</div></div>
+          <div class="smzh-card"><div class="smzh-kpi-lbl">Slot Aktif</div><div class="smzh-kpi-val" id="smzhSlots">—</div></div>
+          <div class="smzh-card"><div class="smzh-kpi-lbl">Jumlah File</div><div class="smzh-kpi-val" id="smzhFiles">—</div></div>
+        </div>
+
+        <div class="smzh-card">
+          <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:700;">
+            <span>UTILISASI PENYIMPANAN</span>
+            <span id="smzhPctLabel">0% terpakai</span>
+          </div>
+          <div class="smzh-bar-track"><div class="smzh-bar-fill" id="smzhBar" style="width:0%;"></div></div>
+          <div style="font-size:10.5px; opacity:0.75; margin-top:6px;" id="smzhNote">Menampilkan data instan — klik "Buka Mandiri" untuk upload langsung ke Google Drive.</div>
+        </div>
+
+        <div class="smzh-grid">
+          ${mods.map(m => `
+            <button type="button" class="smzh-mod" data-smzh-open="1">
+              <div style="font-size:20px; margin-bottom:4px;">${m.ico}</div>
+              <div style="font-size:12.5px; font-weight:800;">${esc(m.title)}</div>
+              <div style="font-size:10.5px; opacity:0.74; margin-top:2px; line-height:1.4;">${esc(m.desc)}</div>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+
+    function applyData(d, statusTxt) {
+      const stEl = body.querySelector('#smzhStatus');
+      if (stEl) {
+        stEl.textContent = statusTxt === 'live' ? '● ONLINE LIVE' : (d ? '● MODE CACHE' : '● OFFLINE');
+      }
+      if (!d) return;
+      const totMb = Number(d.totalMb || 0);
+      const usedMb = Number(d.usedMb || 0);
+      const pct = totMb > 0 ? Math.min(100, (usedMb / totMb) * 100) : 0;
+      const freeMb = Math.max(0, totMb - usedMb);
+      body.querySelector('#smzhTot').textContent = fmtMb(totMb);
+      body.querySelector('#smzhUsed').textContent = fmtMb(usedMb);
+      body.querySelector('#smzhSlots').textContent = String(d.activeSlots ?? d.slots ?? '—');
+      body.querySelector('#smzhFiles').textContent = String(d.fileCount ?? d.files ?? '—');
+      body.querySelector('#smzhPctLabel').textContent = `${pct < 1 && pct > 0 ? pct.toFixed(1) : Math.round(pct)}% • sisa ${fmtMb(freeMb)}`;
+      body.querySelector('#smzhBar').style.width = `${Math.max(pct, usedMb > 0 ? 1 : 0)}%`;
+      body.querySelector('#smzhNote').textContent = statusTxt === 'live'
+        ? 'Data tersinkron langsung dari Google Sheet SMZ. Klik modul atau "Buka Mandiri" untuk kelola file penuh.'
+        : 'Menampilkan data tersimpan (offline). Klik "Sync Live" saat koneksi stabil.';
+    }
+
+    if (cached) applyData(cached, 'cache');
+
+    function doSync() {
+      const stEl = body.querySelector('#smzhStatus');
+      if (stEl) stEl.textContent = '● SINKRON...';
+      fetchStatsLive(cfg.url, (d, st) => {
+        if (d) applyData(d, 'live');
+        else applyData(getCachedStats(), 'offline');
+        if (typeof window.refreshJarvisSmzStats === 'function') window.refreshJarvisSmzStats();
+      });
+    }
+
+    body.querySelector('#smzhSyncBtn').addEventListener('click', doSync);
+    body.querySelector('#smzhOpenStandaloneBtn').addEventListener('click', () => openStandalone(cfg.url));
+    body.querySelectorAll('[data-smzh-open]').forEach(btn => {
+      btn.addEventListener('click', () => openStandalone(cfg.url));
+    });
+
+    doSync();
+  }
+
+  window.JarvisMiniApps = window.JarvisMiniApps || {};
+  window.JarvisMiniApps.smz = renderSmzHub;
+})();
 
 </script>
   <script>
