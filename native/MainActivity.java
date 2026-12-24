@@ -134,7 +134,38 @@ public class MainActivity extends BridgeActivity {
                     }
                     fileChooserCallback = filePathCallback;
 
-                    // Gunakan ACTION_OPEN_DOCUMENT (pemilih sistem ringan & instan, tanpa cold-start berat)
+                    // Deteksi apakah input meminta gambar (PNG/JPG/WEBP/SVG) seperti Pusat Kreator
+                    boolean wantsImage = false;
+                    if (fileChooserParams != null && fileChooserParams.getAcceptTypes() != null) {
+                        for (String t : fileChooserParams.getAcceptTypes()) {
+                            if (t != null) {
+                                String tl = t.toLowerCase();
+                                if (tl.contains("image") || tl.contains(".png") || tl.contains(".jpg") || tl.contains(".webp") || tl.contains(".svg")) {
+                                    wantsImage = true;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+
+                    // Jika gambar: pakai ACTION_GET_CONTENT image/* agar Android membuka Photo Picker cepat & ringan!
+                    if (wantsImage) {
+                        try {
+                            Intent imgIntent = new Intent(Intent.ACTION_GET_CONTENT);
+                            imgIntent.addCategory(Intent.CATEGORY_OPENABLE);
+                            imgIntent.setType("image/*");
+                            imgIntent.putExtra(Intent.EXTRA_MIME_TYPES, new String[] {
+                                "image/png", "image/jpeg", "image/webp", "image/svg+xml"
+                            });
+                            if (fileChooserParams != null && fileChooserParams.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) {
+                                imgIntent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                            }
+                            startActivityForResult(imgIntent, REQ_FILE_CHOOSER);
+                            return true;
+                        } catch (Exception ignored) {}
+                    }
+
+                    // Untuk file non-gambar (mis. backup .json): pakai ACTION_OPEN_DOCUMENT ringan
                     try {
                         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                         intent.addCategory(Intent.CATEGORY_OPENABLE);
