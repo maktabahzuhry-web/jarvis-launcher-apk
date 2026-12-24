@@ -5810,7 +5810,8 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
         body.className = 'flex-1 relative overflow-hidden';
         window.JarvisMiniApps[app.builtin](body);
       } else if (url) {
-        const isGoogleBlocked = /google\.com|youtube\.com|appsheet\.com|blogger\.com/i.test(url);
+        const isAppsScriptExec = /script\.google\.com\/macros\//i.test(url);
+        const isGoogleBlocked = !isAppsScriptExec && /google\.com|youtube\.com|appsheet\.com|blogger\.com/i.test(url);
         const isMapsOrEarth = /maps\.google\.com|earth\.google\.com/i.test(url);
         if (isGoogleBlocked) {
           let host = '';
@@ -5848,8 +5849,9 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
         } else {
           const iframe = document.createElement('iframe');
           iframe.src = url;
-          iframe.className = 'w-full h-full border-0 bg-slate-950';
-          iframe.setAttribute('allow', 'clipboard-read; clipboard-write; fullscreen');
+          iframe.className = isAppsScriptExec ? 'w-full h-full border-0 bg-transparent' : 'w-full h-full border-0 bg-slate-950';
+          iframe.setAttribute('allow', 'clipboard-read; clipboard-write; fullscreen; camera; microphone');
+          iframe.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
           body.appendChild(iframe);
         }
       } else {
@@ -7568,6 +7570,12 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
         if (talkLbl) talkLbl.textContent = 'TALK TO JARVIS';
       }
       applySelectedFont(state.fontIdx);
+      try {
+        const msg = { type: 'JARVIS_THEME', theme: themeCfg.theme, submode: themeCfg.submode === 'dark' ? 'dark' : 'light' };
+        document.querySelectorAll('#windowsLayer iframe, #aiEmbedFrame').forEach(fr => {
+          try { fr.contentWindow?.postMessage(msg, '*'); } catch {}
+        });
+      } catch {}
     }
 
     document.getElementById('qcSwitchMode')?.addEventListener('click', () => {
@@ -9470,7 +9478,7 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
     const CUSTOM_DOCK_KEY = 'jarvis_custom_dock_v2';
     const DEFAULT_CUSTOM_DOCK = [
       { name: 'File Manager', icon: '📁', url: '', action: 'filemanager', note: 'File Manager bawaan Android' },
-      { name: 'SMZ', icon: '🗄️', url: '', note: 'Bank penyimpanan online data aplikasi pengembang (isi URL lewat edit)' },
+      { name: 'SMZ', icon: '🗄️', url: 'https://script.google.com/macros/s/AKfycbyCFvXM5Szk7ftwkrQDM1A-Q6Q3ev6hUdthCIQx5c4BwanmP9_MpFUEt7ps9U3t1QFE/exec', note: 'Bank penyimpanan online SMZ (Apps Script)' },
       { name: 'Pusat Kreator', icon: '🛠️', url: 'pkg:com.maktabahzuhry.pusatkreator', note: 'Aplikasi Native Kotlin Pusat Kreator' },
       { name: 'DAL', icon: '📚', url: 'https://maktabahzuhryai-dal-artcraft.hf.space/artcraft/', note: 'DAL_Digital Arabic Learning' },
       { name: 'Santri AI', icon: '🕌', url: '', note: 'Santri AI_Maktabah Zuhry (isi URL lewat edit)' }
@@ -9479,6 +9487,10 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
     try {
       const saved = JSON.parse(localStorage.getItem(CUSTOM_DOCK_KEY) || 'null');
       customDock = Array.isArray(saved) ? saved.slice(0, 6) : [...DEFAULT_CUSTOM_DOCK];
+      customDock = customDock.map(it => {
+        if (it && it.name === 'SMZ' && !it.url) return { ...it, url: 'https://script.google.com/macros/s/AKfycbyCFvXM5Szk7ftwkrQDM1A-Q6Q3ev6hUdthCIQx5c4BwanmP9_MpFUEt7ps9U3t1QFE/exec' };
+        return it;
+      });
       customDock = customDock.map(it => (it && it.name === 'Pusat Kreator' && (!it.url || it.url.includes('pusat-kreator.maktabahzuhry.workers.dev')))
         ? { ...it, url: 'pkg:com.maktabahzuhry.pusatkreator' }
         : it);
@@ -9565,11 +9577,23 @@ body[data-theme="arab"] .android-app-btn:hover .android-icon-frame {
               item.url = u.trim();
               saveCustomDock();
               renderCustomDock();
-              launchApp({ id: `custom-${idx}`, name: item.name, url: item.url, icon: item.icon }, { defaultMode: 'center' });
+              let targetUrl = item.url;
+          if (/script\.google\.com\/macros\/s\//i.test(targetUrl) && typeof themeCfg === 'object') {
+            const sep = targetUrl.includes('?') ? '&' : '?';
+            const modeVal = themeCfg.submode === 'dark' ? 'dark' : 'light';
+            targetUrl = `${targetUrl}${sep}theme=${encodeURIComponent(themeCfg.theme)}&mode=${encodeURIComponent(modeVal)}`;
+          }
+          launchApp({ id: `custom-${idx}`, name: item.name, url: targetUrl, icon: item.icon }, { defaultMode: 'center' });
             }
             return;
           }
-          launchApp({ id: `custom-${idx}`, name: item.name, url: item.url, icon: item.icon }, { defaultMode: 'center' });
+          let targetUrl = item.url;
+          if (/script\.google\.com\/macros\/s\//i.test(targetUrl) && typeof themeCfg === 'object') {
+            const sep = targetUrl.includes('?') ? '&' : '?';
+            const modeVal = themeCfg.submode === 'dark' ? 'dark' : 'light';
+            targetUrl = `${targetUrl}${sep}theme=${encodeURIComponent(themeCfg.theme)}&mode=${encodeURIComponent(modeVal)}`;
+          }
+          launchApp({ id: `custom-${idx}`, name: item.name, url: targetUrl, icon: item.icon }, { defaultMode: 'center' });
         });
       });
       grid.querySelectorAll('[data-cd-del]').forEach(btn => {
