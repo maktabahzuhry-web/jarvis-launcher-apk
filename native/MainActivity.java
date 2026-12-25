@@ -35,7 +35,10 @@ import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
+import android.webkit.WebViewClient;
 import android.webkit.WebView;
 import android.widget.FrameLayout;
 import android.widget.Toast;
@@ -80,6 +83,10 @@ public class MainActivity extends BridgeActivity {
             });
     private boolean torchOn = false;
     private FloatingBrowserOverlay floatingBrowser;
+    private FrameLayout embeddedAiHost;
+    private WebView embeddedAiWebView;
+    private String embeddedAiLastUrl = "";
+    private int embeddedLastX = -1, embeddedLastY = -1, embeddedLastW = -1, embeddedLastH = -1;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -93,7 +100,14 @@ public class MainActivity extends BridgeActivity {
         }
 
         try {
-            // Pasang lapisan overlay browser mengambang native 4x7 di atas WebView Capacitor
+            // Lapisan tengah khusus WebView chat AI tersemat (di atas Launcher, di bawah Browser Mengambang)
+            embeddedAiHost = new FrameLayout(this);
+            addContentView(embeddedAiHost, new ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT
+            ));
+
+            // Pasang lapisan overlay browser mengambang native 4x7 di atas WebView Capacitor & chat AI
             FrameLayout rootOverlay = new FrameLayout(this);
             addContentView(rootOverlay, new ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
@@ -329,9 +343,103 @@ public class MainActivity extends BridgeActivity {
         } catch (Exception ignored) {}
     }
 
+    private void ensureEmbeddedAiWebView() {
+        if (embeddedAiWebView != null || embeddedAiHost == null) return;
+        embeddedAiWebView = new WebView(this);
+        CookieManager.getInstance().setAcceptCookie(true);
+        CookieManager.getInstance().setAcceptThirdPartyCookies(embeddedAiWebView, true);
+
+        WebSettings ws = embeddedAiWebView.getSettings();
+        ws.setJavaScriptEnabled(true);
+        ws.setDomStorageEnabled(true);
+        ws.setDatabaseEnabled(true);
+        ws.setAllowFileAccess(true);
+        ws.setAllowContentAccess(true);
+        ws.setLoadWithOverviewMode(true);
+        ws.setUseWideViewPort(true);
+        ws.setSupportZoom(true);
+        ws.setBuiltInZoomControls(true);
+        ws.setDisplayZoomControls(false);
+        ws.setCacheMode(WebSettings.LOAD_DEFAULT);
+        ws.setLoadsImagesAutomatically(true);
+        ws.setMediaPlaybackRequiresUserGesture(false);
+        ws.setJavaScriptCanOpenWindowsAutomatically(true);
+        ws.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            embeddedAiWebView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
+        }
+        embeddedAiWebView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        embeddedAiWebView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return false;
+            }
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                try {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        CookieManager.getInstance().flush();
+                    }
+                } catch (Exception ignored) {}
+                notifyAiLoginStatus();
+            }
+        });
+        embeddedAiWebView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onPermissionRequest(final PermissionRequest request) {
+                runOnUiThread(() -> request.grant(request.getResources()));
+            }
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams fileChooserParams) {
+                if (filePathCallback != null) {
+                    filePathCallback.onReceiveValue(null);
+                }
+                filePathCallback = callback;
+                try {
+                    Intent intent = (fileChooserParams != null) ? fileChooserParams.createIntent() : null;
+                    if (intent == null) {
+                        intent = new Intent(Intent.ACTION_GET_CONTENT);
+                        intent.addCategory(Intent.CATEGORY_OPENABLE);
+                        intent.setType("*/*");
+                    }
+                    if (fileChooserParams != null && fileChooserParams.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) {
+                        intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                    }
+                    fileChooserLauncher.launch(intent);
+                    return true;
+                } catch (Exception e) {
+                    if (filePathCallback != null) {
+                        filePathCallback.onReceiveValue(null);
+                        filePathCallback = null;
+                    }
+                    return false;
+                }
+            }
+        });
+        embeddedAiWebView.setVisibility(View.GONE);
+        embeddedAiHost.addView(embeddedAiWebView, new FrameLayout.LayoutParams(100, 100));
+    }
+
+    private String urlHostKey(String url) {
+        try {
+            Uri u = Uri.parse(url);
+            return u.getHost() == null ? url : u.getHost().toLowerCase().replaceFirst("^www\\.", "");
+        } catch (Exception e) {
+            return url == null ? "" : url;
+        }
+    }
+
     @Override
     public void onDestroy() {
         PkDownloadEngine.onStateChanged = null;
+        if (embeddedAiWebView != null) {
+            try {
+                embeddedAiWebView.stopLoading();
+                embeddedAiWebView.loadUrl("about:blank");
+                embeddedAiWebView.destroy();
+            } catch (Exception ignored) {}
+            embeddedAiWebView = null;
+        }
         super.onDestroy();
     }
 
@@ -347,6 +455,76 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public void triggerAiLoginSync() {
             notifyAiLoginStatus();
+        }
+
+        // ===== KOTAK CHAT AI LIVE NATIVE (BEBAS BLOKIR IFRAME & SINKRON COOKIE) =====
+        @JavascriptInterface
+        public void showEmbeddedAi(final String url, final float left, final float top,
+                                   final float width, final float height,
+                                   final float viewportW, final float viewportH) {
+            runOnUiThread(() -> {
+                try {
+                    if (embeddedAiHost == null || url == null || url.trim().isEmpty()) return;
+                    ensureEmbeddedAiWebView();
+                    int hostW = embeddedAiHost.getWidth();
+                    int hostH = embeddedAiHost.getHeight();
+                    if (hostW <= 0 || hostH <= 0 || viewportW <= 0 || viewportH <= 0) return;
+
+                    float scaleX = hostW / viewportW;
+                    float scaleY = hostH / viewportH;
+                    int x = Math.max(0, Math.round(left * scaleX));
+                    int y = Math.max(0, Math.round(top * scaleY));
+                    int w = Math.max(10, Math.min(hostW - x, Math.round(width * scaleX)));
+                    int h = Math.max(10, Math.min(hostH - y, Math.round(height * scaleY)));
+
+                    if (Math.abs(x - embeddedLastX) > 2 || Math.abs(y - embeddedLastY) > 2
+                            || Math.abs(w - embeddedLastW) > 2 || Math.abs(h - embeddedLastH) > 2) {
+                        embeddedLastX = x;
+                        embeddedLastY = y;
+                        embeddedLastW = w;
+                        embeddedLastH = h;
+                        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(w, h);
+                        lp.leftMargin = x;
+                        lp.topMargin = y;
+                        embeddedAiWebView.setLayoutParams(lp);
+                    }
+
+                    String nextKey = urlHostKey(url);
+                    String prevKey = urlHostKey(embeddedAiLastUrl);
+                    if (embeddedAiLastUrl.isEmpty() || !nextKey.equals(prevKey)) {
+                        embeddedAiLastUrl = url;
+                        embeddedAiWebView.loadUrl(url);
+                    }
+
+                    if (embeddedAiWebView.getVisibility() != View.VISIBLE) {
+                        embeddedAiWebView.setVisibility(View.VISIBLE);
+                        embeddedAiWebView.onResume();
+                    }
+                } catch (Exception ignored) {}
+            });
+        }
+
+        @JavascriptInterface
+        public void hideEmbeddedAi() {
+            runOnUiThread(() -> {
+                try {
+                    if (embeddedAiWebView != null && embeddedAiWebView.getVisibility() != View.GONE) {
+                        embeddedAiWebView.setVisibility(View.GONE);
+                        embeddedAiWebView.onPause();
+                    }
+                } catch (Exception ignored) {}
+            });
+        }
+
+        @JavascriptInterface
+        public void reloadEmbeddedAi() {
+            runOnUiThread(() -> {
+                try {
+                    if (embeddedAiWebView != null) {
+                        embeddedAiWebView.reload();
+                    }
+                } catch (Exception ignored) {}
+            });
         }
 
         // ===== BROWSER MENGAMBANG 4×7 & CHROME CUSTOM TABS =====
