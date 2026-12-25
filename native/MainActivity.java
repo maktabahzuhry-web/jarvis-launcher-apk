@@ -296,7 +296,7 @@ public class MainActivity extends BridgeActivity {
             if (eq <= 0) continue;
             String name = trimmed.substring(0, eq).trim();
             String value = trimmed.substring(eq + 1).trim();
-            if (value.isEmpty() || value.equalsIgnoreCase("deleted") || value.equals("""")) continue;
+            if (value.isEmpty() || value.equalsIgnoreCase("deleted") || value.equals("\"\"")) continue;
             for (String target : keys) {
                 if (name.equals(target)) return true;
             }
