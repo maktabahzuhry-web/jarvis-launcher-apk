@@ -9809,7 +9809,7 @@ header, #mainTaskbar {
         greeting: 'Tampilan web ChatGPT. Tandai LOGIN jika Anda sudah masuk di AI Center.', sub: 'OpenAI • ChatGPT'
       },
       gemini: {
-        label: 'Gemini App', icon: '✨', url: 'https://gemini.google.com',
+        label: 'Gemini App', icon: '✨', url: 'https://gemini.google.com/app', noIframe: true,
         shellBg: '#131826', border: 'rgba(96,165,250,0.45)', headerBg: '#0e1320',
         accent: '#60a5fa', userBubble: '#1e3a5f', aiBubble: '#1a2238', textMain: '#f1f5f9',
         greeting: 'Tampilan web Google Gemini.', sub: 'Google Gemini'
@@ -9857,12 +9857,102 @@ header, #mainTaskbar {
         greeting: 'Tampilan web NotebookLM.', sub: 'Google NotebookLM'
       },
       aistudio: {
-        label: 'AI Studio', icon: '🧪', url: 'https://aistudio.google.com',
+        label: 'AI Studio', icon: '🧪', url: 'https://aistudio.google.com', noIframe: true,
         shellBg: '#141923', border: 'rgba(96,165,250,0.42)', headerBg: '#0f131c',
         accent: '#60a5fa', userBubble: '#1e3a5f', aiBubble: '#1c2433', textMain: '#e2e8f0',
         greeting: 'Tampilan web Google AI Studio.', sub: 'Google AI Studio'
+      },
+      grok: {
+        label: 'Grok', icon: '✖', url: 'https://grok.com', noIframe: true,
+        shellBg: '#121318', border: 'rgba(203,213,225,0.45)', headerBg: '#0b0c10',
+        accent: '#cbd5e1', userBubble: '#1e293b', aiBubble: '#181a20', textMain: '#f8fafc',
+        greeting: 'Tampilan web xAI Grok.', sub: 'xAI • Grok'
+      },
+      copilot: {
+        label: 'Copilot', icon: '🪟', url: 'https://copilot.microsoft.com', noIframe: true,
+        shellBg: '#121d2b', border: 'rgba(56,189,248,0.45)', headerBg: '#0c1521',
+        accent: '#38bdf8', userBubble: '#0c4a6e', aiBubble: '#162638', textMain: '#e0f2fe',
+        greeting: 'Tampilan web Microsoft Copilot.', sub: 'Microsoft Copilot'
       }
     };
+
+    // Tandai seluruh AI web sebagai noIframe agar tidak tertahan X-Frame-Options/CSP
+    Object.values(AI_APPS).forEach(a => { a.noIframe = true; });
+
+    // ==================== SINKRONISASI LOGIN AI OTOMATIS (NATIVE ANDROID BRIDGE) ====================
+    function applyAiLoginStatusMap(statusObj, silent = true) {
+      if (!statusObj || typeof statusObj !== 'object') return false;
+      let changed = false;
+      let detectedCount = 0;
+      Object.keys(AI_APPS).forEach((k) => {
+        if (Object.prototype.hasOwnProperty.call(statusObj, k)) {
+          const isIn = !!statusObj[k];
+          if (isIn) detectedCount++;
+          if (isIn && !aiLoggedMap[k]) {
+            aiLoggedMap[k] = true;
+            changed = true;
+          }
+        }
+      });
+      if (changed) {
+        try { localStorage.setItem(AI_LOGGED_STORE, JSON.stringify(aiLoggedMap)); } catch {}
+        if (!activeAiId || !aiLoggedMap[activeAiId]) {
+          const first = Object.keys(AI_APPS).find(k => !!aiLoggedMap[k]);
+          if (first) activeAiId = first;
+        }
+      }
+      if (changed || !silent) {
+        populateAiSelect();
+      }
+      if (!silent && typeof toast === 'function') {
+        if (detectedCount > 0) {
+          toast(`Sinkronisasi selesai: ${detectedCount} AI terdeteksi login ✓`);
+        } else {
+          toast('Belum ada sesi cookie AI yang terdeteksi. Pastikan sudah login di browser aplikasi.');
+        }
+      }
+      return changed || detectedCount > 0;
+    }
+
+    window.onJarvisAiLoginUpdated = function(statusObj) {
+      try {
+        const parsed = typeof statusObj === 'string' ? JSON.parse(statusObj || '{}') : statusObj;
+        applyAiLoginStatusMap(parsed, true);
+      } catch {}
+    };
+
+    function syncAiLoginFromNative(silent = true) {
+      const bridge = window.AndroidLauncher;
+      if (!bridge || typeof bridge.getAiLoginStatus !== 'function') {
+        if (!silent && typeof toast === 'function') {
+          toast('Mode web: sinkronisasi otomatis cookie hanya aktif di APK Android.');
+        }
+        return false;
+      }
+      try {
+        if (typeof bridge.triggerAiLoginSync === 'function' && !silent) {
+          bridge.triggerAiLoginSync();
+        }
+        const raw = bridge.getAiLoginStatus();
+        const parsed = typeof raw === 'string' ? JSON.parse(raw || '{}') : raw;
+        return applyAiLoginStatusMap(parsed, silent);
+      } catch {
+        return false;
+      }
+    }
+    window.syncAiLoginFromNative = syncAiLoginFromNative;
+
+    function openAiAppInFloating(url, key) {
+      const target = url || (AI_APPS[key] && AI_APPS[key].url) || 'https://gemini.google.com/app';
+      if (window.AndroidLauncher && typeof window.AndroidLauncher.openOwnBrowser === 'function') {
+        window.AndroidLauncher.openOwnBrowser(target);
+      } else if (typeof launchApp === 'function' && AI_APPS[key]) {
+        launchApp({ id: `ai-app-${key}`, name: AI_APPS[key].label, url: target, icon: AI_APPS[key].icon }, { defaultMode: 'center' });
+      } else {
+        window.open(target, '_blank', 'noopener,noreferrer');
+      }
+    }
+    window.openAiAppInFloating = openAiAppInFloating;
 
     // Bersihkan seluruh simbol markdown (*, #, `, ~, >, dll.) dari semua balasan AI
     function stripAiMarkdown(raw) {
@@ -10077,16 +10167,34 @@ header, #mainTaskbar {
         if (frame.getAttribute('src') !== lastGoogleBrowserUrl) frame.setAttribute('src', lastGoogleBrowserUrl);
       } else if (aiMode === 'app' && frame && box) {
         if (hasLoggedApp) {
-          box.classList.add('hidden');
-          frame.classList.remove('hidden');
-          if (frame.getAttribute('src') !== th.url) frame.setAttribute('src', th.url);
+          if (th.noIframe) {
+            frame.classList.add('hidden');
+            box.classList.remove('hidden');
+            box.innerHTML = `
+              <div class="rounded-lg px-2.5 py-2.5 leading-snug text-center space-y-2" style="background:${th.aiBubble};border:1px solid ${th.border};color:${th.textMain}">
+                <span class="font-hud text-[8px] block" style="color:#34d399">✓ SUDAH LOGIN • ${esc(th.label.toUpperCase())}</span>
+                <div class="text-[9px] opacity-85">Sesi login aktif terdeteksi. Karena ${esc(th.label)} membatasi tampilan iframe, buka langsung di Browser Mengambang agar sesi tetap sinkron.</div>
+                <div class="flex flex-wrap gap-1.5 justify-center pt-0.5">
+                  <button type="button" onclick="window.openAiAppInFloating('${esc(th.url)}','${esc(activeAiId)}')" class="px-2.5 py-1 rounded-lg text-[9px] font-bold border border-cyan-400/60 bg-cyan-500/20 text-cyan-100">Buka Mengambang</button>
+                  <button type="button" onclick="window.syncAiLoginFromNative(false)" class="px-2 py-1 rounded-lg text-[9px] font-bold border border-emerald-400/50 bg-emerald-500/15 text-emerald-200">↻ Sinkron</button>
+                </div>
+              </div>`;
+          } else {
+            box.classList.add('hidden');
+            frame.classList.remove('hidden');
+            if (frame.getAttribute('src') !== th.url) frame.setAttribute('src', th.url);
+          }
         } else {
           frame.classList.add('hidden');
           box.classList.remove('hidden');
           box.innerHTML = `
-            <div class="rounded-lg px-2.5 py-2.5 leading-snug text-center" style="background:${th.aiBubble};border:1px solid ${th.border};color:${th.textMain}">
-              <span class="font-hud text-[8px] block mb-1" style="color:${th.accent}">BELUM ADA AI YANG LOGIN</span>
-              Buka aplikasi web AI melalui menu <b>AI Center</b> di atas dan masuk ke akun Anda terlebih dahulu. Daftar pilihan di sini hanya akan menampilkan aplikasi AI yang sudah Anda tandai login.
+            <div class="rounded-lg px-2.5 py-2.5 leading-snug text-center space-y-2" style="background:${th.aiBubble};border:1px solid ${th.border};color:${th.textMain}">
+              <span class="font-hud text-[8px] block" style="color:${th.accent}">BELUM ADA AI YANG LOGIN</span>
+              <div class="text-[9px] opacity-85">Masuk ke akun AI di <b>Browser Mengambang</b> (via menu <b>AI Center</b>), lalu ketuk tombol sinkron di bawah.</div>
+              <div class="flex flex-wrap gap-1.5 justify-center pt-0.5">
+                <button type="button" onclick="window.syncAiLoginFromNative(false)" class="px-2.5 py-1 rounded-lg text-[9px] font-bold border border-emerald-400/60 bg-emerald-500/20 text-emerald-200">↻ Cek Login</button>
+                <button type="button" onclick="window.openAiAppInFloating('https://gemini.google.com/app','gemini')" class="px-2 py-1 rounded-lg text-[9px] font-bold border border-cyan-400/50 bg-cyan-500/15 text-cyan-100">Buka Gemini</button>
+              </div>
             </div>`;
         }
       } else if (frame && box) {
@@ -10248,7 +10356,7 @@ header, #mainTaskbar {
     }
 
     document.getElementById('aiTabGoogleBtn')?.addEventListener('click', () => { aiMode = 'google'; populateAiSelect(); });
-    document.getElementById('aiTabAppBtn')?.addEventListener('click', () => { aiMode = 'app'; populateAiSelect(); });
+    document.getElementById('aiTabAppBtn')?.addEventListener('click', () => { aiMode = 'app'; syncAiLoginFromNative(true); populateAiSelect(); });
     document.getElementById('aiTabEngineBtn')?.addEventListener('click', () => { aiMode = 'engine'; if (!AI_ENGINES[activeAiId]) activeAiId = 'pollinations'; populateAiSelect(); });
     document.getElementById('aiProviderSelect')?.addEventListener('change', (e) => { activeAiId = e.target.value; populateAiSelect(); });
     document.getElementById('aiMarkLoginBtn')?.addEventListener('click', () => {
@@ -11077,7 +11185,14 @@ function renderHyperLeftList() {
     renderControlBar();
     renderAndroidSettingsStrip();
     renderCustomDock();
+    syncAiLoginFromNative(true);
     populateAiSelect();
+    setTimeout(() => syncAiLoginFromNative(true), 1500);
+    setTimeout(() => syncAiLoginFromNative(true), 4000);
+    window.addEventListener('focus', () => syncAiLoginFromNative(true));
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) syncAiLoginFromNative(true);
+    });
     lastCpuSampleTs = performance.now();
     setInterval(sampleCpuLoad, CPU_SAMPLE_MS);
     resizeBg();
