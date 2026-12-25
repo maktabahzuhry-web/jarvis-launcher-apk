@@ -46,6 +46,8 @@ public class FloatingBrowserOverlay {
     private final Context context;
     private final FrameLayout rootContainer;
     private final SafeLoginCallback onSafeLogin;
+    private final Runnable onCookiesChanged;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     private final int maxWindows = 4;
     private final int maxTabsPerWindow = 7;
@@ -109,9 +111,14 @@ public class FloatingBrowserOverlay {
     }
 
     public FloatingBrowserOverlay(Context context, FrameLayout rootContainer, SafeLoginCallback onSafeLogin) {
+        this(context, rootContainer, onSafeLogin, null);
+    }
+
+    public FloatingBrowserOverlay(Context context, FrameLayout rootContainer, SafeLoginCallback onSafeLogin, Runnable onCookiesChanged) {
         this.context = context;
         this.rootContainer = rootContainer;
         this.onSafeLogin = onSafeLogin;
+        this.onCookiesChanged = onCookiesChanged;
 
         minBar = new LinearLayout(context);
         minBar.setOrientation(LinearLayout.HORIZONTAL);
@@ -269,6 +276,7 @@ public class FloatingBrowserOverlay {
             win.container.setVisibility(View.GONE);
             for (BrowserTab t : win.tabs) t.webView.onPause();
             renderMinBar();
+            notifyCookiesChangedDelayed(100);
         });
         btnMax.setOnClickListener(v -> toggleMaximize(win));
         btnClose.setOnClickListener(v -> closeWindow(win));
@@ -420,6 +428,8 @@ public class FloatingBrowserOverlay {
                 if (tab.title.length() > 18) tab.title = tab.title.substring(0, 18);
                 if (win.activeTabId == tab.id) win.urlInput.setText(url);
                 renderTabs(win);
+                notifyCookiesChangedDelayed(300);
+                notifyCookiesChangedDelayed(1800);
             }
         });
         wv.setWebChromeClient(new WebChromeClient() {
@@ -568,6 +578,7 @@ public class FloatingBrowserOverlay {
         rootContainer.removeView(win.container);
         windows.remove(win);
         renderMinBar();
+        notifyCookiesChangedDelayed(100);
     }
 
     private void renderMinBar() {
@@ -736,6 +747,16 @@ public class FloatingBrowserOverlay {
         gd.setCornerRadius(dp(radiusDp));
         gd.setStroke(dp(strokeDp), stroke);
         return gd;
+    }
+
+    private void notifyCookiesChangedDelayed(long delayMs) {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                CookieManager.getInstance().flush();
+            }
+        } catch (Exception ignored) {}
+        if (onCookiesChanged == null) return;
+        mainHandler.postDelayed(onCookiesChanged, delayMs);
     }
 
     private int dp(int v) {

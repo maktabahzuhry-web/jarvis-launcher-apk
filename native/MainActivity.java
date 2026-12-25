@@ -99,7 +99,7 @@ public class MainActivity extends BridgeActivity {
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT
             ));
-            floatingBrowser = new FloatingBrowserOverlay(this, rootOverlay, this::openInAppBrowser);
+            floatingBrowser = new FloatingBrowserOverlay(this, rootOverlay, this::openInAppBrowser, this::notifyAiLoginStatus);
 
             WebView webView = getBridge().getWebView();
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -182,6 +182,9 @@ public class MainActivity extends BridgeActivity {
                     runOnUiThread(() -> request.grant(request.getResources()));
                 }
             });
+
+            webView.postDelayed(this::notifyAiLoginStatus, 1500);
+            webView.postDelayed(this::notifyAiLoginStatus, 4000);
         } catch (Exception ignored) {}
     }
 
@@ -244,14 +247,22 @@ public class MainActivity extends BridgeActivity {
         JSONObject result = new JSONObject();
         CookieManager cm = CookieManager.getInstance();
         try {
-            boolean googleLoggedIn = hasAnyCookie(cm, "https://gemini.google.com",
-                    "SAPISID", "__Secure-1PSID", "__Secure-3PSID", "SID");
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                cm.flush();
+            }
+            String[] googleKeys = new String[] {
+                    "SAPISID", "__Secure-1PSID", "__Secure-3PSID", "SID",
+                    "__Secure-1PSIDTS", "__Secure-3PSIDTS", "SSID", "HSID", "APISID"
+            };
+            boolean googleLoggedIn =
+                    hasAnyCookie(cm, "https://gemini.google.com", googleKeys) ||
+                    hasAnyCookie(cm, "https://gemini.google.com/app", googleKeys) ||
+                    hasAnyCookie(cm, "https://accounts.google.com", googleKeys) ||
+                    hasAnyCookie(cm, "https://www.google.com", googleKeys);
 
             result.put("gemini", googleLoggedIn);
-            result.put("aistudio", googleLoggedIn || hasAnyCookie(cm, "https://aistudio.google.com",
-                    "SAPISID", "__Secure-1PSID"));
-            result.put("notebooklm", googleLoggedIn || hasAnyCookie(cm, "https://notebooklm.google.com",
-                    "SAPISID", "__Secure-1PSID"));
+            result.put("aistudio", googleLoggedIn || hasAnyCookie(cm, "https://aistudio.google.com", googleKeys));
+            result.put("notebooklm", googleLoggedIn || hasAnyCookie(cm, "https://notebooklm.google.com", googleKeys));
 
             result.put("chatgpt", hasAnyCookie(cm, "https://chatgpt.com",
                     "__Secure-next-auth.session-token", "__Secure-next-auth.session-token.0"));
@@ -260,11 +271,15 @@ public class MainActivity extends BridgeActivity {
             result.put("deepseek", hasAnyCookie(cm, "https://chat.deepseek.com",
                     "userToken", "ds_session_id"));
             result.put("perplexity", hasAnyCookie(cm, "https://www.perplexity.ai",
-                    "__Secure-next-auth.session-token", "pplx.visitor-id"));
+                    "__Secure-next-auth.session-token", "__Secure-next-auth.session-token.0"));
             result.put("dola", hasAnyCookie(cm, "https://www.dola.com",
-                    "sessionid", "sid_tt"));
+                    "sessionid", "sid_tt", "sessionid_ss"));
             result.put("qwen", hasAnyCookie(cm, "https://chat.qwen.ai",
                     "token", "login_aliyunid_ticket"));
+            result.put("grok", hasAnyCookie(cm, "https://grok.com",
+                    "sso", "sso-rw") || hasAnyCookie(cm, "https://x.com", "auth_token", "ct0"));
+            result.put("copilot", hasAnyCookie(cm, "https://copilot.microsoft.com",
+                    "_U", "KievRPSSecAuth"));
             result.put("meta", hasAnyCookie(cm, "https://www.meta.ai",
                     "c_user", "xs", "ecto_1_sess"));
         } catch (Exception ignored) {}
@@ -281,12 +296,18 @@ public class MainActivity extends BridgeActivity {
             if (eq <= 0) continue;
             String name = trimmed.substring(0, eq).trim();
             String value = trimmed.substring(eq + 1).trim();
-            if (value.isEmpty()) continue;
+            if (value.isEmpty() || value.equalsIgnoreCase("deleted") || value.equals("""")) continue;
             for (String target : keys) {
                 if (name.equals(target)) return true;
             }
         }
         return false;
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        notifyAiLoginStatus();
     }
 
     @Override
@@ -321,6 +342,11 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public String getAiLoginStatus() {
             return buildAiLoginStatusJson();
+        }
+
+        @JavascriptInterface
+        public void triggerAiLoginSync() {
+            notifyAiLoginStatus();
         }
 
         // ===== BROWSER MENGAMBANG 4×7 & CHROME CUSTOM TABS =====
