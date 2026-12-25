@@ -34,12 +34,11 @@ import android.view.ViewGroup;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
-import android.webkit.WebChromeClient;
+import android.webkit.ValueCallback;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.widget.FrameLayout;
 import android.widget.Toast;
-import android.webkit.ValueCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.browser.customtabs.CustomTabsIntent;
@@ -147,7 +146,7 @@ public class MainActivity extends BridgeActivity {
                 } catch (Exception ignored) {}
             });
 
-            // Adopsi langsung pola Pusat Kreator MainActivity.kt (ActivityResultLauncher + createIntent())
+            // Adopsi langsung pola Pusat Kreator MainActivity (ActivityResultLauncher + createIntent())
             // agar Google Photo Picker native, izin content:// URI, dan upload PNG/SVG super ringan & anti-crash!
             webView.setWebChromeClient(new com.getcapacitor.BridgeWebChromeClient(getBridge()) {
                 @Override
@@ -226,10 +225,77 @@ public class MainActivity extends BridgeActivity {
         } catch (Exception ignored) {}
     }
 
+    // Sinkronisasi otomatis cookie login AI ke WebView utama Launcher
+    public void notifyAiLoginStatus() {
+        runOnUiThread(() -> {
+            try {
+                WebView webView = getBridge().getWebView();
+                if (webView == null) return;
+                String json = buildAiLoginStatusJson();
+                webView.evaluateJavascript(
+                        "if(window.onJarvisAiLoginUpdated) window.onJarvisAiLoginUpdated(" + json + ");",
+                        null
+                );
+            } catch (Exception ignored) {}
+        });
+    }
+
+    private String buildAiLoginStatusJson() {
+        JSONObject result = new JSONObject();
+        CookieManager cm = CookieManager.getInstance();
+        try {
+            boolean googleLoggedIn = hasAnyCookie(cm, "https://gemini.google.com",
+                    "SAPISID", "__Secure-1PSID", "__Secure-3PSID", "SID");
+
+            result.put("gemini", googleLoggedIn);
+            result.put("aistudio", googleLoggedIn || hasAnyCookie(cm, "https://aistudio.google.com",
+                    "SAPISID", "__Secure-1PSID"));
+            result.put("notebooklm", googleLoggedIn || hasAnyCookie(cm, "https://notebooklm.google.com",
+                    "SAPISID", "__Secure-1PSID"));
+
+            result.put("chatgpt", hasAnyCookie(cm, "https://chatgpt.com",
+                    "__Secure-next-auth.session-token", "__Secure-next-auth.session-token.0"));
+            result.put("claude", hasAnyCookie(cm, "https://claude.ai",
+                    "sessionKey", "lastActiveOrg"));
+            result.put("deepseek", hasAnyCookie(cm, "https://chat.deepseek.com",
+                    "userToken", "ds_session_id"));
+            result.put("perplexity", hasAnyCookie(cm, "https://www.perplexity.ai",
+                    "__Secure-next-auth.session-token", "pplx.visitor-id"));
+            result.put("dola", hasAnyCookie(cm, "https://www.dola.com",
+                    "sessionid", "sid_tt"));
+            result.put("qwen", hasAnyCookie(cm, "https://chat.qwen.ai",
+                    "token", "login_aliyunid_ticket"));
+            result.put("meta", hasAnyCookie(cm, "https://www.meta.ai",
+                    "c_user", "xs", "ecto_1_sess"));
+        } catch (Exception ignored) {}
+        return result.toString();
+    }
+
+    private boolean hasAnyCookie(CookieManager cm, String url, String... keys) {
+        String cookieHeader = cm.getCookie(url);
+        if (cookieHeader == null || cookieHeader.isEmpty()) return false;
+        String[] pairs = cookieHeader.split(";");
+        for (String pair : pairs) {
+            String trimmed = pair.trim();
+            int eq = trimmed.indexOf('=');
+            if (eq <= 0) continue;
+            String name = trimmed.substring(0, eq).trim();
+            String value = trimmed.substring(eq + 1).trim();
+            if (value.isEmpty()) continue;
+            for (String target : keys) {
+                if (name.equals(target)) return true;
+            }
+        }
+        return false;
+    }
+
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) applyImmersiveFullscreen();
+        if (hasFocus) {
+            applyImmersiveFullscreen();
+            notifyAiLoginStatus();
+        }
     }
 
     @Override
@@ -250,6 +316,12 @@ public class MainActivity extends BridgeActivity {
 
     public class AndroidLauncherBridge {
         @JavascriptInterface public boolean isNativeAndroid() { return true; }
+
+        // ===== DETEKSI LOGIN AI OTOMATIS DARI COOKIE WEBVIEW =====
+        @JavascriptInterface
+        public String getAiLoginStatus() {
+            return buildAiLoginStatusJson();
+        }
 
         // ===== BROWSER MENGAMBANG 4×7 & CHROME CUSTOM TABS =====
         @JavascriptInterface
@@ -294,7 +366,6 @@ public class MainActivity extends BridgeActivity {
             } catch (Exception ignored) {}
             return false;
         }
-
 
         @JavascriptInterface
         public boolean expandQuickSettings() {
