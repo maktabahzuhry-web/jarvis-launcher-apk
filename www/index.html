@@ -9954,6 +9954,59 @@ header, #mainTaskbar {
     }
     window.openAiAppInFloating = openAiAppInFloating;
 
+    function hasNativeEmbeddedAi() {
+      return !!(window.AndroidLauncher && typeof window.AndroidLauncher.showEmbeddedAi === 'function' && typeof window.AndroidLauncher.hideEmbeddedAi === 'function');
+    }
+
+    function hideNativeEmbeddedAi() {
+      if (hasNativeEmbeddedAi()) {
+        try { window.AndroidLauncher.hideEmbeddedAi(); } catch {}
+      }
+    }
+
+    function syncEmbeddedAiWebView() {
+      if (!hasNativeEmbeddedAi()) return;
+      const isApp = aiMode === 'app';
+      const hasLoggedApp = isApp && !!activeAiId && !!AI_APPS[activeAiId] && !!aiLoggedMap[activeAiId];
+      if (!hasLoggedApp) {
+        hideNativeEmbeddedAi();
+        return;
+      }
+      const box = document.getElementById('aiChatMessages');
+      const shell = document.getElementById('aiChatShell');
+      if (!box || !shell) {
+        hideNativeEmbeddedAi();
+        return;
+      }
+      const r = box.getBoundingClientRect();
+      if (r.width < 60 || r.height < 80) {
+        hideNativeEmbeddedAi();
+        return;
+      }
+      // Sembunyikan jika ada modal/popup/menu HTML terbuka di atas area kotak chat AI
+      const cx = Math.min(window.innerWidth - 1, Math.max(0, r.left + r.width / 2));
+      const cy = Math.min(window.innerHeight - 1, Math.max(0, r.top + Math.min(60, r.height / 2)));
+      const topEl = document.elementFromPoint(cx, cy);
+      if (!topEl || (!shell.contains(topEl) && topEl !== shell)) {
+        hideNativeEmbeddedAi();
+        return;
+      }
+      const th = AI_APPS[activeAiId];
+      try {
+        window.AndroidLauncher.showEmbeddedAi(
+          th.url,
+          r.left,
+          r.top,
+          r.width,
+          r.height,
+          window.innerWidth,
+          window.innerHeight
+        );
+      } catch {}
+    }
+    window.syncEmbeddedAiWebView = syncEmbeddedAiWebView;
+    window.hideNativeEmbeddedAi = hideNativeEmbeddedAi;
+
     // Bersihkan seluruh simbol markdown (*, #, `, ~, >, dll.) dari semua balasan AI
     function stripAiMarkdown(raw) {
       return String(raw || '')
@@ -10161,6 +10214,9 @@ header, #mainTaskbar {
       }
       if (sendBtn) sendBtn.style.background = th.accent;
 
+      if (aiMode !== 'app' || !hasLoggedApp) {
+        hideNativeEmbeddedAi();
+      }
       if (aiMode === 'google' && frame && box) {
         box.classList.add('hidden');
         frame.classList.remove('hidden');
@@ -10170,15 +10226,23 @@ header, #mainTaskbar {
           if (th.noIframe) {
             frame.classList.add('hidden');
             box.classList.remove('hidden');
-            box.innerHTML = `
-              <div class="rounded-lg px-2.5 py-2.5 leading-snug text-center space-y-2" style="background:${th.aiBubble};border:1px solid ${th.border};color:${th.textMain}">
-                <span class="font-hud text-[8px] block" style="color:#34d399">✓ SUDAH LOGIN • ${esc(th.label.toUpperCase())}</span>
-                <div class="text-[9px] opacity-85">Sesi login aktif terdeteksi. Karena ${esc(th.label)} membatasi tampilan iframe, buka langsung di Browser Mengambang agar sesi tetap sinkron.</div>
-                <div class="flex flex-wrap gap-1.5 justify-center pt-0.5">
-                  <button type="button" onclick="window.openAiAppInFloating('${esc(th.url)}','${esc(activeAiId)}')" class="px-2.5 py-1 rounded-lg text-[9px] font-bold border border-cyan-400/60 bg-cyan-500/20 text-cyan-100">Buka Mengambang</button>
-                  <button type="button" onclick="window.syncAiLoginFromNative(false)" class="px-2 py-1 rounded-lg text-[9px] font-bold border border-emerald-400/50 bg-emerald-500/15 text-emerald-200">↻ Sinkron</button>
-                </div>
-              </div>`;
+            if (hasNativeEmbeddedAi()) {
+              box.innerHTML = `
+                <div class="h-full w-full flex items-center justify-center text-center p-2" style="color:${th.textMain}">
+                  <span class="text-[9px] opacity-70">Memuat chat ${esc(th.label)}...</span>
+                </div>`;
+              requestAnimationFrame(() => setTimeout(syncEmbeddedAiWebView, 30));
+            } else {
+              box.innerHTML = `
+                <div class="rounded-lg px-2.5 py-2.5 leading-snug text-center space-y-2" style="background:${th.aiBubble};border:1px solid ${th.border};color:${th.textMain}">
+                  <span class="font-hud text-[8px] block" style="color:#34d399">✓ SUDAH LOGIN • ${esc(th.label.toUpperCase())}</span>
+                  <div class="text-[9px] opacity-85">Sesi login aktif terdeteksi. Karena ${esc(th.label)} membatasi tampilan iframe, buka langsung di Browser Mengambang agar sesi tetap sinkron.</div>
+                  <div class="flex flex-wrap gap-1.5 justify-center pt-0.5">
+                    <button type="button" onclick="window.openAiAppInFloating('${esc(th.url)}','${esc(activeAiId)}')" class="px-2.5 py-1 rounded-lg text-[9px] font-bold border border-cyan-400/60 bg-cyan-500/20 text-cyan-100">Buka Mengambang</button>
+                    <button type="button" onclick="window.syncAiLoginFromNative(false)" class="px-2 py-1 rounded-lg text-[9px] font-bold border border-emerald-400/50 bg-emerald-500/15 text-emerald-200">↻ Sinkron</button>
+                  </div>
+                </div>`;
+            }
           } else {
             box.classList.add('hidden');
             frame.classList.remove('hidden');
@@ -11192,7 +11256,11 @@ function renderHyperLeftList() {
     window.addEventListener('focus', () => syncAiLoginFromNative(true));
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) syncAiLoginFromNative(true);
+      syncEmbeddedAiWebView();
     });
+    window.addEventListener('resize', () => syncEmbeddedAiWebView());
+    window.addEventListener('scroll', () => syncEmbeddedAiWebView(), true);
+    setInterval(() => syncEmbeddedAiWebView(), 450);
     lastCpuSampleTs = performance.now();
     setInterval(sampleCpuLoad, CPU_SAMPLE_MS);
     resizeBg();
