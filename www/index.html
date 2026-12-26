@@ -3321,6 +3321,7 @@ header, #mainTaskbar {
                   <span id="aiThemeTitle" class="font-hud text-[8.5px] font-bold text-cyan-200 truncate">ASISTEN AI</span>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
+                  <button id="aiSwitchAccountBtn" type="button" title="Ganti akun Google / Muat ulang beranda AI" class="hidden px-1.5 py-0.5 rounded text-[8.5px] leading-none font-bold border border-amber-400/35 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25 transition shrink-0">⇄</button>
                   <button id="aiEmbeddedBackBtn" type="button" title="Kembali ke halaman sebelumnya" class="hidden px-1.5 py-0.5 rounded text-[9px] leading-none font-bold border border-white/20 bg-white/10 text-white hover:bg-white/20 transition shrink-0">‹</button>
                   <button id="aiEmbeddedReloadBtn" type="button" title="Muat ulang halaman AI" class="hidden px-1.5 py-0.5 rounded text-[8.5px] leading-none font-bold border border-white/20 bg-white/10 text-white hover:bg-white/20 transition shrink-0">↻</button>
                   <button id="aiOpenSplitBtn" type="button" class="hidden px-1.5 py-0.5 rounded text-[7.5px] font-hud border border-cyan-400/30 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/25 transition shrink-0">SPLIT</button>
@@ -9875,6 +9876,126 @@ header, #mainTaskbar {
         shellBg: '#121d2b', border: 'rgba(56,189,248,0.45)', headerBg: '#0c1521',
         accent: '#38bdf8', userBubble: '#0c4a6e', aiBubble: '#162638', textMain: '#e0f2fe',
         greeting: 'Tampilan web Microsoft Copilot.', sub: 'Microsoft Copilot'
+      },
+      canva: {
+        label: 'Canva AI', icon: '🎨', url: 'https://www.canva.com', noIframe: true,
+        shellBg: '#0e1b24', border: 'rgba(6,182,212,0.45)', headerBg: '#09141b',
+        accent: '#22d3ee', userBubble: '#164e63', aiBubble: '#122936', textMain: '#ecfeff',
+        greeting: 'Tampilan web Canva AI.', sub: 'Canva'
+      },
+      leonardo: {
+        label: 'Leonardo AI', icon: '🖼️', url: 'https://app.leonardo.ai', noIframe: true,
+        shellBg: '#171226', border: 'rgba(139,92,246,0.45)', headerBg: '#100c1c',
+        accent: '#a78bfa', userBubble: '#4c1d95', aiBubble: '#23183d', textMain: '#f5f3ff',
+        greeting: 'Tampilan web Leonardo AI.', sub: 'Leonardo AI'
+      },
+      ideogram: {
+        label: 'Ideogram', icon: '✏️', url: 'https://ideogram.ai', noIframe: true,
+        shellBg: '#15181e', border: 'rgba(148,163,184,0.45)', headerBg: '#0f1116',
+        accent: '#cbd5e1', userBubble: '#334155', aiBubble: '#1e242e', textMain: '#f8fafc',
+        greeting: 'Tampilan web Ideogram.', sub: 'Ideogram AI'
+      },
+      bingcreate: {
+        label: 'Bing Create', icon: '🪄', url: 'https://www.bing.com/images/create', noIframe: true,
+        shellBg: '#0d1a26', border: 'rgba(2,132,199,0.45)', headerBg: '#09121b',
+        accent: '#38bdf8', userBubble: '#075985', aiBubble: '#102538', textMain: '#e0f2fe',
+        greeting: 'Tampilan web Bing Image Creator.', sub: 'Microsoft Bing'
+      },
+      gamma: {
+        label: 'Gamma AI', icon: '📊', url: 'https://gamma.app', noIframe: true,
+        shellBg: '#181229', border: 'rgba(124,58,237,0.45)', headerBg: '#110c1e',
+        accent: '#c4b5fd', userBubble: '#4c1d95', aiBubble: '#241840', textMain: '#f5f3ff',
+        greeting: 'Tampilan web Gamma AI.', sub: 'Gamma'
+      },
+      kimi: {
+        label: 'Kimi AI', icon: '🌙', url: 'https://kimi.ai', noIframe: true,
+        shellBg: '#131922', border: 'rgba(148,163,184,0.45)', headerBg: '#0c1118',
+        accent: '#94a3b8', userBubble: '#334155', aiBubble: '#1c2533', textMain: '#f1f5f9',
+        greeting: 'Tampilan web Kimi AI.', sub: 'Moonshot AI'
+      },
+      mistral: {
+        label: 'Mistral Le Chat', icon: '🌬️', url: 'https://chat.mistral.ai', noIframe: true,
+        shellBg: '#23160f', border: 'rgba(234,88,12,0.45)', headerBg: '#1a100a',
+        accent: '#fb923c', userBubble: '#7c2d12', aiBubble: '#331d12', textMain: '#fff7ed',
+        greeting: 'Tampilan web Mistral Le Chat.', sub: 'Mistral AI'
+      },
+      poe: {
+        label: 'Poe AI', icon: '🧩', url: 'https://poe.com', noIframe: true,
+        shellBg: '#181326', border: 'rgba(139,92,246,0.45)', headerBg: '#110d1c',
+        accent: '#a78bfa', userBubble: '#4c1d95', aiBubble: '#231a3d', textMain: '#f5f3ff',
+        greeting: 'Tampilan web Poe AI.', sub: 'Quora Poe'
+      },
+      you: {
+        label: 'You.com', icon: '🔍', url: 'https://you.com', noIframe: true,
+        shellBg: '#0f172a', border: 'rgba(59,130,246,0.45)', headerBg: '#090f1d',
+        accent: '#60a5fa', userBubble: '#1e3a8a', aiBubble: '#172554', textMain: '#eff6ff',
+        greeting: 'Tampilan web You.com.', sub: 'You AI'
+      },
+      phind: {
+        label: 'Phind', icon: '💻', url: 'https://www.phind.com', noIframe: true,
+        shellBg: '#0d1f1e', border: 'rgba(20,184,166,0.45)', headerBg: '#081514',
+        accent: '#2dd4bf', userBubble: '#115e59', aiBubble: '#132e2c', textMain: '#f0fdfa',
+        greeting: 'Tampilan web Phind.', sub: 'Phind AI'
+      },
+      blackbox: {
+        label: 'Blackbox AI', icon: '⬛', url: 'https://www.blackbox.ai', noIframe: true,
+        shellBg: '#11141c', border: 'rgba(148,163,184,0.45)', headerBg: '#0a0c12',
+        accent: '#94a3b8', userBubble: '#1e293b', aiBubble: '#171c28', textMain: '#f8fafc',
+        greeting: 'Tampilan web Blackbox AI.', sub: 'Blackbox'
+      },
+      bolt: {
+        label: 'Bolt.new', icon: '⚡', url: 'https://bolt.new', noIframe: true,
+        shellBg: '#0d1926', border: 'rgba(56,189,248,0.45)', headerBg: '#08111a',
+        accent: '#38bdf8', userBubble: '#075985', aiBubble: '#12273a', textMain: '#e0f2fe',
+        greeting: 'Tampilan web Bolt.new.', sub: 'StackBlitz Bolt'
+      },
+      seaart: {
+        label: 'SeaArt AI', icon: '🖌️', url: 'https://www.seaart.ai', noIframe: true,
+        shellBg: '#23121e', border: 'rgba(236,72,153,0.45)', headerBg: '#190c15',
+        accent: '#f472b6', userBubble: '#831843', aiBubble: '#331729', textMain: '#fdf2f8',
+        greeting: 'Tampilan web SeaArt AI.', sub: 'SeaArt'
+      },
+      kling: {
+        label: 'Kling AI', icon: '🎥', url: 'https://app.klingai.com', noIframe: true,
+        shellBg: '#0d1e1d', border: 'rgba(20,184,166,0.45)', headerBg: '#091414',
+        accent: '#2dd4bf', userBubble: '#115e59', aiBubble: '#132d2b', textMain: '#f0fdfa',
+        greeting: 'Tampilan web Kling AI.', sub: 'Kling Video AI'
+      },
+      hailuo: {
+        label: 'Hailuo AI', icon: '🎞️', url: 'https://hailuoai.video', noIframe: true,
+        shellBg: '#231117', border: 'rgba(244,63,94,0.45)', headerBg: '#190b10',
+        accent: '#fb7185', userBubble: '#881337', aiBubble: '#331620', textMain: '#fff1f2',
+        greeting: 'Tampilan web Hailuo AI.', sub: 'MiniMax Hailuo'
+      },
+      luma: {
+        label: 'Luma AI', icon: '🎬', url: 'https://lumalabs.ai/dream-machine', noIframe: true,
+        shellBg: '#13161f', border: 'rgba(148,163,184,0.45)', headerBg: '#0c0e14',
+        accent: '#cbd5e1', userBubble: '#334155', aiBubble: '#1d2230', textMain: '#f8fafc',
+        greeting: 'Tampilan web Luma AI.', sub: 'Luma Dream Machine'
+      },
+      suno: {
+        label: 'Suno AI', icon: '🎼', url: 'https://suno.com', noIframe: true,
+        shellBg: '#191226', border: 'rgba(167,139,250,0.45)', headerBg: '#110c1b',
+        accent: '#c4b5fd', userBubble: '#4c1d95', aiBubble: '#24183a', textMain: '#f5f3ff',
+        greeting: 'Tampilan web Suno AI.', sub: 'Suno Music'
+      },
+      udio: {
+        label: 'Udio AI', icon: '🎹', url: 'https://www.udio.com', noIframe: true,
+        shellBg: '#131628', border: 'rgba(99,102,241,0.45)', headerBg: '#0c0e1c',
+        accent: '#818cf8', userBubble: '#312e81', aiBubble: '#1c2140', textMain: '#eef2ff',
+        greeting: 'Tampilan web Udio AI.', sub: 'Udio Music'
+      },
+      elevenlabs: {
+        label: 'ElevenLabs', icon: '🎙️', url: 'https://elevenlabs.io', noIframe: true,
+        shellBg: '#11141a', border: 'rgba(148,163,184,0.45)', headerBg: '#0a0c10',
+        accent: '#e2e8f0', userBubble: '#334155', aiBubble: '#1c212b', textMain: '#f8fafc',
+        greeting: 'Tampilan web ElevenLabs.', sub: 'ElevenLabs Voice'
+      },
+      huggingface: {
+        label: 'HuggingFace', icon: '🤗', url: 'https://huggingface.co/chat', noIframe: true,
+        shellBg: '#1f1b0d', border: 'rgba(234,179,8,0.45)', headerBg: '#151208',
+        accent: '#facc15', userBubble: '#713f12', aiBubble: '#2d2611', textMain: '#fefce8',
+        greeting: 'Tampilan web HuggingChat.', sub: 'Hugging Face'
       }
     };
 
@@ -9969,7 +10090,7 @@ header, #mainTaskbar {
     function syncEmbeddedAiWebView() {
       if (!hasNativeEmbeddedAi()) return;
       const isApp = aiMode === 'app';
-      const hasLoggedApp = isApp && !!activeAiId && !!AI_APPS[activeAiId] && !!aiLoggedMap[activeAiId];
+      const hasLoggedApp = isApp && !!activeAiId && !!AI_APPS[activeAiId];
       if (!hasLoggedApp) {
         hideNativeEmbeddedAi();
         return;
@@ -9995,15 +10116,28 @@ header, #mainTaskbar {
       }
       const th = AI_APPS[activeAiId];
       try {
-        window.AndroidLauncher.showEmbeddedAi(
-          th.url,
-          r.left,
-          r.top,
-          r.width,
-          r.height,
-          window.innerWidth,
-          window.innerHeight
-        );
+        if (typeof window.AndroidLauncher.showEmbeddedAiForKey === 'function') {
+          window.AndroidLauncher.showEmbeddedAiForKey(
+            activeAiId,
+            th.url,
+            r.left,
+            r.top,
+            r.width,
+            r.height,
+            window.innerWidth,
+            window.innerHeight
+          );
+        } else {
+          window.AndroidLauncher.showEmbeddedAi(
+            th.url,
+            r.left,
+            r.top,
+            r.width,
+            r.height,
+            window.innerWidth,
+            window.innerHeight
+          );
+        }
       } catch {}
     }
     window.syncEmbeddedAiWebView = syncEmbeddedAiWebView;
@@ -10044,6 +10178,9 @@ header, #mainTaskbar {
     };
 
     let aiMode = 'engine';
+    const AI_ACTIVE_APP_STORE = 'jarvis_ai_active_app_v1';
+    let lastActiveAiAppId = '';
+    try { lastActiveAiAppId = localStorage.getItem(AI_ACTIVE_APP_STORE) || ''; } catch {}
     let activeAiId = aiKeys.gemini ? 'gemini_api' : (aiKeys.openrouter ? 'openrouter' : (aiKeys.groq ? 'groq' : (aiKeys.cfAccountId && aiKeys.cfToken ? 'cloudflare' : (aiKeys.cohere ? 'cohere' : 'pollinations'))));
     let lastGoogleInput = '';
     let lastGoogleBrowserUrl = 'https://www.google.com/webhp?igu=1';
@@ -10148,21 +10285,36 @@ header, #mainTaskbar {
       }
 
       if (isApp) {
-        const loggedEntries = Object.entries(AI_APPS).filter(([k]) => !!aiLoggedMap[k]);
-        if (loggedEntries.length === 0) {
-          sel.innerHTML = `<option value="">Belum ada AI yang login</option>`;
-          activeAiId = '';
-          sel.value = '';
-          if (markBtn) markBtn.classList.add('hidden');
-        } else {
-          sel.innerHTML = loggedEntries.map(([k, v]) => `<option value="${k}">✓ ${esc(v.icon)} ${esc(v.label)}</option>`).join('');
-          if (!aiLoggedMap[activeAiId] || !AI_APPS[activeAiId]) activeAiId = loggedEntries[0][0];
-          sel.value = activeAiId;
-          if (markBtn) {
-            markBtn.classList.remove('hidden');
-            markBtn.textContent = '✓ LOGIN';
-            markBtn.className = 'px-1.5 py-1 rounded-lg border font-hud text-[8px] font-bold shrink-0 transition border-emerald-400 bg-emerald-500/25 text-emerald-200';
-          }
+        const entries = Object.entries(AI_APPS);
+        const loggedEntries = entries.filter(([k]) => !!aiLoggedMap[k]);
+        const otherEntries = entries.filter(([k]) => !aiLoggedMap[k]);
+        let optHtml = '';
+        if (loggedEntries.length > 0) {
+          optHtml += `<optgroup label="Sudah Login (${loggedEntries.length})">`
+            + loggedEntries.map(([k, v]) => `<option value="${k}">✓ ${esc(v.icon)} ${esc(v.label)}</option>`).join('')
+            + `</optgroup>`;
+        }
+        if (otherEntries.length > 0) {
+          optHtml += `<optgroup label="Semua AI Center (${otherEntries.length})">`
+            + otherEntries.map(([k, v]) => `<option value="${k}">${esc(v.icon)} ${esc(v.label)}</option>`).join('')
+            + `</optgroup>`;
+        }
+        sel.innerHTML = optHtml;
+        if (!activeAiId || !AI_APPS[activeAiId]) {
+          activeAiId = (lastActiveAiAppId && AI_APPS[lastActiveAiAppId])
+            ? lastActiveAiAppId
+            : (loggedEntries.length > 0 ? loggedEntries[0][0] : 'gemini');
+        }
+        sel.value = activeAiId;
+        lastActiveAiAppId = activeAiId;
+        try { localStorage.setItem(AI_ACTIVE_APP_STORE, activeAiId); } catch {}
+        if (markBtn) {
+          markBtn.classList.remove('hidden');
+          const isCurLogged = !!aiLoggedMap[activeAiId];
+          markBtn.textContent = isCurLogged ? '✓ LOGIN' : 'TANDAI';
+          markBtn.className = isCurLogged
+            ? 'px-1.5 py-1 rounded-lg border font-hud text-[8px] font-bold shrink-0 transition border-emerald-400 bg-emerald-500/25 text-emerald-200'
+            : 'px-1.5 py-1 rounded-lg border font-hud text-[8px] font-bold shrink-0 transition border-cyan-400/40 bg-cyan-500/10 text-cyan-200';
         }
       } else if (isEng) {
         sel.innerHTML = Object.entries(AI_ENGINES).map(([k, v]) => {
@@ -10195,7 +10347,7 @@ header, #mainTaskbar {
         hdr.classList.toggle('hidden', aiMode === 'google');
       }
       if (badge) { badge.textContent = th.icon; badge.style.borderColor = th.border; badge.style.background = 'rgba(255,255,255,0.08)'; }
-      const hasLoggedApp = aiMode === 'app' && !!activeAiId && !!AI_APPS[activeAiId] && !!aiLoggedMap[activeAiId];
+      const hasLoggedApp = aiMode === 'app' && !!activeAiId && !!AI_APPS[activeAiId];
       if (title) {
         title.textContent = aiMode === 'google' ? 'BROWSER BAWAAN • GOOGLE' : (aiMode === 'app' ? (hasLoggedApp ? th.label.toUpperCase() : 'APLIKASI AI (LOGIN)') : 'JARVIS v4.0');
         title.style.color = th.accent;
@@ -10203,8 +10355,10 @@ header, #mainTaskbar {
       const showNav = hasLoggedApp && hasNativeEmbeddedAi();
       const embBackBtn = document.getElementById('aiEmbeddedBackBtn');
       const embReloadBtn = document.getElementById('aiEmbeddedReloadBtn');
+      const switchAccBtn = document.getElementById('aiSwitchAccountBtn');
       if (embBackBtn) embBackBtn.classList.toggle('hidden', !showNav);
       if (embReloadBtn) embReloadBtn.classList.toggle('hidden', !showNav);
+      if (switchAccBtn) switchAccBtn.classList.toggle('hidden', !showNav);
       if (splitBtn) splitBtn.classList.toggle('hidden', !hasLoggedApp);
       if (launchBtn) {
         if (aiMode === 'google') {
@@ -10429,13 +10583,26 @@ header, #mainTaskbar {
     document.getElementById('aiTabGoogleBtn')?.addEventListener('click', () => { aiMode = 'google'; populateAiSelect(); });
     document.getElementById('aiTabAppBtn')?.addEventListener('click', () => { aiMode = 'app'; syncAiLoginFromNative(true); populateAiSelect(); });
     document.getElementById('aiTabEngineBtn')?.addEventListener('click', () => { aiMode = 'engine'; if (!AI_ENGINES[activeAiId]) activeAiId = 'pollinations'; populateAiSelect(); });
-    document.getElementById('aiProviderSelect')?.addEventListener('change', (e) => { activeAiId = e.target.value; populateAiSelect(); });
+    document.getElementById('aiProviderSelect')?.addEventListener('change', (e) => { activeAiId = e.target.value; if (aiMode === 'app' && activeAiId && AI_APPS[activeAiId]) { lastActiveAiAppId = activeAiId; try { localStorage.setItem(AI_ACTIVE_APP_STORE, activeAiId); } catch {} } populateAiSelect(); });
     document.getElementById('aiMarkLoginBtn')?.addEventListener('click', () => {
       if (aiMode !== 'app' || !AI_APPS[activeAiId]) return;
       aiLoggedMap[activeAiId] = !aiLoggedMap[activeAiId];
       try { localStorage.setItem(AI_LOGGED_STORE, JSON.stringify(aiLoggedMap)); } catch {}
       populateAiSelect();
       toast(`${AI_APPS[activeAiId].label}: ${aiLoggedMap[activeAiId] ? 'Ditandai sudah login ✓' : 'Status login dihapus'}`);
+    });
+    document.getElementById('aiSwitchAccountBtn')?.addEventListener('click', () => {
+      const app = AI_APPS[activeAiId];
+      if (!app) return;
+      const isGoogleAi = activeAiId === 'gemini' || activeAiId === 'aistudio' || activeAiId === 'notebooklm';
+      try {
+        if (isGoogleAi && window.AndroidLauncher && typeof window.AndroidLauncher.switchGoogleAccount === 'function') {
+          window.AndroidLauncher.switchGoogleAccount(activeAiId, app.url);
+          if (typeof toast === 'function') toast(`Pilih akun Google untuk ${app.label} — pilihan akan tersimpan otomatis.`);
+        } else if (window.AndroidLauncher && typeof window.AndroidLauncher.embeddedAiGoHome === 'function') {
+          window.AndroidLauncher.embeddedAiGoHome(app.url);
+        }
+      } catch {}
     });
     document.getElementById('aiEmbeddedBackBtn')?.addEventListener('click', () => {
       try {
