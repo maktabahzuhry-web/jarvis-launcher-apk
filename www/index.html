@@ -163,9 +163,11 @@
         inset 0 0 16px rgba(0, 229, 255, 0.18);
     }
     .cat-btn-3d:active, .cat-btn-3d.active {
-      transform: translateY(1px);
-      background: linear-gradient(180deg, rgba(0, 190, 230, 0.34) 0%, rgba(0, 90, 170, 0.44) 100%);
+      transform: translateY(-1px) scale(1.03);
+      background: linear-gradient(180deg, rgba(0, 210, 255, 0.42) 0%, rgba(0, 105, 200, 0.52) 100%);
       border-color: var(--gold);
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.55), 0 0 4px rgba(251, 191, 36, 0.7), inset 0 1px 0 rgba(255,255,255,0.4);
+      z-index: 2;
       box-shadow:
         0 1px 0 rgba(255, 183, 3, 0.55),
         0 0 18px rgba(0, 229, 255, 0.40),
@@ -2903,8 +2905,8 @@ header, #mainTaskbar {
 
     <!-- TOP COMMAND BAR -->
     <header class="shrink-0 h-16 px-3 sm:px-4 border-b border-cyan-400/25 bg-[#020814]/80 backdrop-blur-xl flex items-center justify-between gap-2">
-      <!-- Left Brand + Date/Time -->
-      <div class="flex items-center gap-3 min-w-0">
+      <!-- Left Brand + Date/Time (Ketuk 9x: Mode Pengembang, 3x: Sembunyikan) -->
+      <div id="brandDevTrigger" class="flex items-center gap-3 min-w-0 cursor-pointer select-none">
         <div class="w-9 h-9 rounded-full border border-cyan-400/50 bg-cyan-500/10 flex items-center justify-center shrink-0 shadow-[0_0_14px_rgba(0,229,255,0.3)]">
           <svg viewBox="0 0 40 40" class="w-6 h-6">
             <circle cx="20" cy="20" r="16" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="6 4"/>
@@ -2969,7 +2971,7 @@ header, #mainTaskbar {
           <i data-lucide="bell" class="w-4 h-4"></i>
           <span id="notifBadge" class="absolute -top-1 -right-1 min-w-[15px] h-[15px] px-1 rounded-full bg-amber-400 text-slate-950 font-hud text-[8px] font-bold flex items-center justify-center">2</span>
         </button>
-        <button id="openSettingsBtn" type="button" title="Pengaturan Font & Tema" class="p-2 rounded-lg border border-cyan-400/25 bg-white/5 hover:border-cyan-400 text-slate-200 transition">
+        <button id="openSettingsBtn" type="button" title="Akun, Profil, Privasi & Pengaturan API AI" class="p-2 rounded-lg border border-cyan-400/25 bg-white/5 hover:border-cyan-400 text-slate-200 transition">
           <i data-lucide="settings" class="w-4 h-4"></i>
         </button>
         <button id="fullscreenBtn" type="button" title="Layar Penuh" class="hidden sm:flex p-2 rounded-lg border border-cyan-400/25 bg-white/5 hover:border-cyan-400 text-slate-200 transition">
@@ -3147,7 +3149,6 @@ header, #mainTaskbar {
                 </div>
               </div>
               <div class="flex items-center gap-1 shrink-0">
-                <button type="button" data-open-master="drawer" title="Editor Master Ikon & Link Kategori Ini" class="px-1.5 py-0.5 rounded border border-amber-400/45 bg-amber-500/15 text-[8px] font-hud gold-text hover:bg-amber-500/30 transition">⚙</button>
                 <button id="toggleDrawerEditBtn" type="button" title="Mode Hapus Aplikasi" class="p-0.5 rounded border border-cyan-400/25 bg-white/5 text-slate-300 hover:border-amber-400 hover:text-amber-300 transition">
                   <i data-lucide="pencil" class="w-2.5 h-2.5"></i>
                 </button>
@@ -3171,7 +3172,6 @@ header, #mainTaskbar {
                 <svg class="w-2.5 h-2.5 pointer-events-none absolute left-1.5 top-1/2 -translate-y-1/2 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
               </div>
               <div class="flex items-center gap-0.5 shrink-0">
-                <button type="button" data-open-master="fonts" title="Editor Master Font & Tipografi" class="w-5 h-5 rounded border border-amber-400/45 bg-amber-500/15 text-[9px] font-hud gold-text hover:bg-amber-500/30 flex items-center justify-center transition">⚙</button>
                 <button id="setSlidePrevBtn" type="button" title="Slide Sebelumnya" class="w-5 h-5 rounded border border-cyan-400/35 bg-white/5 hover:border-cyan-400 accent-text text-[10px] flex items-center justify-center transition">‹</button>
                 <span id="setSlideIndicator" class="text-[8px] font-hud text-slate-300 min-w-[22px] text-center">1/2</span>
                 <button id="setSlideNextBtn" type="button" title="Slide Berikutnya" class="w-5 h-5 rounded border border-cyan-400/35 bg-white/5 hover:border-cyan-400 accent-text text-[10px] flex items-center justify-center transition">›</button>
@@ -3260,7 +3260,7 @@ header, #mainTaskbar {
                 <span class="text-[8px] font-hud text-slate-400 shrink-0"><span id="customDockCount">0</span>/6 Slot</span>
               </div>
               <div class="flex items-center gap-1 shrink-0">
-                <button id="openMasterEditorBtn" data-open-master="apps" type="button" title="Editor Master (Font, Ikon SVG/PNG & Link)" class="px-2 py-0.5 rounded border border-amber-400/45 bg-amber-500/15 text-[8px] font-hud gold-text hover:bg-amber-500/30 transition">⚙ MASTER</button>
+                <button id="openMasterEditorBtn" data-dev-only="1" data-open-master="apps" type="button" title="Editor Master (Font, Ikon SVG/PNG & Link)" class="px-2 py-0.5 rounded border border-amber-400/45 bg-amber-500/15 text-[8px] font-hud gold-text hover:bg-amber-500/30 transition">⚙ MASTER</button>
                 <button id="toggleCustomEditBtn" type="button" title="Mode Hapus Slot" class="px-1.5 py-0.5 rounded border border-cyan-400/25 bg-white/5 text-[8px] font-hud text-slate-300 hover:border-amber-400 hover:text-amber-300 transition">✎</button>
                 <button id="addCustomDockBtn" type="button" title="Tambah Menu Buatan" class="px-2 py-0.5 rounded border border-cyan-400/40 bg-cyan-500/15 text-[8px] font-hud accent-text hover:bg-cyan-500/30 transition">+ TAMBAH</button>
               </div>
@@ -3278,7 +3278,6 @@ header, #mainTaskbar {
             <div class="relative z-10 flex items-center justify-between gap-1">
               <h2 class="font-hud text-[10px] font-bold tracking-[0.16em] accent-text uppercase">Bilah Kontrol</h2>
               <div class="flex items-center gap-1 shrink-0">
-                <button type="button" data-open-master="apps" title="Editor Master (Font, Ikon & Link)" class="w-5 h-5 rounded border border-amber-400/45 bg-amber-500/15 text-[9px] font-hud gold-text hover:bg-amber-500/30 flex items-center justify-center transition">⚙</button>
                 <button id="ctrlSlidePrevBtn" type="button" title="Slide Kontrol Sebelumnya" class="w-5 h-5 rounded border border-cyan-400/35 bg-white/5 hover:border-cyan-400 accent-text text-[10px] flex items-center justify-center transition">‹</button>
                 <span id="ctrlSlideIndicator" class="text-[8px] font-hud text-slate-300 min-w-[24px] text-center">1/2</span>
                 <button id="ctrlSlideNextBtn" type="button" title="Slide Kontrol Berikutnya" class="w-5 h-5 rounded border border-cyan-400/35 bg-white/5 hover:border-cyan-400 accent-text text-[10px] flex items-center justify-center transition">›</button>
@@ -3293,8 +3292,6 @@ header, #mainTaskbar {
           <section class="hud-card hud-3d-panel ticks p-2.5 flex flex-col gap-1.5 flex-1 min-h-0">
             <div class="relative z-10 flex items-center justify-between gap-1 shrink-0">
               <h2 class="font-hud text-[10px] font-bold tracking-[0.14em] gold-text uppercase truncate">Asisten AI</h2>
-              <button type="button" data-open-master="apps" title="Editor Master Ikon & Font" class="px-1.5 py-0.5 rounded border border-amber-400/45 bg-amber-500/15 text-[8px] font-hud gold-text hover:bg-amber-500/30 transition">⚙</button>
-              <button id="aiKeySettingsBtn" type="button" title="Atur Kunci API Pribadi & URL Brankas-MZ" class="px-1.5 py-0.5 rounded border border-cyan-400/25 bg-white/5 text-[8px] font-hud text-slate-300 hover:border-amber-400 hover:text-amber-300 transition">⚙ API</button>
             </div>
             <!-- 3 Equal-Width Flush Toggle Buttons: GOOGLE | APLIKASI AI | MESIN AI -->
             <div class="relative z-10 grid grid-cols-3 gap-1 shrink-0">
@@ -3322,7 +3319,7 @@ header, #mainTaskbar {
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
                   <button id="aiSwitchAccountBtn" type="button" title="Ganti akun Google / Muat ulang beranda AI" class="hidden px-1.5 py-0.5 rounded text-[8.5px] leading-none font-bold border border-amber-400/35 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25 transition shrink-0">⇄</button>
-                  <button id="aiEmbeddedBackBtn" type="button" title="Kembali ke halaman sebelumnya" class="hidden px-1.5 py-0.5 rounded text-[9px] leading-none font-bold border border-white/20 bg-white/10 text-white hover:bg-white/20 transition shrink-0">‹</button>
+                  <button id="aiEmbeddedBackBtn" type="button" title="Kembali ke halaman sebelumnya" class="hidden min-w-[34px] h-[26px] px-2.5 rounded-md text-[15px] leading-none font-bold border border-cyan-400/50 bg-cyan-500/20 text-cyan-100 hover:bg-cyan-500/35 flex items-center justify-center transition shrink-0">‹</button>
                   <button id="aiEmbeddedReloadBtn" type="button" title="Muat ulang halaman AI" class="hidden px-1.5 py-0.5 rounded text-[8.5px] leading-none font-bold border border-white/20 bg-white/10 text-white hover:bg-white/20 transition shrink-0">↻</button>
                   <button id="aiOpenSplitBtn" type="button" class="hidden px-1.5 py-0.5 rounded text-[7.5px] font-hud border border-cyan-400/30 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/25 transition shrink-0">SPLIT</button>
                   <button id="aiLaunchAppBtn" type="button" class="hidden px-1.5 py-0.5 rounded text-[7.5px] font-hud border border-white/25 bg-white/10 text-white hover:bg-white/20 transition shrink-0">BUKA ↗</button>
@@ -3335,7 +3332,7 @@ header, #mainTaskbar {
             <!-- Bottom Unified Bar: Search/URL/AI Mode (Google) OR Prompt+File (Mesin AI) -->
             <form id="aiChatForm" class="relative z-10 flex items-center gap-1 shrink-0">
               <input id="aiFileInput" type="file" accept="image/*,.txt,.md,.pdf,.csv,.json" multiple class="hidden" />
-              <button id="aiGoogleBackBtn" type="button" title="Kembali ke halaman sebelumnya" class="hidden px-2 py-1.5 rounded-lg border border-cyan-400/35 bg-cyan-500/10 hover:bg-cyan-500/25 accent-text text-[12px] leading-none font-bold transition shrink-0">‹</button>
+              <button id="aiGoogleBackBtn" type="button" title="Kembali ke halaman sebelumnya" class="hidden min-w-[38px] h-[34px] px-3 rounded-lg border border-cyan-400/50 bg-cyan-500/20 hover:bg-cyan-500/35 accent-text text-[18px] leading-none font-bold flex items-center justify-center transition shrink-0">‹</button>
               <button id="aiAttachBtn" type="button" title="Upload File / Gambar (Mesin AI)" class="px-2 py-1.5 rounded-lg border border-cyan-400/35 bg-cyan-500/10 hover:bg-cyan-500/25 accent-text text-[11px] transition shrink-0">📎</button>
               <input id="aiChatInput" type="text" placeholder="Tanya AI / tulis catatan..." autocomplete="off"
                 class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#020814]/90 border border-cyan-400/25 text-[10.5px] text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
@@ -3375,7 +3372,7 @@ header, #mainTaskbar {
     </footer>
 
     <!-- Live Voice Transcript Pill (shown while TALK TO JARVIS is active) -->
-    <div id="liveVoicePill" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-[64] hidden max-w-[90vw] sm:max-w-lg px-4 py-2 rounded-2xl border border-cyan-400/50 bg-[#020a18]/92 backdrop-blur-xl shadow-[0_0_24px_rgba(0,229,255,0.3)] items-center gap-2.5">
+    <div id="liveVoicePill" title="Ketuk untuk berhenti bicara" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-[64] hidden cursor-pointer max-w-[92vw] sm:max-w-lg px-4 py-2.5 rounded-2xl border border-cyan-400/55 bg-[#020a18]/95 backdrop-blur-xl shadow-[0_0_24px_rgba(0,229,255,0.35)] items-center gap-2.5">
       <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping shrink-0"></span>
       <p id="liveVoiceText" class="text-[11px] text-cyan-100 leading-snug truncate">Mendengarkan suara Anda...</p>
     </div>
@@ -3395,23 +3392,28 @@ header, #mainTaskbar {
     <div class="hud-card ticks rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto p-5 space-y-4">
       <div class="flex items-center justify-between">
         <div>
-          <p class="text-[9px] font-hud tracking-widest uppercase accent-text">Personalisasi OS</p>
-          <h3 class="font-hud text-sm font-bold text-white">Pengaturan Tampilan</h3>
+          <p class="text-[9px] font-hud tracking-widest uppercase accent-text">Akun &amp; Privasi</p>
+          <h3 class="font-hud text-sm font-bold text-white">Profil, Privasi &amp; API AI</h3>
         </div>
         <button id="closeSettingsBtn" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
-      <div class="space-y-2">
-        <p class="text-[10px] font-hud tracking-wider uppercase accent-text">Pilih Mode Halaman</p>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" data-set-mode="stealth" class="p-2.5 rounded-xl border border-cyan-400/35 bg-cyan-500/10 text-xs text-white font-hud">MODE 1: STEALTH</button>
-          <button type="button" data-set-mode="mark85" class="p-2.5 rounded-xl border border-amber-400/40 bg-amber-500/10 text-xs text-amber-200 font-hud">MODE 2: MARK 85</button>
-        </div>
+      <div class="p-3 rounded-xl border border-cyan-400/25 bg-cyan-500/5 space-y-2">
+        <p class="text-[10px] font-hud tracking-wider uppercase accent-text">Profil Pengguna</p>
+        <input id="userProfileNameInput" type="text" maxlength="40" placeholder="Nama profil Anda (opsional)" class="w-full px-3 py-1.5 rounded-lg bg-[#020814] border border-cyan-400/30 text-xs text-white focus:outline-none focus:border-cyan-400" />
+        <button id="saveUserProfileBtn" type="button" class="px-3 py-1 rounded-lg border border-cyan-400/40 bg-cyan-500/15 text-[10px] font-hud accent-text hover:bg-cyan-500/25 transition">SIMPAN PROFIL</button>
       </div>
 
-      <div class="space-y-2">
-        <p class="text-[10px] font-hud tracking-wider uppercase accent-text">Gaya Font Global</p>
-        <div id="fontButtonsList" class="grid grid-cols-1 gap-1.5"></div>
+      <div class="p-3 rounded-xl border border-emerald-400/30 bg-emerald-500/5 space-y-2">
+        <p class="text-[10px] font-hud tracking-wider uppercase text-emerald-300">Pengaturan API &amp; AI</p>
+        <p class="text-[10px] text-slate-300 leading-snug">Masukkan kunci API pribadi Anda untuk mengaktifkan mesin AI di tab <b>Mesin AI</b>.</p>
+        <button id="openApiFromSettingsBtn" type="button" class="w-full py-2 rounded-xl border border-emerald-400/50 bg-emerald-500/20 hover:bg-emerald-500/30 text-xs font-hud text-emerald-200 font-bold transition">🔑 Buka Pengaturan API &amp; AI</button>
+      </div>
+
+      <div class="p-3 rounded-xl border border-rose-400/25 bg-rose-500/5 space-y-2">
+        <p class="text-[10px] font-hud tracking-wider uppercase text-rose-300">Privasi &amp; Akun Lokal</p>
+        <p class="text-[10px] text-slate-300 leading-snug">Semua data profil, API pribadi, dan status login disimpan hanya di perangkat Anda. Pengaturan font &amp; tampilan kini ada di menu <b>Setelan</b> pojok kiri bawah.</p>
+        <button id="clearLocalPrivacyBtn" type="button" class="w-full py-1.5 rounded-lg border border-rose-400/45 bg-rose-500/10 hover:bg-rose-500/20 text-[10px] font-hud text-rose-200 transition">Hapus Status Login AI Lokal</button>
       </div>
 
       <div class="flex justify-between pt-3 border-t border-cyan-400/20">
@@ -3526,7 +3528,7 @@ header, #mainTaskbar {
         <button id="closeAiKeyModalBtn" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form id="aiKeyForm" class="space-y-2.5 text-xs">
-        <div class="p-2.5 rounded-xl border border-amber-400/35 bg-amber-500/5 space-y-1.5">
+        <div id="brankasUrlSection" data-dev-only="1" class="hidden p-2.5 rounded-xl border border-amber-400/35 bg-amber-500/5 space-y-1.5">
           <label class="block text-[9.5px] font-hud uppercase tracking-wider gold-text">Brankas-MZ URL (Khusus Pengembang)</label>
           <input id="akBrankasUrl" type="url" placeholder="https://brankas-mz.username.workers.dev" class="w-full px-3 py-1.5 rounded-lg bg-[#020814] border border-amber-400/35 text-white focus:outline-none focus:border-amber-400" />
           <p class="text-[9px] text-slate-400 leading-snug">Proxy Cloudflare Worker untuk mengamankan API pengembang bagi launcher &amp; aplikasi turunan.</p>
@@ -6294,6 +6296,7 @@ header, #mainTaskbar {
 
     function renderFontButtons() {
       const box = document.getElementById('fontButtonsList');
+      if (!box) return;
       box.innerHTML = FONT_PRESETS.map((f, i) => `
         <button type="button" data-font="${i}" class="text-left px-3 py-2 rounded-lg border text-xs transition ${state.fontIdx === i ? 'border-cyan-400 bg-cyan-500/20 text-white' : 'border-white/10 bg-white/5 text-slate-300'}" style="font-family:${f.ui}">
           ${esc(f.label)}
@@ -8548,17 +8551,36 @@ header, #mainTaskbar {
     function speakIndonesian(text) {
       try {
         if (typeof launcherPrefs === 'object' && launcherPrefs && launcherPrefs.ttsEnabled === false) return;
+        const clean = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 520);
+        if (!clean) return;
+        if (window.AndroidLauncher && typeof window.AndroidLauncher.speakJarvis === 'function') {
+          window.AndroidLauncher.speakJarvis(clean);
+          return;
+        }
         if (!('speechSynthesis' in window)) return;
         window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(String(text || '').slice(0, 420));
+        const utter = new SpeechSynthesisUtterance(clean);
         utter.lang = 'id-ID';
         utter.rate = 1.02;
         window.speechSynthesis.speak(utter);
       } catch {}
     }
 
+    let voiceHideTimer = null;
+    function showVoicePill(text, labelText, activeWave = true) {
+      const btn = document.getElementById('talkJarvisBtn');
+      const lbl = document.getElementById('talkLabel');
+      const pill = document.getElementById('liveVoicePill');
+      const vt = document.getElementById('liveVoiceText');
+      if (btn) btn.classList.toggle('wave-paused', !activeWave);
+      if (lbl && labelText) lbl.textContent = labelText;
+      if (pill) { pill.classList.remove('hidden'); pill.classList.add('flex'); }
+      if (vt && text) vt.textContent = text;
+    }
+
     function stopLiveVoice() {
       voiceActive = false;
+      if (voiceHideTimer) { clearTimeout(voiceHideTimer); voiceHideTimer = null; }
       const btn = document.getElementById('talkJarvisBtn');
       const lbl = document.getElementById('talkLabel');
       const pill = document.getElementById('liveVoicePill');
@@ -8566,67 +8588,199 @@ header, #mainTaskbar {
       if (lbl) lbl.textContent = getVoiceButtonText();
       if (pill) { pill.classList.add('hidden'); pill.classList.remove('flex'); }
       try { if (voiceRec) voiceRec.stop(); } catch {}
+      try {
+        if (window.AndroidLauncher && typeof window.AndroidLauncher.stopJarvisVoice === 'function') {
+          window.AndroidLauncher.stopJarvisVoice();
+        }
+        if (window.AndroidLauncher && typeof window.AndroidLauncher.stopJarvisSpeak === 'function') {
+          window.AndroidLauncher.stopJarvisSpeak();
+        }
+      } catch {}
       try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch {}
     }
 
     async function handleSpokenQuery(transcript) {
       const clean = (transcript || '').trim();
       if (!clean) return;
-      const vt = document.getElementById('liveVoiceText');
-      if (vt) vt.textContent = `"${clean}" — Menjawab...`;
-      if (typeof aiMode !== 'undefined' && typeof sendAiPrompt === 'function') {
+      if (voiceHideTimer) { clearTimeout(voiceHideTimer); voiceHideTimer = null; }
+      // Pastikan tab Mesin AI aktif supaya jawaban AI langsung terlihat (tidak tertutup WebView tab Google/Aplikasi AI)
+      try {
+        if (typeof aiMode !== 'undefined' && aiMode !== 'engine' && typeof populateAiSelect === 'function') {
+          aiMode = 'engine';
+          if (typeof AI_ENGINES === 'object' && !AI_ENGINES[activeAiId]) activeAiId = 'pollinations';
+          populateAiSelect();
+        }
+      } catch {}
+      showVoicePill(`"${clean}" — Menjawab...`, 'BERPIKIR...', true);
+      if (typeof sendAiPrompt === 'function') {
         const replyText = await sendAiPrompt(clean, true);
         if (replyText) {
-          if (vt) vt.textContent = replyText.slice(0, 120) + (replyText.length > 120 ? '…' : '');
+          const shortReply = replyText.length > 150 ? replyText.slice(0, 150) + '…' : replyText;
+          showVoicePill(shortReply, 'MENJAWAB...', true);
           speakIndonesian(replyText);
+          const estMs = Math.max(4000, Math.min(18000, replyText.length * 65));
+          voiceHideTimer = setTimeout(() => {
+            if (voiceActive) stopLiveVoice();
+          }, estMs);
+        } else {
+          stopLiveVoice();
         }
+      } else {
+        stopLiveVoice();
       }
     }
 
-    document.getElementById('talkJarvisBtn').addEventListener('click', () => {
-      // If running inside the real Android Launcher APK, launch Gemini / Voice Assistant natively
-      if (window.AndroidLauncher && typeof window.AndroidLauncher.openGeminiLive === 'function') {
-        try {
-          window.AndroidLauncher.openGeminiLive();
-          return;
-        } catch (err) {
-          toast('Gagal membuka Gemini Live, beralih ke suara bawaan.');
+    window.onJarvisVoiceState = (state, msg) => {
+      if (state === 'listening') {
+        voiceActive = true;
+        showVoicePill(msg || 'Silakan bicara sekarang...', 'MENDENGARKAN...', true);
+      } else if (state === 'processing') {
+        showVoicePill(msg || 'Memproses suara...', 'MEMPROSES...', true);
+      } else if (state === 'speaking') {
+        showVoicePill(msg || 'Menjawab...', 'MENJAWAB...', true);
+      } else if (state === 'error') {
+        showVoicePill(msg || 'Suara belum terdeteksi.', 'COBA LAGI', false);
+        if (voiceHideTimer) clearTimeout(voiceHideTimer);
+        voiceHideTimer = setTimeout(() => { stopLiveVoice(); }, 3200);
+      } else if (state === 'idle') {
+        if (!voiceActive) {
+          const pill = document.getElementById('liveVoicePill');
+          if (pill) { pill.classList.add('hidden'); pill.classList.remove('flex'); }
+          const lbl = document.getElementById('talkLabel');
+          if (lbl) lbl.textContent = getVoiceButtonText();
+          const btn = document.getElementById('talkJarvisBtn');
+          if (btn) btn.classList.add('wave-paused');
         }
       }
+    };
+
+    window.onJarvisVoicePartial = (text) => {
+      if (!voiceActive) return;
+      if (text) showVoicePill(`"${text}"`, 'MENDENGARKAN...', true);
+    };
+
+    window.onJarvisVoiceResult = (text) => {
+      if (text) handleSpokenQuery(text);
+    };
+
+    window.onJarvisLiveVoiceResult = (ok, msg) => {
+      if (ok) {
+        voiceActive = true;
+        const appLbl = (typeof AI_APPS === 'object' && AI_APPS[activeAiId]?.label) ? AI_APPS[activeAiId].label : 'AI Live';
+        showVoicePill(`${appLbl} Live Audio aktif — silakan bicara langsung.`, `${appLbl.toUpperCase()} LIVE`, true);
+        if (voiceHideTimer) clearTimeout(voiceHideTimer);
+        voiceHideTimer = setTimeout(() => {
+          const pill = document.getElementById('liveVoicePill');
+          if (pill) { pill.classList.add('hidden'); pill.classList.remove('flex'); }
+          const btn = document.getElementById('talkJarvisBtn');
+          if (btn) btn.classList.add('wave-paused');
+          const lbl = document.getElementById('talkLabel');
+          if (lbl) lbl.textContent = getVoiceButtonText();
+          voiceActive = false;
+        }, 3500);
+        return;
+      }
+      // Jika tombol Live Audio web AI belum ketemu, fallback otomatis ke suara bawaan JARVIS
+      if (window.AndroidLauncher && typeof window.AndroidLauncher.startJarvisVoice === 'function') {
+        toast(msg || 'Live Audio web belum siap, beralih ke suara JARVIS...');
+        voiceActive = true;
+        showVoicePill('Silakan bicara sekarang (Bahasa Indonesia)...', 'MENDENGARKAN...', true);
+        try { window.AndroidLauncher.startJarvisVoice(); } catch {}
+      } else {
+        toast(msg || 'Buka ChatGPT atau Gemini di tab Aplikasi AI untuk Live Audio.');
+      }
+    };
+
+    function pickPreferredLiveAiKey() {
+      if (typeof AI_APPS !== 'object') return 'chatgpt';
+      if (aiMode === 'app' && activeAiId && AI_APPS[activeAiId]) return activeAiId;
+      if (typeof aiLoggedMap === 'object') {
+        if (aiLoggedMap.chatgpt) return 'chatgpt';
+        if (aiLoggedMap.gemini) return 'gemini';
+      }
+      if (typeof lastActiveAiAppId === 'string' && lastActiveAiAppId && AI_APPS[lastActiveAiAppId]) {
+        return lastActiveAiAppId;
+      }
+      return 'chatgpt';
+    }
+
+    document.getElementById('liveVoicePill')?.addEventListener('click', () => {
+      stopLiveVoice();
+      toast('Mode suara dihentikan');
+    });
+
+    document.getElementById('talkJarvisBtn').addEventListener('click', () => {
       if (voiceActive) {
         stopLiveVoice();
-        toast('Mode suara Gemini/JARVIS dihentikan');
+        toast('Mode suara JARVIS dihentikan');
         return;
+      }
+      // Prioritas utama: aktifkan Live Audio bawaan ChatGPT / Gemini di tab Aplikasi AI
+      if (window.AndroidLauncher && typeof window.AndroidLauncher.triggerEmbeddedAiLiveVoice === 'function') {
+        const wasAppMode = (typeof aiMode !== 'undefined' && aiMode === 'app');
+        if (!wasAppMode) {
+          const targetKey = pickPreferredLiveAiKey();
+          aiMode = 'app';
+          activeAiId = targetKey;
+          if (typeof lastActiveAiAppId !== 'undefined') {
+            lastActiveAiAppId = targetKey;
+            try { localStorage.setItem(AI_ACTIVE_APP_STORE, targetKey); } catch {}
+          }
+          if (typeof populateAiSelect === 'function') populateAiSelect();
+          const label = (typeof AI_APPS === 'object' && AI_APPS[targetKey]?.label) ? AI_APPS[targetKey].label : 'AI';
+          showVoicePill(`Membuka ${label} & mengaktifkan Live Audio...`, 'MEMBUKA LIVE...', true);
+          setTimeout(() => {
+            try { window.AndroidLauncher.triggerEmbeddedAiLiveVoice(); } catch {}
+          }, 950);
+          return;
+        }
+        try {
+          window.AndroidLauncher.triggerEmbeddedAiLiveVoice();
+          return;
+        } catch (err) {
+          toast('Gagal memicu Live Audio, beralih ke suara JARVIS...');
+        }
+      }
+      // Fallback: gunakan pengenalan suara & TTS bawaan Android
+      if (window.AndroidLauncher && typeof window.AndroidLauncher.startJarvisVoice === 'function') {
+        voiceActive = true;
+        showVoicePill('Silakan bicara sekarang (Bahasa Indonesia)...', 'MENDENGARKAN...', true);
+        try {
+          window.AndroidLauncher.startJarvisVoice();
+          return;
+        } catch (err) {
+          toast('Mikrofon native gagal dimulai, beralih ke mode browser.');
+        }
       }
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       voiceActive = true;
-      document.getElementById('talkJarvisBtn').classList.remove('wave-paused');
-      document.getElementById('talkLabel').textContent = 'MENDENGARKAN...';
-      const pill = document.getElementById('liveVoicePill');
-      const vt = document.getElementById('liveVoiceText');
-      if (pill) { pill.classList.remove('hidden'); pill.classList.add('flex'); }
+      showVoicePill('Silakan bicara sekarang (Bahasa Indonesia)...', 'MENDENGARKAN...', true);
       if (!SR) {
-        if (vt) vt.textContent = 'Mikrofon suara langsung aktif saat dibuka di Chrome Android / APK.';
+        showVoicePill('Mikrofon suara langsung aktif saat dibuka di Chrome Android / APK.', 'TALK TO JARVIS', false);
         toast('Browser ini belum mendukung SpeechRecognition live.');
         return;
       }
-      if (vt) vt.textContent = 'Silakan bicara sekarang (Bahasa Indonesia)...';
       try {
         voiceRec = new SR();
         voiceRec.lang = 'id-ID';
-        voiceRec.interimResults = false;
+        voiceRec.interimResults = true;
         voiceRec.maxAlternatives = 1;
         voiceRec.onresult = (ev) => {
-          const text = ev.results?.[0]?.[0]?.transcript || '';
-          if (text) handleSpokenQuery(text);
+          const res = ev.results?.[ev.results.length - 1];
+          const text = res?.[0]?.transcript || '';
+          if (res && res.isFinal && text) {
+            handleSpokenQuery(text);
+          } else if (text) {
+            showVoicePill(`"${text}"`, 'MENDENGARKAN...', true);
+          }
         };
         voiceRec.onerror = () => {
-          if (vt) vt.textContent = 'Tidak ada suara terdeteksi atau izin mikrofon belum aktif.';
-          setTimeout(() => { if (voiceActive) stopLiveVoice(); }, 2500);
+          showVoicePill('Tidak ada suara terdeteksi atau izin mikrofon belum aktif.', 'COBA LAGI', false);
+          voiceHideTimer = setTimeout(() => { if (voiceActive) stopLiveVoice(); }, 2500);
         };
         voiceRec.onend = () => {
-          if (voiceActive) {
-            setTimeout(() => { if (voiceActive) stopLiveVoice(); }, 5000);
+          if (voiceActive && !voiceHideTimer) {
+            voiceHideTimer = setTimeout(() => { if (voiceActive) stopLiveVoice(); }, 5000);
           }
         };
         voiceRec.start();
@@ -9739,6 +9893,80 @@ header, #mainTaskbar {
         isOn: () => winMeta.size > 0 && Array.from(winMeta.values()).some(m => !m.hidden),
         status: () => `${Array.from(winMeta.values()).filter(m => !m.hidden).length} BUKA`,
         run: () => hideAllOpenWindows()
+      },
+      { id: 'torch', name: 'Senter', icon: 'flashlight',
+        isOn: () => !!ctrlState.torch,
+        status: () => ctrlState.torch ? 'NYALA' : 'MATI',
+        run: () => {
+          let next = !ctrlState.torch;
+          if (window.AndroidLauncher && typeof window.AndroidLauncher.toggleFlashlight === 'function') {
+            try { next = !!window.AndroidLauncher.toggleFlashlight(); } catch {}
+          }
+          ctrlState.torch = next;
+          try { localStorage.setItem(CTRL_KEY, JSON.stringify(ctrlState)); } catch {}
+          toast(`Senter: ${next ? 'NYALA' : 'MATI'}`);
+        }
+      },
+      { id: 'wifi', name: 'Wi-Fi', icon: 'wifi',
+        isOn: () => false,
+        status: () => 'CEPAT',
+        run: () => {
+          if (window.AndroidLauncher && typeof window.AndroidLauncher.openAndroidSetting === 'function') {
+            window.AndroidLauncher.openAndroidSetting('wifi');
+          } else {
+            toast('Pengaturan Wi-Fi tersedia di perangkat Android.');
+          }
+        }
+      },
+      { id: 'bluetooth', name: 'Bluetooth', icon: 'bluetooth',
+        isOn: () => false,
+        status: () => 'CEPAT',
+        run: () => {
+          if (window.AndroidLauncher && typeof window.AndroidLauncher.openAndroidSetting === 'function') {
+            window.AndroidLauncher.openAndroidSetting('bluetooth');
+          } else {
+            toast('Pengaturan Bluetooth tersedia di perangkat Android.');
+          }
+        }
+      },
+      { id: 'quickPanel', name: 'Panel Cepat', icon: 'sliders-horizontal',
+        isOn: () => false,
+        status: () => 'TARIK',
+        run: () => {
+          if (window.AndroidLauncher && typeof window.AndroidLauncher.expandQuickSettings === 'function') {
+            window.AndroidLauncher.expandQuickSettings();
+          } else if (window.AndroidLauncher && typeof window.AndroidLauncher.expandNotifications === 'function') {
+            window.AndroidLauncher.expandNotifications();
+          } else {
+            toast('Tarik panel notifikasi atas di Android.');
+          }
+        }
+      },
+      { id: 'ownBrowser', name: 'Browser', icon: 'globe',
+        isOn: () => false,
+        status: () => 'BUKA',
+        run: () => {
+          if (window.AndroidLauncher && typeof window.AndroidLauncher.openOwnBrowser === 'function') {
+            window.AndroidLauncher.openOwnBrowser('https://www.google.com');
+          } else {
+            window.open('https://www.google.com', '_blank', 'noopener');
+          }
+        }
+      },
+      { id: 'refreshAi', name: 'Segarkan AI', icon: 'refresh-cw',
+        isOn: () => false,
+        status: () => 'SYNC',
+        run: () => {
+          try {
+            if (window.AndroidLauncher && typeof window.AndroidLauncher.triggerAiLoginSync === 'function') {
+              window.AndroidLauncher.triggerAiLoginSync();
+            }
+            if (window.AndroidLauncher && typeof window.AndroidLauncher.reloadEmbeddedAi === 'function') {
+              window.AndroidLauncher.reloadEmbeddedAi();
+            }
+          } catch {}
+          toast('Status login & halaman AI disegarkan');
+        }
       }
     ];
 
@@ -10282,9 +10510,9 @@ header, #mainTaskbar {
         userBubble: (document.body.getAttribute('data-theme')==='jarvis' && document.body.getAttribute('data-submode')!=='dark') ? 'rgba(217,119,6,0.15)' : 'rgba(255,183,3,0.16)',
         aiBubble: (document.body.getAttribute('data-theme')==='jarvis' && document.body.getAttribute('data-submode')!=='dark') ? 'rgba(2,132,199,0.08)' : 'rgba(0,229,255,0.1)',
         textMain: (document.body.getAttribute('data-theme')==='jarvis' && document.body.getAttribute('data-submode')!=='dark') ? '#0b2239' : '#e2f8ff',
-        greeting: aiKeys.brankasUrl
+        greeting: (isJarvisDevMode() && aiKeys.brankasUrl)
           ? 'Brankas-MZ aktif! Anda dapat memilih mesin AI di atas atau unggah file lewat ikon 📎.'
-          : 'Mesin AI aktif (Pollinations gratis siap pakai). Pengembang bisa mengisi URL Brankas-MZ atau pengguna mengisi API key pribadi di tombol ⚙ API.',
+          : 'Mesin AI aktif (Pollinations gratis siap pakai). Pengembang bisa mengisi URL Brankas-MZ atau pengguna mengisi API key pribadi di Setelan (pojok kanan atas) → Pengaturan API & AI.',
         sub: AI_ENGINES[activeAiId]?.label || 'J.A.R.V.I.S.'
       };
     }
@@ -10368,7 +10596,7 @@ header, #mainTaskbar {
         }
       } else if (isEng) {
         sel.innerHTML = Object.entries(AI_ENGINES).map(([k, v]) => {
-          const hasKey = !!aiKeys.brankasUrl || (k === 'gemini_api' && aiKeys.gemini) || (k === 'openrouter' && aiKeys.openrouter) || (k === 'groq' && aiKeys.groq) || (k === 'cloudflare' && aiKeys.cfAccountId && aiKeys.cfToken) || (k === 'cohere' && aiKeys.cohere) || (k === 'pollinations');
+          const hasKey = (isJarvisDevMode() && !!aiKeys.brankasUrl) || (k === 'gemini_api' && aiKeys.gemini) || (k === 'openrouter' && aiKeys.openrouter) || (k === 'groq' && aiKeys.groq) || (k === 'cloudflare' && aiKeys.cfAccountId && aiKeys.cfToken) || (k === 'cohere' && aiKeys.cohere) || (k === 'pollinations');
           const badge = hasKey ? '● ' : '';
           return `<option value="${k}">${badge}${esc(v.label)}</option>`;
         }).join('');
@@ -10620,7 +10848,7 @@ header, #mainTaskbar {
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           finalReply = stripAiMarkdown(await res.text() || 'Tidak ada balasan.');
           if (pending) pending.innerHTML = `<span class="font-hud text-[7.5px] block mb-0.5" style="color:${th.accent}">POLLINATIONS AI</span><div class="whitespace-pre-wrap">${esc(finalReply)}</div>`;
-        } else if (useMode === 'engine' && aiKeys.brankasUrl) {
+        } else if (useMode === 'engine' && isJarvisDevMode() && aiKeys.brankasUrl) {
           const baseWorker = aiKeys.brankasUrl.replace(/\/+$/, '');
           const engineLabel = (AI_ENGINES[activeAiId] && AI_ENGINES[activeAiId].label) || activeAiId;
           const postToBrankas = async (routePath, payloadObj) => {
@@ -10717,7 +10945,7 @@ header, #mainTaskbar {
           finalReply = stripAiMarkdown(txt || 'Respons kosong dari Brankas-MZ.');
           if (pending) pending.innerHTML = `<span class="font-hud text-[7.5px] block mb-0.5" style="color:${th.accent}">BRANKAS-MZ • ${esc(usedLabel)}</span><div class="whitespace-pre-wrap">${esc(finalReply)}</div>`;
         } else {
-          finalReply = 'Tambahkan API Key pribadi di tombol ⚙ API atau pilih Pollinations AI (Gratis).';
+          finalReply = 'Isi API Key pribadi Anda di menu Setelan (pojok kanan atas) → Pengaturan API & AI, atau pilih Pollinations AI (Gratis).';
           if (pending) pending.innerHTML = `<span class="font-hud text-[7.5px] block mb-0.5 text-amber-300">INFO</span>${esc(finalReply)}`;
         }
       } catch (err) {
@@ -10882,7 +11110,9 @@ header, #mainTaskbar {
       sendAiPrompt(val);
     });
     document.getElementById('aiKeySettingsBtn')?.addEventListener('click', () => {
-      const bz = document.getElementById('akBrankasUrl'); if (bz) bz.value = aiKeys.brankasUrl || '';
+      applyJarvisDevModeUi();
+      const bz = document.getElementById('akBrankasUrl');
+      if (bz) bz.value = isJarvisDevMode() ? (aiKeys.brankasUrl || '') : '';
       const gm = document.getElementById('akGemini'); if (gm) gm.value = aiKeys.gemini || '';
       const or = document.getElementById('akOpenRouter'); if (or) or.value = aiKeys.openrouter || '';
       const gq = document.getElementById('akGroq'); if (gq) gq.value = aiKeys.groq || '';
@@ -10901,7 +11131,12 @@ header, #mainTaskbar {
     document.getElementById('cancelAiKeyBtn')?.addEventListener('click', closeAiKeyModal);
     document.getElementById('aiKeyForm')?.addEventListener('submit', (e) => {
       e.preventDefault();
-      aiKeys.brankasUrl = (document.getElementById('akBrankasUrl')?.value || '').trim();
+      if (isJarvisDevMode()) {
+        aiKeys.brankasUrl = (document.getElementById('akBrankasUrl')?.value || '').trim();
+        try {
+          if (aiKeys.brankasUrl) localStorage.setItem('jarvis_dev_brankas_backup_v1', aiKeys.brankasUrl);
+        } catch {}
+      }
       aiKeys.gemini = (document.getElementById('akGemini')?.value || '').trim().replace(/[^ -~]/g, '');
       aiKeys.openrouter = (document.getElementById('akOpenRouter')?.value || '').trim().replace(/[^ -~]/g, '');
       aiKeys.groq = (document.getElementById('akGroq')?.value || '').trim().replace(/[^ -~]/g, '');
@@ -14350,5 +14585,108 @@ function renderHyperLeftList() {
 
 </script>
 
+
+  <script>
+    /* === MODE PENGEMBANG (Ketuk 9x logo J.A.R.V.I.S. untuk aktif, 3x untuk sembunyikan) === */
+    (function initJarvisDevMode() {
+      const DEV_KEY = 'jarvis_dev_mode_v1';
+      const DEV_BACKUP_KEY = 'jarvis_dev_brankas_backup_v1';
+
+      window.isJarvisDevMode = function() {
+        try { return localStorage.getItem(DEV_KEY) === '1'; } catch { return false; }
+      };
+
+      window.applyJarvisDevModeUi = function() {
+        const on = window.isJarvisDevMode();
+        document.body.classList.toggle('jarvis-dev-mode', on);
+        document.querySelectorAll('[data-dev-only]').forEach((el) => {
+          el.classList.toggle('hidden', !on);
+        });
+        const bzSec = document.getElementById('brankasUrlSection');
+        if (bzSec) bzSec.classList.toggle('hidden', !on);
+        const masterBtn = document.getElementById('openMasterEditorBtn');
+        if (masterBtn) masterBtn.classList.toggle('hidden', !on);
+        // Saat mode pengembang aktif, pulihkan URL Brankas-MZ cadangan pengembang bila belum terisi
+        try {
+          if (on && typeof aiKeys === 'object' && aiKeys && !aiKeys.brankasUrl) {
+            const bak = localStorage.getItem(DEV_BACKUP_KEY) || '';
+            if (bak) aiKeys.brankasUrl = bak;
+          }
+          if (!on) {
+            const bzInp = document.getElementById('akBrankasUrl');
+            if (bzInp) bzInp.value = '';
+          }
+        } catch {}
+        if (typeof populateAiSelect === 'function') {
+          try { populateAiSelect(); } catch {}
+        }
+      };
+
+      function setDevMode(next) {
+        try { localStorage.setItem(DEV_KEY, next ? '1' : '0'); } catch {}
+        window.applyJarvisDevModeUi();
+        if (typeof toast === 'function') {
+          toast(next
+            ? 'Mode Pengembang AKTIF (Brankas-MZ & Editor Master ditampilkan).'
+            : 'Mode Pengembang DISEMBUNYIKAN (Tampilan pengguna umum aktif).');
+        }
+      }
+
+      // Pasang pemicu ketuk 9x (aktifkan) / 3x (sembunyikan) di area logo kiri atas
+      let tapCount = 0;
+      let tapTimer = null;
+      const trigger = document.getElementById('brandDevTrigger');
+      if (trigger) {
+        trigger.addEventListener('click', () => {
+          tapCount++;
+          clearTimeout(tapTimer);
+          const isOn = window.isJarvisDevMode();
+          if (!isOn && tapCount >= 9) {
+            tapCount = 0;
+            setDevMode(true);
+            return;
+          }
+          if (isOn && tapCount >= 3) {
+            tapCount = 0;
+            setDevMode(false);
+            return;
+          }
+          tapTimer = setTimeout(() => { tapCount = 0; }, 2200);
+        });
+      }
+
+      // Hubungkan tombol Profil, API & AI, dan Privasi di dalam modal Setelan kanan atas
+      const profInp = document.getElementById('userProfileNameInput');
+      try { if (profInp) profInp.value = localStorage.getItem('jarvis_user_profile_name_v1') || ''; } catch {}
+      document.getElementById('saveUserProfileBtn')?.addEventListener('click', () => {
+        const name = (profInp?.value || '').trim();
+        try { localStorage.setItem('jarvis_user_profile_name_v1', name); } catch {}
+        if (typeof toast === 'function') toast(name ? `Profil "${name}" tersimpan.` : 'Nama profil dikosongkan.');
+      });
+      document.getElementById('openApiFromSettingsBtn')?.addEventListener('click', () => {
+        const sm = document.getElementById('settingsModal');
+        if (sm) { sm.classList.add('hidden'); sm.classList.remove('flex'); }
+        window.applyJarvisDevModeUi();
+        const bz = document.getElementById('akBrankasUrl');
+        if (bz) bz.value = window.isJarvisDevMode() ? ((typeof aiKeys !== 'undefined' && aiKeys.brankasUrl) || '') : '';
+        const ak = document.getElementById('aiKeyModal');
+        if (ak) { ak.classList.remove('hidden'); ak.classList.add('flex'); }
+      });
+      document.getElementById('clearLocalPrivacyBtn')?.addEventListener('click', () => {
+        try {
+          localStorage.removeItem('jarvis_ai_logged_v1');
+          localStorage.removeItem('jarvis_ai_active_app_v1');
+          if (typeof aiLoggedMap === 'object' && aiLoggedMap) {
+            Object.keys(aiLoggedMap).forEach(k => delete aiLoggedMap[k]);
+          }
+        } catch {}
+        if (typeof populateAiSelect === 'function') try { populateAiSelect(); } catch {}
+        if (typeof toast === 'function') toast('Status login AI lokal dibersihkan.');
+      });
+
+      // Pastikan tampilan awal default menyembunyikan fitur pengembang untuk pengguna umum
+      window.applyJarvisDevModeUi();
+    })();
+  </script>
 </body>
 </html>
