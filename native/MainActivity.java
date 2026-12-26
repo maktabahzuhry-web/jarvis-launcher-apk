@@ -12,7 +12,14 @@ import android.view.Gravity;
 import android.view.Window;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import android.app.DownloadManager;
 import android.content.Context;
 import android.content.Intent;
@@ -651,6 +658,66 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public String getAiLoginStatus() {
             return buildAiLoginStatusJson();
+        }
+
+        // ===== HTTP POST NATIVE (BEBAS BLOKIR CORS WEBVIEW UNTUK BRANKAS-MZ) =====
+        @JavascriptInterface
+        public void nativePostJson(final String reqId, final String urlStr, final String jsonBody) {
+            new Thread(() -> {
+                JSONObject res = new JSONObject();
+                HttpURLConnection conn = null;
+                try {
+                    if (urlStr == null || !(urlStr.startsWith("https://") || urlStr.startsWith("http://"))) {
+                        throw new Exception("URL tidak valid");
+                    }
+                    URL url = new URL(urlStr);
+                    conn = (HttpURLConnection) url.openConnection();
+                    conn.setRequestMethod("POST");
+                    conn.setConnectTimeout(15000);
+                    conn.setReadTimeout(45000);
+                    conn.setDoOutput(true);
+                    conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
+                    conn.setRequestProperty("Accept", "application/json, text/plain, */*");
+                    conn.setRequestProperty("User-Agent", "JARVIS-Launcher-Android/4.0");
+                    byte[] payload = (jsonBody == null ? "{}" : jsonBody).getBytes(StandardCharsets.UTF_8);
+                    try (OutputStream os = conn.getOutputStream()) {
+                        os.write(payload);
+                        os.flush();
+                    }
+                    int code = conn.getResponseCode();
+                    InputStream is = (code >= 200 && code < 400) ? conn.getInputStream() : conn.getErrorStream();
+                    StringBuilder sb = new StringBuilder();
+                    if (is != null) {
+                        try (BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
+                            String line;
+                            while ((line = br.readLine()) != null) {
+                                sb.append(line).append('\n');
+                            }
+                        }
+                    }
+                    res.put("ok", code >= 200 && code < 300);
+                    res.put("status", code);
+                    res.put("body", sb.toString().trim());
+                } catch (Exception e) {
+                    try {
+                        res.put("ok", false);
+                        res.put("status", 0);
+                        res.put("error", e.getClass().getSimpleName() + ": " + String.valueOf(e.getMessage()));
+                    } catch (Exception ignored) {}
+                } finally {
+                    if (conn != null) conn.disconnect();
+                }
+                final String safeId = JSONObject.quote(reqId == null ? "" : reqId);
+                final String safeJson = res.toString();
+                runOnUiThread(() -> {
+                    try {
+                        WebView wv = getBridge().getWebView();
+                        if (wv != null) {
+                            wv.evaluateJavascript("if(window.__onJarvisNativeHttp) window.__onJarvisNativeHttp(" + safeId + "," + safeJson + ");", null);
+                        }
+                    } catch (Exception ignored) {}
+                });
+            }).start();
         }
 
         @JavascriptInterface
