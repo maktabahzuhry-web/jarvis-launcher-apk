@@ -10094,7 +10094,20 @@ header, #mainTaskbar {
       return !!(window.AndroidLauncher && typeof window.AndroidLauncher.showEmbeddedAi === 'function' && typeof window.AndroidLauncher.hideEmbeddedAi === 'function');
     }
 
+    let __lastEmbSig = '';
+    let __embRafPending = false;
+    function scheduleSyncEmbeddedAi() {
+      if (__embRafPending) return;
+      __embRafPending = true;
+      requestAnimationFrame(() => {
+        __embRafPending = false;
+        syncEmbeddedAiWebView();
+      });
+    }
+
     function hideNativeEmbeddedAi() {
+      if (__lastEmbSig === 'HIDDEN') return;
+      __lastEmbSig = 'HIDDEN';
       if (hasNativeEmbeddedAi()) {
         try { window.AndroidLauncher.hideEmbeddedAi(); } catch {}
       }
@@ -10147,6 +10160,9 @@ header, #mainTaskbar {
       }
       const targetKey = isGoogle ? 'google_search' : activeAiId;
       const targetUrl = isGoogle ? (lastGoogleBrowserUrl || 'https://www.google.com') : AI_APPS[activeAiId].url;
+      const sig = `${targetKey}|${targetUrl}|${Math.round(r.left)}|${Math.round(r.top)}|${Math.round(r.width)}|${Math.round(r.height)}|${window.innerWidth}x${window.innerHeight}`;
+      if (sig === __lastEmbSig) return;
+      __lastEmbSig = sig;
       try {
         if (typeof window.AndroidLauncher.showEmbeddedAiForKey === 'function') {
           window.AndroidLauncher.showEmbeddedAiForKey(
@@ -11563,9 +11579,9 @@ function renderHyperLeftList() {
       if (!document.hidden) syncAiLoginFromNative(true);
       syncEmbeddedAiWebView();
     });
-    window.addEventListener('resize', () => syncEmbeddedAiWebView());
-    window.addEventListener('scroll', () => syncEmbeddedAiWebView(), true);
-    setInterval(() => syncEmbeddedAiWebView(), 450);
+    window.addEventListener('resize', scheduleSyncEmbeddedAi, { passive: true });
+    window.addEventListener('scroll', scheduleSyncEmbeddedAi, { passive: true, capture: true });
+    setInterval(syncEmbeddedAiWebView, 650);
     lastCpuSampleTs = performance.now();
     setInterval(sampleCpuLoad, CPU_SAMPLE_MS);
     resizeBg();
