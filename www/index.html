@@ -10368,7 +10368,7 @@ header, #mainTaskbar {
         }
       } else if (isEng) {
         sel.innerHTML = Object.entries(AI_ENGINES).map(([k, v]) => {
-          const hasKey = (k === 'gemini_api' && aiKeys.gemini) || (k === 'openrouter' && aiKeys.openrouter) || (k === 'groq' && aiKeys.groq) || (k === 'cloudflare' && aiKeys.cfAccountId && aiKeys.cfToken) || (k === 'cohere' && aiKeys.cohere) || (k === 'pollinations');
+          const hasKey = !!aiKeys.brankasUrl || (k === 'gemini_api' && aiKeys.gemini) || (k === 'openrouter' && aiKeys.openrouter) || (k === 'groq' && aiKeys.groq) || (k === 'cloudflare' && aiKeys.cfAccountId && aiKeys.cfToken) || (k === 'cohere' && aiKeys.cohere) || (k === 'pollinations');
           const badge = hasKey ? '● ' : '';
           return `<option value="${k}">${badge}${esc(v.label)}</option>`;
         }).join('');
@@ -10621,24 +10621,46 @@ header, #mainTaskbar {
           finalReply = stripAiMarkdown(await res.text() || 'Tidak ada balasan.');
           if (pending) pending.innerHTML = `<span class="font-hud text-[7.5px] block mb-0.5" style="color:${th.accent}">POLLINATIONS AI</span><div class="whitespace-pre-wrap">${esc(finalReply)}</div>`;
         } else if (useMode === 'engine' && aiKeys.brankasUrl) {
-          const res = await fetch(aiKeys.brankasUrl.replace(/\/$/, ''), {
+          const workerUrl = aiKeys.brankasUrl.replace(/\/$/, '');
+          const engineLabel = (AI_ENGINES[activeAiId] && AI_ENGINES[activeAiId].label) || activeAiId;
+          const res = await fetch(workerUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ prompt: promptText, engine: activeAiId, source: 'jarvis-launcher' })
+            body: JSON.stringify({
+              prompt: promptText,
+              message: promptText,
+              query: promptText,
+              engine: activeAiId,
+              provider: activeAiId,
+              source: 'jarvis-launcher',
+              messages: [{ role: 'user', content: promptText }]
+            })
           });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const ct = res.headers.get('content-type') || '';
-          const raw = ct.includes('application/json') ? (await res.json()) : (await res.text());
-          const txt = typeof raw === 'string' ? raw : (raw.reply || raw.text || raw.output || raw.response || JSON.stringify(raw).slice(0, 600));
-          finalReply = stripAiMarkdown(txt);
-          if (pending) pending.innerHTML = `<span class="font-hud text-[7.5px] block mb-0.5" style="color:${th.accent}">BRANKAS-MZ</span><div class="whitespace-pre-wrap">${esc(finalReply)}</div>`;
+          const bodyText = await res.text();
+          if (!res.ok) {
+            throw new Error(`Brankas-MZ ${engineLabel} HTTP ${res.status}: ${bodyText.slice(0, 180) || res.statusText}`);
+          }
+          let raw = bodyText;
+          try { raw = JSON.parse(bodyText); } catch {}
+          const txt = typeof raw === 'string'
+            ? raw
+            : (raw.reply || raw.text || raw.output || raw.response || raw.answer
+              || raw.result?.response
+              || raw.choices?.[0]?.message?.content
+              || raw.candidates?.[0]?.content?.parts?.[0]?.text
+              || raw.message?.content?.[0]?.text
+              || raw.error?.message || raw.error
+              || JSON.stringify(raw).slice(0, 600));
+          finalReply = stripAiMarkdown(txt || 'Respons kosong dari Brankas-MZ.');
+          if (pending) pending.innerHTML = `<span class="font-hud text-[7.5px] block mb-0.5" style="color:${th.accent}">BRANKAS-MZ • ${esc(engineLabel.toUpperCase())}</span><div class="whitespace-pre-wrap">${esc(finalReply)}</div>`;
         } else {
           finalReply = 'Tambahkan API Key pribadi di tombol ⚙ API atau pilih Pollinations AI (Gratis).';
           if (pending) pending.innerHTML = `<span class="font-hud text-[7.5px] block mb-0.5 text-amber-300">INFO</span>${esc(finalReply)}`;
         }
-      } catch {
-        finalReply = 'Gagal terhubung sementara. Periksa koneksi atau URL Brankas-MZ.';
-        if (pending) pending.innerHTML = `<span class="font-hud text-[7.5px] text-amber-300 block mb-0.5">KONEKSI</span>${esc(finalReply)}`;
+      } catch (err) {
+        const detail = (err && err.message) ? err.message : 'Gagal terhubung.';
+        finalReply = `Gagal terhubung (${detail}). Periksa koneksi, CORS, atau format respons Worker Brankas-MZ.`;
+        if (pending) pending.innerHTML = `<span class="font-hud text-[7.5px] text-amber-300 block mb-0.5">KONEKSI</span><div class="whitespace-pre-wrap">${esc(finalReply)}</div>`;
       }
       const box = document.getElementById('aiChatMessages');
       if (box) box.scrollTop = box.scrollHeight;
