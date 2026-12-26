@@ -428,7 +428,28 @@ public class MainActivity extends BridgeActivity {
         embeddedAiWebView.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
-                openEmbeddedOAuthPopup(resultMsg);
+                // Buka semua popup login/OAuth langsung di dalam kotak ASISTEN AI (tanpa jendela terpisah)
+                WebView temp = new WebView(MainActivity.this);
+                temp.setWebViewClient(new WebViewClient() {
+                    @Override
+                    public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) {
+                        if (request != null && request.getUrl() != null) {
+                            embeddedAiWebView.loadUrl(request.getUrl().toString());
+                        }
+                        try { v.destroy(); } catch (Exception ignored) {}
+                        return true;
+                    }
+                    @Override
+                    public void onPageStarted(WebView v, String url, Bitmap favicon) {
+                        if (url != null && (url.startsWith("http://") || url.startsWith("https://"))) {
+                            embeddedAiWebView.loadUrl(url);
+                            try { v.stopLoading(); v.destroy(); } catch (Exception ignored) {}
+                        }
+                    }
+                });
+                WebView.WebViewTransport transport = (WebView.WebViewTransport) resultMsg.obj;
+                transport.setWebView(temp);
+                resultMsg.sendToTarget();
                 return true;
             }
             @Override
@@ -717,6 +738,21 @@ public class MainActivity extends BridgeActivity {
         }
 
         @JavascriptInterface
+        public void loadEmbeddedAiUrl(final String aiKey, final String url) {
+            runOnUiThread(() -> {
+                try {
+                    if (url == null || url.trim().isEmpty()) return;
+                    ensureEmbeddedAiWebView();
+                    embeddedAiCurrentKey = aiKey == null ? "" : aiKey.trim();
+                    embeddedAiLastUrl = url.trim();
+                    embeddedAiWebView.loadUrl(embeddedAiLastUrl);
+                    embeddedAiWebView.setVisibility(View.VISIBLE);
+                    embeddedAiWebView.onResume();
+                } catch (Exception ignored) {}
+            });
+        }
+
+        @JavascriptInterface
         public void embeddedAiGoHome(final String url) {
             runOnUiThread(() -> {
                 try {
@@ -748,10 +784,36 @@ public class MainActivity extends BridgeActivity {
                     ensureEmbeddedAiWebView();
                     embeddedAiCurrentKey = aiKey == null ? "gemini" : aiKey.trim();
                     String cont = (continueUrl != null && !continueUrl.isEmpty()) ? continueUrl : "https://gemini.google.com/app";
-                    String chooser = "https://accounts.google.com/AccountChooser?continue=" + URLEncoder.encode(cont, "UTF-8");
+                    String chooser = "https://accounts.google.com/AddSession?continue=" + URLEncoder.encode(cont, "UTF-8");
                     embeddedAiLastUrl = chooser;
                     embeddedAiWebView.loadUrl(chooser);
                     embeddedAiWebView.setVisibility(View.VISIBLE);
+                } catch (Exception ignored) {}
+            });
+        }
+
+        @JavascriptInterface
+        public void selectGoogleAccountIndex(final String aiKey, final int index) {
+            runOnUiThread(() -> {
+                try {
+                    ensureEmbeddedAiWebView();
+                    String key = (aiKey == null || aiKey.trim().isEmpty()) ? "gemini" : aiKey.trim();
+                    String target;
+                    if (key.equals("aistudio")) {
+                        target = "https://aistudio.google.com/u/" + index + "/";
+                    } else if (key.equals("notebooklm")) {
+                        target = "https://notebooklm.google.com/u/" + index + "/";
+                    } else if (key.equals("google_search")) {
+                        target = "https://www.google.com/?authuser=" + index;
+                    } else {
+                        target = "https://gemini.google.com/u/" + index + "/app";
+                    }
+                    embeddedAiCurrentKey = key;
+                    embeddedAiLastUrl = target;
+                    getSharedPreferences(AI_PREFS, MODE_PRIVATE).edit().putString("url_" + key, target).apply();
+                    embeddedAiWebView.loadUrl(target);
+                    embeddedAiWebView.setVisibility(View.VISIBLE);
+                    embeddedAiWebView.onResume();
                 } catch (Exception ignored) {}
             });
         }
