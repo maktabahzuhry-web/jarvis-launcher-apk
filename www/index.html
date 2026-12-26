@@ -10623,22 +10623,51 @@ header, #mainTaskbar {
         } else if (useMode === 'engine' && aiKeys.brankasUrl) {
           const workerUrl = aiKeys.brankasUrl.replace(/\/$/, '');
           const engineLabel = (AI_ENGINES[activeAiId] && AI_ENGINES[activeAiId].label) || activeAiId;
-          const res = await fetch(workerUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              prompt: promptText,
-              message: promptText,
-              query: promptText,
-              engine: activeAiId,
-              provider: activeAiId,
-              source: 'jarvis-launcher',
-              messages: [{ role: 'user', content: promptText }]
-            })
-          });
-          const bodyText = await res.text();
-          if (!res.ok) {
-            throw new Error(`Brankas-MZ ${engineLabel} HTTP ${res.status}: ${bodyText.slice(0, 180) || res.statusText}`);
+          const payloadObj = {
+            prompt: promptText,
+            message: promptText,
+            query: promptText,
+            engine: activeAiId,
+            provider: activeAiId,
+            source: 'jarvis-launcher',
+            messages: [{ role: 'user', content: promptText }]
+          };
+          const payloadStr = JSON.stringify(payloadObj);
+          let ok = false;
+          let statusCode = 0;
+          let bodyText = '';
+          if (window.AndroidLauncher && typeof window.AndroidLauncher.nativePostJson === 'function') {
+            window.__jarvisHttpCbs = window.__jarvisHttpCbs || {};
+            if (!window.__onJarvisNativeHttp) {
+              window.__onJarvisNativeHttp = function(id, result) {
+                const cb = window.__jarvisHttpCbs[id];
+                if (cb) { delete window.__jarvisHttpCbs[id]; cb(result); }
+              };
+            }
+            const reqId = 'h_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+            const natRes = await new Promise((resolve) => {
+              const timer = setTimeout(() => {
+                delete window.__jarvisHttpCbs[reqId];
+                resolve({ ok: false, status: 0, error: 'Timeout 45s' });
+              }, 46000);
+              window.__jarvisHttpCbs[reqId] = (r) => { clearTimeout(timer); resolve(r || {}); };
+              window.AndroidLauncher.nativePostJson(reqId, workerUrl, payloadStr);
+            });
+            ok = !!natRes.ok;
+            statusCode = Number(natRes.status || 0);
+            bodyText = String(natRes.body || natRes.error || '');
+          } else {
+            const res = await fetch(workerUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: payloadStr
+            });
+            ok = res.ok;
+            statusCode = res.status;
+            bodyText = await res.text();
+          }
+          if (!ok) {
+            throw new Error(`Brankas-MZ ${engineLabel} HTTP ${statusCode}: ${bodyText.slice(0, 220) || 'Gagal terhubung'}`);
           }
           let raw = bodyText;
           try { raw = JSON.parse(bodyText); } catch {}
