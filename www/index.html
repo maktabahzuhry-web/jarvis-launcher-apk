@@ -3325,9 +3325,13 @@ header, #mainTaskbar {
                   <button id="aiEmbeddedReloadBtn" type="button" title="Muat ulang halaman AI" class="hidden px-1.5 py-0.5 rounded text-[8.5px] leading-none font-bold border border-white/20 bg-white/10 text-white hover:bg-white/20 transition shrink-0">↻</button>
                   <button id="aiOpenSplitBtn" type="button" class="hidden px-1.5 py-0.5 rounded text-[7.5px] font-hud border border-cyan-400/30 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/25 transition shrink-0">SPLIT</button>
                   <button id="aiLaunchAppBtn" type="button" class="hidden px-1.5 py-0.5 rounded text-[7.5px] font-hud border border-white/25 bg-white/10 text-white hover:bg-white/20 transition shrink-0">BUKA ↗</button>
+                  <button id="aiThreadsBtn" type="button" title="Daftar riwayat percakapan" class="hidden px-1.5 py-0.5 rounded text-[8.5px] leading-none border border-cyan-400/40 bg-cyan-500/15 text-cyan-100 hover:bg-cyan-500/30 transition shrink-0">☰</button>
+                  <button id="aiNewThreadBtn" type="button" title="Percakapan baru" class="hidden px-1.5 py-0.5 rounded text-[9px] leading-none font-bold border border-emerald-400/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/30 transition shrink-0">＋</button>
+                  <button id="aiClearChatBtn" type="button" title="Hapus percakapan aktif" class="hidden px-1.5 py-0.5 rounded text-[8.5px] leading-none border border-rose-400/35 bg-rose-500/10 text-rose-200 hover:bg-rose-500/25 transition shrink-0">🗑</button>
                 </div>
               </div>
-              <div id="aiChatMessages" class="flex-1 min-h-0 overflow-y-auto thin-scroll p-2 space-y-1.5 text-[10px]"></div>
+              <div id="aiThreadsDrawer" class="hidden absolute left-0 right-0 top-[29px] z-20 max-h-[65%] overflow-y-auto thin-scroll p-2 space-y-1 bg-[#030b1a]/96 border-b border-cyan-400/35 shadow-xl"></div>
+              <div id="aiChatMessages" class="flex-1 min-h-0 overflow-y-auto thin-scroll p-2 space-y-1.5 text-[10px] select-text cursor-text" style="-webkit-user-select:text;user-select:text;"></div>
               <iframe id="aiEmbedFrame" title="Tampilan Web AI" class="hidden flex-1 w-full min-h-0 bg-white border-0" sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads"></iframe>
             </div>
             <div id="aiAttachmentPreview" class="relative z-10 hidden flex-wrap gap-1 shrink-0"></div>
@@ -3406,10 +3410,79 @@ header, #mainTaskbar {
         <button id="saveUserProfileBtn" type="button" class="px-3 py-1 rounded-lg border border-cyan-400/40 bg-cyan-500/15 text-[10px] font-hud accent-text hover:bg-cyan-500/25 transition">SIMPAN PROFIL</button>
       </div>
 
-      <div class="p-3 rounded-xl border border-emerald-400/30 bg-emerald-500/5 space-y-2">
+      <div class="p-3 rounded-xl border border-emerald-400/30 bg-emerald-500/5 space-y-2.5">
         <p class="text-[10px] font-hud tracking-wider uppercase text-emerald-300">Pengaturan API &amp; AI</p>
-        <p class="text-[10px] text-slate-300 leading-snug">Masukkan kunci API pribadi Anda untuk mengaktifkan mesin AI di tab <b>Mesin AI</b>.</p>
-        <button id="openApiFromSettingsBtn" type="button" class="w-full py-2 rounded-xl border border-emerald-400/50 bg-emerald-500/20 hover:bg-emerald-500/30 text-xs font-hud text-emerald-200 font-bold transition">🔑 Buka Pengaturan API &amp; AI</button>
+        <div class="space-y-1">
+          <label class="block text-[9.5px] font-hud uppercase tracking-wider text-slate-300">Mode Tugas Mesin AI</label>
+          <select id="aiTaskModeSelect" class="w-full px-2.5 py-1.5 rounded-lg bg-[#020814] border border-emerald-400/35 text-xs text-white focus:outline-none focus:border-emerald-400">
+            <option value="chat">Obrolan Mendalam</option>
+            <option value="task">Tugas &amp; Perencanaan</option>
+            <option value="coding">Coding &amp; Debugging</option>
+            <option value="research">Riset Web &amp; Referensi</option>
+            <option value="file">Ringkas &amp; Tanya File</option>
+            <option value="image_gen">Buat Gambar (Gratis)</option>
+            <option value="image_edit">Edit Gambar (Buka Studio AI)</option>
+            <option value="video_gen">Buat Video (Buka Studio AI)</option>
+            <option value="img2vid">Gambar → Video Hidup (Studio AI)</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[10px]">
+          <label class="block space-y-0.5">
+            <span class="text-[9px] text-slate-400 font-hud uppercase">Model Gemini</span>
+            <select id="aiModelGemini" class="w-full px-2 py-1 rounded bg-[#020814] border border-cyan-400/25 text-white">
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+              <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+            </select>
+          </label>
+          <label class="block space-y-0.5">
+            <span class="text-[9px] text-slate-400 font-hud uppercase">Model OpenRouter</span>
+            <select id="aiModelOpenRouter" class="w-full px-2 py-1 rounded bg-[#020814] border border-cyan-400/25 text-white">
+              <option value="openrouter/free">openrouter/free (Otomatis)</option>
+              <option value="nvidia/nemotron-3.5-super-vl:free">nemotron-3.5-super-vl:free</option>
+              <option value="nvidia/nemotron-3.5-lightning:free">nemotron-3.5-lightning:free</option>
+              <option value="google/gemma-4-26b-a4b-it:free">gemma-4-26b-a4b-it:free</option>
+              <option value="z-ai/glm-5.3:free">glm-5.3:free</option>
+            </select>
+          </label>
+          <label class="block space-y-0.5">
+            <span class="text-[9px] text-slate-400 font-hud uppercase">Model Groq</span>
+            <select id="aiModelGroq" class="w-full px-2 py-1 rounded bg-[#020814] border border-cyan-400/25 text-white">
+              <option value="openai/gpt-oss-120b">openai/gpt-oss-120b</option>
+              <option value="openai/gpt-oss-20b">openai/gpt-oss-20b</option>
+            </select>
+          </label>
+          <label class="block space-y-0.5">
+            <span class="text-[9px] text-slate-400 font-hud uppercase">Model Cloudflare AI</span>
+            <select id="aiModelCloudflare" class="w-full px-2 py-1 rounded bg-[#020814] border border-cyan-400/25 text-white">
+              <option value="@cf/zai-org/glm-4.7-flash">glm-4.7-flash</option>
+              <option value="@cf/google/gemma-4-26b-a4b-it">gemma-4-26b-a4b-it</option>
+              <option value="@cf/moonshotai/kimi-k2.6">kimi-k2.6</option>
+            </select>
+          </label>
+          <label class="block space-y-0.5 sm:col-span-2">
+            <span class="text-[9px] text-slate-400 font-hud uppercase">Model Cohere</span>
+            <select id="aiModelCohere" class="w-full px-2 py-1 rounded bg-[#020814] border border-cyan-400/25 text-white">
+              <option value="command-a-03-2025">command-a-03-2025</option>
+              <option value="command-a-reasoning-08-2025">command-a-reasoning-08-2025</option>
+            </select>
+          </label>
+        </div>
+        <div class="space-y-1.5 pt-1 text-[10px] text-slate-200">
+          <label class="flex items-center gap-2 cursor-pointer"><input id="aiCtxHistory" type="checkbox" class="accent-cyan-400" /><span>Gunakan riwayat obrolan &amp; catatan sebelumnya</span></label>
+          <label class="flex items-center gap-2 cursor-pointer"><input id="aiCtxApps" type="checkbox" class="accent-cyan-400" /><span>Sertakan info aplikasi &amp; halaman terhubung</span></label>
+          <label class="flex items-center gap-2 cursor-pointer"><input id="aiCtxWeb" type="checkbox" class="accent-cyan-400" /><span>Cari referensi web otomatis (DuckDuckGo)</span></label>
+          <label class="flex items-center gap-2 cursor-pointer"><input id="aiCtxAutoSpeak" type="checkbox" class="accent-cyan-400" /><span>Bacakan jawaban AI otomatis (suara TTS)</span></label>
+        </div>
+        <div class="pt-1.5 border-t border-white/10 space-y-1.5">
+          <p class="text-[9px] font-hud uppercase tracking-wider text-cyan-300">Penyimpanan Riwayat Chat (JSON / Drive)</p>
+          <p class="text-[9.5px] text-slate-300 leading-snug">Ekspor riwayat seluruh percakapan sebagai file <code>.json</code> untuk disimpan di perangkat atau diunggah ke folder <b>Google Drive</b> Anda.</p>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="exportAiJsonBtn" type="button" class="py-1.5 rounded-lg border border-cyan-400/45 bg-cyan-500/15 hover:bg-cyan-500/25 text-[10px] font-hud text-cyan-100 transition">⬇ Ekspor JSON</button>
+            <label class="py-1.5 rounded-lg border border-amber-400/45 bg-amber-500/15 hover:bg-amber-500/25 text-[10px] font-hud text-amber-100 transition text-center cursor-pointer">⬆ Impor JSON<input id="importAiJsonInput" type="file" accept=".json,application/json" class="hidden" /></label>
+          </div>
+        </div>
+        <button id="openApiFromSettingsBtn" type="button" class="w-full py-2 rounded-xl border border-emerald-400/50 bg-emerald-500/20 hover:bg-emerald-500/30 text-xs font-hud text-emerald-200 font-bold transition">🔑 Kelola Kunci API &amp; Brankas-MZ</button>
       </div>
 
       <div class="p-3 rounded-xl border border-rose-400/25 bg-rose-500/5 space-y-2">
@@ -4779,12 +4852,16 @@ header, #mainTaskbar {
       <div class="jm-card p-3 rounded-2xl text-center space-y-2">
         <p class="text-[11px] font-bold">Pindai Foto, QR & Barcode</p>
         <p class="text-[9.5px] jm-muted">Pilih foto/screenshot QR, barcode, atau dokumen. Lebih stabil daripada kamera browser.</p>
-        <div class="grid grid-cols-2 gap-1.5">
-          <label class="jm-btn-accent !py-2 !text-[10.5px] cursor-pointer text-center">
-            📤 Pilih Foto
+        <div class="grid grid-cols-3 gap-1.5">
+          <label class="jm-btn-accent !py-2 !text-[10px] cursor-pointer text-center">
+            📤 Foto
             <input id="jmScanFile" type="file" accept="image/*" class="hidden" />
           </label>
-          <button id="jmScanCamBtn" type="button" class="jm-btn !py-2 !text-[10.5px]">📷 Kamera Live</button>
+          <label class="jm-btn !py-2 !text-[10px] cursor-pointer text-center">
+            📸 Kamera HP
+            <input id="jmScanCap" type="file" accept="image/*" capture="environment" class="hidden" />
+          </label>
+          <button id="jmScanCamBtn" type="button" class="jm-btn !py-2 !text-[10px]">📷 Live</button>
         </div>
       </div>
       <div id="jmScanPreviewWrap" class="hidden jm-card p-2 rounded-2xl text-center">
@@ -4813,6 +4890,25 @@ header, #mainTaskbar {
       out.querySelector('#jmScanCopy')?.addEventListener('click', () => { navigator.clipboard?.writeText(val); safeToast('Teks disalin'); });
     };
 
+    const handleScanInput = async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      stopCam();
+      const url = URL.createObjectURL(f);
+      imgEl.src = url;
+      prevWrap.classList.remove('hidden');
+      out.textContent = 'Memindai foto...';
+      if ('BarcodeDetector' in window) {
+        try {
+          const det = new BarcodeDetector();
+          const bmp = await createImageBitmap(f);
+          const codes = await det.detect(bmp);
+          if (codes && codes.length) { handleDetected(codes[0].rawValue); return; }
+        } catch {}
+      }
+      out.innerHTML = `<p class="font-semibold">Foto dimuat (${esc(f.name)}).</p><p class="jm-muted">Tidak ditemukan QR/Barcode standar di foto ini. Anda bisa melampirkan foto ini ke tab <b>Asisten AI → Mesin AI</b> untuk dibaca.</p>`;
+    };
+    body.querySelector('#jmScanCap')?.addEventListener('change', handleScanInput);
     body.querySelector('#jmScanFile').addEventListener('change', async (e) => {
       const f = e.target.files?.[0];
       if (!f) return;
@@ -4834,7 +4930,14 @@ header, #mainTaskbar {
 
     body.querySelector('#jmScanCamBtn').addEventListener('click', async () => {
       if (camStream) { stopCam(); out.textContent = 'Kamera dihentikan.'; return; }
-      if (!navigator.mediaDevices?.getUserMedia) { out.textContent = 'Kamera tidak didukung di browser ini — gunakan Pilih Foto.'; return; }
+      if (window.AndroidLauncher && typeof window.AndroidLauncher.requestCameraPermission === 'function') {
+        const okPerm = window.AndroidLauncher.requestCameraPermission();
+        if (!okPerm) {
+          out.textContent = 'Izinkan akses Kamera Android yang muncul, lalu ketuk tombol Live lagi (atau gunakan Kamera HP).';
+          return;
+        }
+      }
+      if (!navigator.mediaDevices?.getUserMedia) { out.textContent = 'Kamera web tidak didukung — gunakan tombol Kamera HP atau Foto.'; return; }
       try {
         camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
         vidEl.srcObject = camStream;
@@ -4911,9 +5014,13 @@ header, #mainTaskbar {
           </div>
         </div>
         <audio controls src="${c.url}" class="w-full h-8"></audio>
-        ${c.text ? `<div class="rounded-lg p-1.5 text-[9.5px] leading-snug" style="background:rgba(0,0,0,0.16)">
-          <p class="font-bold text-[8px] jm-muted mb-0.5">TRANSKRIP TEKS:</p>
-          <p>${esc(c.text)}</p>
+        <div class="flex flex-wrap items-center gap-1 pt-0.5">
+          <button type="button" data-ai-tr="${c.id}" class="jm-btn-accent !py-0.5 !px-2 !text-[8.5px]" title="Transkrip audio ke teks pakai Gemini">🤖 Transkrip Gemini</button>
+          ${c.text ? `<button type="button" data-ai-polish="${c.id}" class="jm-btn !py-0.5 !px-2 !text-[8.5px]" title="Rapikan teks hasil rekaman dengan Mesin AI">✨ Rapikan AI</button>` : ''}
+        </div>
+        ${c.text ? `<div class="rounded-lg p-1.5 text-[9.5px] leading-snug select-text" style="background:rgba(0,0,0,0.16);-webkit-user-select:text;user-select:text;">
+          <p class="font-bold text-[8px] jm-muted mb-0.5">TRANSKRIP TEKS (${esc(c.source || 'Sistem')}):</p>
+          <p class="whitespace-pre-wrap select-text">${esc(c.text)}</p>
           <button type="button" data-cpt="${c.id}" class="jm-btn !py-0.5 !px-2 !text-[8.5px] mt-1">📋 Salin Teks</button>
         </div>` : ''}
       </div>`).join('');
@@ -4929,9 +5036,109 @@ header, #mainTaskbar {
         const idx = clips.findIndex(x => x.id === id);
         if (idx >= 0) { URL.revokeObjectURL(clips[idx].url); clips.splice(idx, 1); drawClips(); }
       }));
+      const saveRecTranscript = (clip) => {
+        try {
+          const k = 'jarvis_rec_transcripts_v1';
+          let arr = [];
+          try { arr = JSON.parse(localStorage.getItem(k) || '[]'); } catch { arr = []; }
+          if (!Array.isArray(arr)) arr = [];
+          const i = arr.findIndex(x => x.id === clip.id);
+          const entry = { id: clip.id, name: clip.name, dur: clip.dur, text: String(clip.text || '').slice(0, 1500), ts: Date.now() };
+          if (i >= 0) arr[i] = entry; else arr.unshift(entry);
+          localStorage.setItem(k, JSON.stringify(arr.slice(0, 30)));
+        } catch {}
+      };
+      const blobToB64 = (blob) => new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onload = () => res(String(r.result || '').split(',')[1] || '');
+        r.onerror = rej;
+        r.readAsDataURL(blob);
+      });
       listEl.querySelectorAll('[data-cpt]').forEach(b => b.addEventListener('click', () => {
         const c = clips.find(x => x.id === Number(b.dataset.cpt));
-        if (c && c.text) { navigator.clipboard?.writeText(c.text); safeToast('Transkrip disalin'); }
+        if (!c || !c.text) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(c.text).then(() => safeToast('Transkrip disalin')).catch(() => {
+            const ta = document.createElement('textarea'); ta.value = c.text; document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); safeToast('Transkrip disalin'); } catch {}
+            ta.remove();
+          });
+        } else {
+          const ta = document.createElement('textarea'); ta.value = c.text; document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); safeToast('Transkrip disalin'); } catch {}
+          ta.remove();
+        }
+      }));
+      listEl.querySelectorAll('[data-ai-tr]').forEach(b => b.addEventListener('click', async () => {
+        const c = clips.find(x => x.id === Number(b.dataset.aiTr));
+        if (!c || !c.blob) { safeToast('Audio tidak tersedia untuk transkrip.'); return; }
+        b.disabled = true; b.textContent = '⏳ Memproses...';
+        try {
+          let keys = {};
+          try { keys = JSON.parse(localStorage.getItem('jarvis_ai_keys_v2') || '{}') || {}; } catch {}
+          const isDev = (typeof window.isJarvisDevMode === 'function') && window.isJarvisDevMode();
+          const b64 = await blobToB64(c.blob);
+          const payload = {
+            contents: [{
+              parts: [
+                { text: 'Transkripsikan audio ini ke teks Bahasa Indonesia yang rapi dan akurat dengan tanda baca yang tepat. Kembalikan hanya teks hasil transkrip.' },
+                { inlineData: { mimeType: c.blob.type || 'audio/webm', data: b64 } }
+              ]
+            }]
+          };
+          let outTxt = '';
+          if (isDev && keys.brankasUrl && window.AndroidLauncher && typeof window.AndroidLauncher.nativePostJson === 'function') {
+            const url = keys.brankasUrl.replace(/\/+$/, '') + '/ai/gemini';
+            const bodyStr = JSON.stringify({ model: 'gemini-3.5-flash-lite', payload });
+            const reqId = 'tr_' + Date.now();
+            window.__jarvisHttpCbs = window.__jarvisHttpCbs || {};
+            if (!window.__onJarvisNativeHttp) {
+              window.__onJarvisNativeHttp = function(id, result) {
+                const cb = window.__jarvisHttpCbs[id];
+                if (cb) { delete window.__jarvisHttpCbs[id]; cb(result); }
+              };
+            }
+            const natRes = await new Promise(resolve => {
+              const tmr = setTimeout(() => { delete window.__jarvisHttpCbs[reqId]; resolve({ ok: false, error: 'Timeout' }); }, 46000);
+              window.__jarvisHttpCbs[reqId] = (r) => { clearTimeout(tmr); resolve(r || {}); };
+              window.AndroidLauncher.nativePostJson(reqId, url, bodyStr);
+            });
+            if (!natRes.ok) throw new Error(natRes.error || ('HTTP ' + natRes.status));
+            const raw = JSON.parse(natRes.body || '{}');
+            outTxt = raw.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          } else if (keys.gemini) {
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(keys.gemini)}`, {
+              method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            outTxt = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          } else {
+            throw new Error('Isi API Gemini di Setelan → API & AI, atau pakai transkrip sistem.');
+          }
+          if (!outTxt.trim()) throw new Error('Transkrip kosong dari Gemini.');
+          c.text = outTxt.trim();
+          c.source = 'Gemini AI';
+          saveRecTranscript(c);
+          safeToast('Transkrip Gemini selesai!');
+        } catch (err) {
+          safeToast(err.message || 'Gagal transkrip Gemini');
+        }
+        drawClips();
+      }));
+      listEl.querySelectorAll('[data-ai-polish]').forEach(b => b.addEventListener('click', async () => {
+        const c = clips.find(x => x.id === Number(b.dataset.aiPolish));
+        if (!c || !c.text) return;
+        b.disabled = true; b.textContent = '⏳ Merapikan...';
+        try {
+          const promptTxt = `Rapikan tanda baca dan ejaan transkrip Bahasa Indonesia berikut tanpa mengubah maknanya. Balas hanya teks yang sudah dirapikan:\n\n${c.text}`;
+          const res = await fetch(`https://text.pollinations.ai/${encodeURIComponent(promptTxt)}`);
+          if (!res.ok) throw new Error('Gagal merapikan');
+          const clean = (await res.text() || '').trim();
+          if (clean) { c.text = clean; c.source = 'AI Dirapikan'; saveRecTranscript(c); safeToast('Transkrip dirapikan AI'); }
+        } catch {
+          safeToast('Gagal merapikan teks dengan AI.');
+        }
+        drawClips();
       }));
     };
 
@@ -4945,7 +5152,17 @@ header, #mainTaskbar {
         rec.onstop = () => {
           const blob = new Blob(chunks, { type: 'audio/webm' });
           const url = URL.createObjectURL(blob);
-          clips.unshift({ id: Date.now(), name: `Rekaman ${clips.length + 1}`, url, dur: fmt(secs), text: liveText.trim() });
+          const newClip = { id: Date.now(), name: `Rekaman ${clips.length + 1}`, url, blob, dur: fmt(secs), text: liveText.trim(), source: 'Sistem' };
+          clips.unshift(newClip);
+          if (newClip.text) {
+            try {
+              const k = 'jarvis_rec_transcripts_v1';
+              let arr = JSON.parse(localStorage.getItem(k) || '[]');
+              if (!Array.isArray(arr)) arr = [];
+              arr.unshift({ id: newClip.id, name: newClip.name, dur: newClip.dur, text: newClip.text.slice(0, 1500), ts: Date.now() });
+              localStorage.setItem(k, JSON.stringify(arr.slice(0, 30)));
+            } catch {}
+          }
           stopAll();
           startBtn.classList.remove('hidden'); pauseBtn.classList.add('hidden'); stopBtn.classList.add('hidden');
           stEl.textContent = 'Rekaman tersimpan!';
@@ -5757,12 +5974,23 @@ header, #mainTaskbar {
       } catch {}
 
       let gotEvent = false;
+      let gotAbsolute = false;
       orientHandler = (ev) => {
+        if (ev.type === 'deviceorientationabsolute' || ev.absolute === true) {
+          gotAbsolute = true;
+        } else if (gotAbsolute) {
+          // Abaikan event relatif agar arah Utara magnetik tidak tertimpa
+          return;
+        }
         let h = null;
         if (typeof ev.webkitCompassHeading === 'number') {
           h = ev.webkitCompassHeading;
         } else if (ev.alpha != null) {
-          h = (360 - ev.alpha) % 360;
+          // Kompensasi rotasi layar tablet (landscape 90/270 derajat)
+          const scrAngle = (screen && screen.orientation && typeof screen.orientation.angle === 'number')
+            ? screen.orientation.angle
+            : (typeof window.orientation === 'number' ? window.orientation : 0);
+          h = (360 - ev.alpha + scrAngle) % 360;
         }
         if (h == null || isNaN(h)) return;
         gotEvent = true;
@@ -6570,7 +6798,35 @@ header, #mainTaskbar {
     }
 
     window.launchApp = launchApp;
+    const GOOGLE_WEB_TO_PKG = {
+      'drive.google.com': 'com.google.android.apps.docs',
+      'mail.google.com': 'com.google.android.gm',
+      'docs.google.com': 'com.google.android.apps.docs.editors.docs',
+      'sheets.google.com': 'com.google.android.apps.docs.editors.sheets',
+      'meet.google.com': 'com.google.android.apps.tachyon',
+      'maps.google.com': 'com.google.android.apps.maps',
+      'earth.google.com': 'com.google.earth',
+      'photos.google.com': 'com.google.android.apps.photos',
+      'www.youtube.com': 'com.google.android.youtube',
+      'translate.google.com': 'com.google.android.apps.translate',
+      'classroom.google.com': 'com.google.android.apps.classroom'
+    };
+
     function launchApp(app) {
+      if (app && typeof app.url === 'string' && /^https?:\/\//i.test(app.url)
+          && window.AndroidLauncher && typeof window.AndroidLauncher.openApp === 'function') {
+        try {
+          const uHost = new URL(app.url).hostname.toLowerCase();
+          const mappedPkg = GOOGLE_WEB_TO_PKG[uHost];
+          if (mappedPkg) {
+            const opened = window.AndroidLauncher.openApp(mappedPkg);
+            if (opened !== false) {
+              toast(`Membuka ${app.name || uHost}...`);
+              return;
+            }
+          }
+        } catch {}
+      }
       if (app && typeof app.url === 'string' && app.url.startsWith('pkg:')) {
         const pkg = app.url.slice(4).trim();
         if (window.AndroidLauncher && typeof window.AndroidLauncher.openApp === 'function') {
@@ -10689,6 +10945,14 @@ header, #mainTaskbar {
       if (embReloadBtn) embReloadBtn.classList.toggle('hidden', !showNav);
       if (switchAccBtn) switchAccBtn.classList.toggle('hidden', !showNav);
       if (splitBtn) splitBtn.classList.toggle('hidden', !hasLoggedApp);
+      const clearChatBtn = document.getElementById('aiClearChatBtn');
+      const threadsBtn = document.getElementById('aiThreadsBtn');
+      const newThreadBtn = document.getElementById('aiNewThreadBtn');
+      const threadsDrawer = document.getElementById('aiThreadsDrawer');
+      if (clearChatBtn) clearChatBtn.classList.toggle('hidden', aiMode !== 'engine');
+      if (threadsBtn) threadsBtn.classList.toggle('hidden', aiMode !== 'engine');
+      if (newThreadBtn) newThreadBtn.classList.toggle('hidden', aiMode !== 'engine');
+      if (threadsDrawer && aiMode !== 'engine') threadsDrawer.classList.add('hidden');
       if (launchBtn) {
         if (aiMode === 'google') {
           launchBtn.classList.remove('hidden');
@@ -10764,28 +11028,312 @@ header, #mainTaskbar {
       } else if (frame && box) {
         frame.classList.add('hidden');
         box.classList.remove('hidden');
-        box.innerHTML = `
-          <div class="rounded-lg px-2.5 py-2 leading-snug" style="background:${th.aiBubble};border:1px solid ${th.border};color:${th.textMain}">
-            <span class="font-hud text-[7.5px] block mb-0.5" style="color:${th.accent}">JARVIS v4.0</span>
-            ${esc(th.greeting)}
-          </div>`;
+        if (typeof renderSavedAiHistory === 'function') {
+          renderSavedAiHistory();
+        } else {
+          box.innerHTML = `
+            <div class="rounded-lg px-2.5 py-2 leading-snug" style="background:${th.aiBubble};border:1px solid ${th.border};color:${th.textMain}">
+              <span class="font-hud text-[7.5px] block mb-0.5" style="color:${th.accent}">JARVIS v4.0</span>
+              ${esc(th.greeting)}
+            </div>`;
+        }
       }
     }
 
-    function appendAiMsg(role, text, senderOverride) {
+    const AI_CHAT_STORE_V2 = 'jarvis_ai_chat_v2';
+    const AI_THREADS_STORE = 'jarvis_ai_threads_v1';
+    const AI_MODEL_PREFS_STORE = 'jarvis_ai_model_prefs_v1';
+    const AI_CTX_PREFS_STORE = 'jarvis_ai_context_prefs_v1';
+
+    let aiModelPrefs = {
+      taskMode: 'chat',
+      gemini: 'gemini-3.5-flash-lite',
+      openrouter: 'openrouter/free',
+      groq: 'openai/gpt-oss-120b',
+      cloudflare: '@cf/zai-org/glm-4.7-flash',
+      cohere: 'command-a-03-2025'
+    };
+    try { Object.assign(aiModelPrefs, JSON.parse(localStorage.getItem(AI_MODEL_PREFS_STORE) || '{}') || {}); } catch {}
+
+    let aiCtxPrefs = { history: true, apps: true, web: true, autoSpeak: false };
+    try { Object.assign(aiCtxPrefs, JSON.parse(localStorage.getItem(AI_CTX_PREFS_STORE) || '{}') || {}); } catch {}
+
+    let aiThreadsState = { activeId: '', threads: [] };
+    try {
+      const rawT = JSON.parse(localStorage.getItem(AI_THREADS_STORE) || 'null');
+      if (rawT && Array.isArray(rawT.threads) && rawT.threads.length) {
+        aiThreadsState = rawT;
+      } else {
+        const legacy = JSON.parse(localStorage.getItem(AI_CHAT_STORE_V2) || '[]');
+        const firstId = 't_' + Date.now();
+        const msgs = Array.isArray(legacy) ? legacy.slice(-60) : [];
+        const firstTitle = msgs.find(m => m.role === 'user')?.text?.slice(0, 32) || 'Percakapan Utama';
+        aiThreadsState = { activeId: firstId, threads: [{ id: firstId, title: firstTitle, updatedAt: Date.now(), messages: msgs }] };
+      }
+    } catch {
+      const firstId = 't_' + Date.now();
+      aiThreadsState = { activeId: firstId, threads: [{ id: firstId, title: 'Percakapan Utama', updatedAt: Date.now(), messages: [] }] };
+    }
+    function getActiveAiThread() {
+      let t = aiThreadsState.threads.find(x => x.id === aiThreadsState.activeId);
+      if (!t) {
+        if (!aiThreadsState.threads.length) {
+          t = { id: 't_' + Date.now(), title: 'Percakapan Baru', updatedAt: Date.now(), messages: [] };
+          aiThreadsState.threads.unshift(t);
+        } else {
+          t = aiThreadsState.threads[0];
+        }
+        aiThreadsState.activeId = t.id;
+      }
+      return t;
+    }
+    let aiChatHistory = getActiveAiThread().messages;
+
+    function saveAiChatHistory() {
+      const t = getActiveAiThread();
+      t.messages = aiChatHistory.slice(-60);
+      t.updatedAt = Date.now();
+      const firstUser = t.messages.find(m => m.role === 'user');
+      if (firstUser && (!t.title || t.title === 'Percakapan Baru' || t.title === 'Percakapan Utama')) {
+        t.title = String(firstUser.text || 'Percakapan').slice(0, 34);
+      }
+      try {
+        localStorage.setItem(AI_THREADS_STORE, JSON.stringify({ activeId: aiThreadsState.activeId, threads: aiThreadsState.threads.slice(0, 40) }));
+        localStorage.setItem(AI_CHAT_STORE_V2, JSON.stringify(t.messages));
+      } catch {}
+    }
+
+    function createNewAiThread() {
+      const id = 't_' + Date.now();
+      const nt = { id, title: 'Percakapan Baru', updatedAt: Date.now(), messages: [] };
+      aiThreadsState.threads.unshift(nt);
+      aiThreadsState.activeId = id;
+      aiChatHistory = nt.messages;
+      saveAiChatHistory();
+      renderSavedAiHistory();
+      renderAiThreadsDrawer();
+      toast('Percakapan baru dimulai');
+    }
+
+    function renderAiThreadsDrawer() {
+      const dr = document.getElementById('aiThreadsDrawer');
+      if (!dr) return;
+      if (!aiThreadsState.threads.length) {
+        dr.innerHTML = '<p class="text-[9.5px] text-slate-400 text-center py-2">Belum ada riwayat.</p>';
+        return;
+      }
+      dr.innerHTML = `<div class="flex items-center justify-between px-1 pb-1 border-b border-white/10 mb-1">
+          <span class="font-hud text-[8px] text-cyan-300 uppercase">Riwayat Percakapan (${aiThreadsState.threads.length})</span>
+          <button type="button" id="aiCloseThreadsBtn" class="text-[10px] text-slate-300 hover:text-white">✕</button>
+        </div>` + aiThreadsState.threads.map(t => {
+        const active = t.id === aiThreadsState.activeId;
+        const dt = new Date(t.updatedAt || Date.now()).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
+        return `<div class="flex items-center gap-1 rounded-lg px-2 py-1 border ${active ? 'border-cyan-400/60 bg-cyan-500/20' : 'border-white/10 bg-white/5 hover:bg-white/10'}">
+          <button type="button" data-pick-thread="${esc(t.id)}" class="flex-1 min-w-0 text-left">
+            <span class="block text-[9.5px] text-white truncate">${esc(t.title || 'Percakapan')}</span>
+            <span class="block text-[7.5px] text-slate-400">${dt} • ${(t.messages || []).length} pesan</span>
+          </button>
+          <button type="button" data-del-thread="${esc(t.id)}" title="Hapus" class="px-1 text-[9px] text-rose-300 hover:text-rose-200">🗑</button>
+        </div>`;
+      }).join('');
+      dr.querySelector('#aiCloseThreadsBtn')?.addEventListener('click', () => dr.classList.add('hidden'));
+      dr.querySelectorAll('[data-pick-thread]').forEach(btn => btn.addEventListener('click', () => {
+        const t = aiThreadsState.threads.find(x => x.id === btn.dataset.pickThread);
+        if (!t) return;
+        aiThreadsState.activeId = t.id;
+        aiChatHistory = t.messages || [];
+        saveAiChatHistory();
+        renderSavedAiHistory();
+        dr.classList.add('hidden');
+      }));
+      dr.querySelectorAll('[data-del-thread]').forEach(btn => btn.addEventListener('click', () => {
+        const id = btn.dataset.delThread;
+        aiThreadsState.threads = aiThreadsState.threads.filter(x => x.id !== id);
+        const cur = getActiveAiThread();
+        aiChatHistory = cur.messages;
+        saveAiChatHistory();
+        renderSavedAiHistory();
+        renderAiThreadsDrawer();
+      }));
+    }
+
+    function copyAiText(txt) {
+      const clean = String(txt || '').trim();
+      if (!clean) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(clean).then(() => toast('Teks disalin')).catch(() => {
+          const ta = document.createElement('textarea'); ta.value = clean; document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); toast('Teks disalin'); } catch {}
+          ta.remove();
+        });
+      } else {
+        const ta = document.createElement('textarea'); ta.value = clean; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); toast('Teks disalin'); } catch {}
+        ta.remove();
+      }
+    }
+
+    function buildMsgBubbleHtml(item, th) {
+      const isUser = item.role === 'user';
+      const cleanTxt = stripAiMarkdown(item.text || '');
+      const label = isUser ? 'ANDA' : (item.label || th.label.toUpperCase());
+      const imgHtml = item.imageUrl
+        ? `<div class="mt-1.5 space-y-1"><img src="${esc(item.imageUrl)}" alt="Gambar AI" class="w-full rounded-lg border border-cyan-400/25 object-cover max-h-56" loading="lazy" /><a href="${esc(item.imageUrl)}" target="_blank" rel="noopener" class="inline-block text-[8.5px] text-cyan-300 underline">Buka gambar ↗</a></div>`
+        : '';
+      const linksHtml = Array.isArray(item.links) && item.links.length
+        ? `<div class="mt-1.5 pt-1 border-t border-white/10 space-y-0.5"><span class="block text-[7.5px] font-hud text-cyan-300">REFERENSI WEB</span>${item.links.slice(0, 4).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener" class="block text-[8.5px] text-sky-300 hover:underline truncate">• ${esc(l.title || l.url)}</a>`).join('')}</div>`
+        : '';
+      const toolsHtml = !isUser
+        ? `<span class="inline-flex items-center gap-1 shrink-0"><button type="button" data-ai-copy="1" title="Salin jawaban" class="px-1.5 py-0.5 rounded text-[7.5px] border border-white/15 bg-white/5 text-slate-200 hover:bg-white/15">Salin</button><button type="button" data-ai-speak="1" title="Bacakan jawaban" class="px-1 py-0.5 rounded text-[8px] border border-white/15 bg-white/5 text-cyan-200 hover:bg-white/15">🔊</button></span>`
+        : '';
+      return `<div class="flex items-center justify-between gap-1 mb-0.5"><span class="font-hud text-[7.5px] truncate" style="color:${isUser ? '#fbbf24' : th.accent}">${esc(label)}</span>${toolsHtml}</div><div class="whitespace-pre-wrap select-text" style="-webkit-user-select:text;user-select:text;">${esc(cleanTxt)}</div>${imgHtml}${linksHtml}`;
+    }
+
+    function wireBubbleActions(div, item) {
+      if (!div || !item || item.role === 'user') return;
+      div.querySelector('[data-ai-copy]')?.addEventListener('click', () => copyAiText(stripAiMarkdown(item.text || '')));
+      div.querySelector('[data-ai-speak]')?.addEventListener('click', () => {
+        if (typeof speakIndonesian === 'function') speakIndonesian(stripAiMarkdown(item.text || ''));
+      });
+    }
+
+    function renderSavedAiHistory() {
+      const box = document.getElementById('aiChatMessages');
+      if (!box) return;
+      const th = getActiveAiTheme();
+      box.innerHTML = '';
+      if (!aiChatHistory.length) {
+        const div = document.createElement('div');
+        div.className = 'rounded-lg px-2.5 py-2 leading-snug';
+        div.style.background = th.aiBubble;
+        div.style.border = `1px solid ${th.border}`;
+        div.style.color = th.textMain;
+        div.innerHTML = `<span class="font-hud text-[7.5px] block mb-0.5" style="color:${th.accent}">JARVIS v4.0</span>${esc(th.greeting)}`;
+        box.appendChild(div);
+        return;
+      }
+      aiChatHistory.forEach(item => {
+        const isUser = item.role === 'user';
+        const div = document.createElement('div');
+        div.className = `${isUser ? 'ml-4' : 'mr-2'} rounded-lg px-2.5 py-1.5 leading-snug break-words select-text`;
+        div.style.background = isUser ? th.userBubble : th.aiBubble;
+        div.style.border = `1px solid ${isUser ? 'rgba(255,255,255,0.16)' : th.border}`;
+        div.style.color = th.textMain;
+        div.style.userSelect = 'text';
+        div.style.webkitUserSelect = 'text';
+        div.innerHTML = buildMsgBubbleHtml(item, th);
+        wireBubbleActions(div, item);
+        box.appendChild(div);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function appendAiMsg(role, text, senderOverride, persist = true, extra = null) {
       const box = document.getElementById('aiChatMessages');
       if (!box) return;
       const th = getActiveAiTheme();
       const isUser = role === 'user';
+      const item = {
+        role,
+        text: String(text || ''),
+        label: senderOverride || (isUser ? 'ANDA' : th.label.toUpperCase()),
+        ts: Date.now(),
+        ...(extra || {})
+      };
+      if (persist) {
+        aiChatHistory.push(item);
+        if (aiChatHistory.length > 60) aiChatHistory = aiChatHistory.slice(-60);
+        saveAiChatHistory();
+      }
       const div = document.createElement('div');
-      div.className = `${isUser ? 'ml-4' : 'mr-2'} rounded-lg px-2.5 py-1.5 leading-snug break-words`;
+      div.className = `${isUser ? 'ml-4' : 'mr-2'} rounded-lg px-2.5 py-1.5 leading-snug break-words select-text`;
       div.style.background = isUser ? th.userBubble : th.aiBubble;
       div.style.border = `1px solid ${isUser ? 'rgba(255,255,255,0.16)' : th.border}`;
       div.style.color = th.textMain;
-      div.innerHTML = `<span class="font-hud text-[7.5px] block mb-0.5" style="color:${isUser ? '#fbbf24' : th.accent}">${esc(isUser ? 'ANDA' : (senderOverride || th.label.toUpperCase()))}</span>${esc(stripAiMarkdown(text))}`;
+      div.style.userSelect = 'text';
+      div.style.webkitUserSelect = 'text';
+      div.innerHTML = buildMsgBubbleHtml(item, th);
+      wireBubbleActions(div, item);
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
       return div;
+    }
+
+    async function fetchQuickWebRefs(query) {
+      const links = [];
+      let summary = '';
+      try {
+        const res = await fetch(`https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json&no_html=1&skip_disambig=1`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.AbstractText) summary += `${data.AbstractText}
+`;
+          if (data.AbstractURL) links.push({ title: data.Heading || 'Sumber Utama', url: data.AbstractURL });
+          if (Array.isArray(data.RelatedTopics)) {
+            for (const rt of data.RelatedTopics) {
+              if (rt && rt.FirstURL && rt.Text && links.length < 4) {
+                links.push({ title: rt.Text.slice(0, 72), url: rt.FirstURL });
+                if (summary.length < 500) summary += `- ${rt.Text.slice(0, 140)}
+`;
+              }
+            }
+          }
+        }
+      } catch {}
+      return { summary: summary.trim(), links };
+    }
+
+    function buildContextualPrompt(userPrompt, textExtras) {
+      const modeMap = {
+        chat: 'Jawablah dengan Bahasa Indonesia yang jelas, tepat, dan mendalam.',
+        task: 'Bantu susun langkah kerja terstruktur, prioritas, dan checklist yang mudah dieksekusi.',
+        coding: 'Berikan solusi kode yang rapi, akurat, siap pakai, dan jelaskan inti perubahannya secara ringkas.',
+        research: 'Berikan jawaban mendalam berbasis fakta dan sebutkan sumber referensi jika tersedia.',
+        file: 'Fokus menganalisis, merangkum, dan menjawab pertanyaan berdasarkan isi file/lampiran yang diberikan.'
+      };
+      const parts = [];
+      const sys = modeMap[aiModelPrefs.taskMode] || modeMap.chat;
+      parts.push(`[Instruksi: ${sys}]`);
+      if (aiCtxPrefs.apps) {
+        try {
+          const logged = Object.keys(aiLoggedMap || {}).filter(k => aiLoggedMap[k]).map(k => (AI_APPS[k]?.label || k));
+          const dock = (typeof customDock !== 'undefined' && Array.isArray(customDock)) ? customDock.map(d => d?.name).filter(Boolean) : [];
+          if (logged.length || dock.length) {
+            parts.push(`[Aplikasi Terhubung: AI login=${logged.join(', ') || 'belum ada'}; Dock=${dock.join(', ') || 'default'}]`);
+          }
+        } catch {}
+      }
+      if (aiCtxPrefs.history) {
+        const noteTxt = (document.getElementById('quickNoteInput')?.value || '').trim();
+        if (noteTxt) parts.push(`[Catatan Pengguna: ${noteTxt.slice(0, 600)}]`);
+        try {
+          const recs = JSON.parse(localStorage.getItem('jarvis_rec_transcripts_v1') || '[]');
+          if (Array.isArray(recs) && recs.length) {
+            parts.push('[Transkrip Rekaman Terbaru]:\n' + recs.slice(0, 3).map(r => `${r.name}: ${String(r.text || '').slice(0, 220)}`).join('\n'));
+          }
+        } catch {}
+        const recent = aiChatHistory.slice(-7, -1); // exclude current user msg just appended
+        if (recent.length) {
+          parts.push('[Riwayat Percakapan Sebelumnya]:\n' + recent.map(m => `${m.role === 'user' ? 'Pengguna' : 'AI'}: ${String(m.text || '').slice(0, 220)}`).join('\n'));
+        }
+      }
+      if (textExtras) parts.push(textExtras);
+      parts.push(`[Pertanyaan Pengguna]: ${userPrompt}`);
+      return parts.join('\n\n');
+    }
+
+    function updatePendingBubble(pending, item, th) {
+      if (!pending) return;
+      pending.innerHTML = buildMsgBubbleHtml(item, th);
+      wireBubbleActions(pending, item);
+      if (item.role !== 'user') {
+        aiChatHistory.push(item);
+        if (aiChatHistory.length > 60) aiChatHistory = aiChatHistory.slice(-60);
+        saveAiChatHistory();
+        if (aiCtxPrefs.autoSpeak && typeof speakIndonesian === 'function') {
+          speakIndonesian(stripAiMarkdown(item.text || ''));
+        }
+      }
     }
 
     function isLikelyUrl(str) {
@@ -10802,7 +11350,27 @@ header, #mainTaskbar {
       pendingAttachments = [];
       renderAttachmentPreview();
 
-      const pending = appendAiMsg('ai', 'Memproses...', useMode === 'google' ? 'GOOGLE • MODE AI' : 'ASISTEN AI');
+      const isStudioRedirect = (useMode === 'engine' && ['image_edit', 'video_gen', 'img2vid'].includes(aiModelPrefs.taskMode));
+      if (isStudioRedirect) {
+        const labelMap = {
+          image_edit: 'Edit Gambar',
+          video_gen: 'Buat Video',
+          img2vid: 'Gambar → Video Hidup'
+        };
+        const msg = `Mode "${labelMap[aiModelPrefs.taskMode]}" membutuhkan studio media khusus. Ketuk Gemini, ChatGPT, atau Canva di tab Aplikasi AI untuk mengerjakannya langsung.`;
+        appendAiMsg('ai', msg, 'STUDIO AI', true);
+        return msg;
+      }
+      if (useMode === 'engine' && aiModelPrefs.taskMode === 'image_gen') {
+        const imgUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(promptText)}?nologo=true&width=768&height=768`;
+        appendAiMsg('ai', `Gambar dibuat untuk prompt: "${promptText}"`, 'POLLINATIONS IMAGE', true, { imageUrl: imgUrl });
+        return imgUrl;
+      }
+      let webCtx = { summary: '', links: [] };
+      if (useMode === 'engine' && aiCtxPrefs.web && (aiModelPrefs.taskMode === 'research' || /apa |siapa |kapan |berita |terbaru |harga |cara |cari /i.test(promptText))) {
+        webCtx = await fetchQuickWebRefs(promptText);
+      }
+      const pending = appendAiMsg('ai', 'Memproses...', useMode === 'google' ? 'GOOGLE • MODE AI' : 'ASISTEN AI', false);
       let finalReply = '';
 
       try {
@@ -10873,7 +11441,7 @@ header, #mainTaskbar {
           });
           const data = await res.json();
           finalReply = stripAiMarkdown(data?.choices?.[0]?.message?.content || data?.error?.message || 'Respons kosong.');
-          if (pending) pending.innerHTML = `<span class="font-hud text-[7.5px] block mb-0.5" style="color:${th.accent}">GROQ</span><div class="whitespace-pre-wrap">${esc(finalReply)}</div>`;
+          updatePendingBubble(pending, { role: 'ai', text: finalReply, label: 'GROQ', ts: Date.now(), links: webCtx.links }, th);
         } else if (useMode === 'engine' && activeAiId === 'cloudflare' && aiKeys.cfAccountId && aiKeys.cfToken) {
           const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(aiKeys.cfAccountId)}/ai/run/@cf/zai-org/glm-4.7-flash`, {
             method: 'POST',
@@ -10891,14 +11459,14 @@ header, #mainTaskbar {
           });
           const data = await res.json();
           finalReply = stripAiMarkdown(data?.message?.content?.[0]?.text || data?.message || 'Respons kosong.');
-          if (pending) pending.innerHTML = `<span class="font-hud text-[7.5px] block mb-0.5" style="color:${th.accent}">COHERE</span><div class="whitespace-pre-wrap">${esc(finalReply)}</div>`;
+          updatePendingBubble(pending, { role: 'ai', text: finalReply, label: 'COHERE', ts: Date.now(), links: webCtx.links }, th);
         } else if (useMode === 'engine' && (activeAiId === 'pollinations' || forceEngine)) {
           const textExtras = atts.filter(a => a.textContent).map(a => `\n[${a.name}]: ${a.textContent.slice(0, 2000)}`).join('');
           const opts = aiKeys.pollinations ? { headers: { 'Authorization': `Bearer ${aiKeys.pollinations}` } } : {};
           const res = await fetch(`https://text.pollinations.ai/${encodeURIComponent(promptText + textExtras)}`, opts);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           finalReply = stripAiMarkdown(await res.text() || 'Tidak ada balasan.');
-          if (pending) pending.innerHTML = `<span class="font-hud text-[7.5px] block mb-0.5" style="color:${th.accent}">POLLINATIONS AI</span><div class="whitespace-pre-wrap">${esc(finalReply)}</div>`;
+          updatePendingBubble(pending, { role: 'ai', text: finalReply, label: 'POLLINATIONS AI', ts: Date.now(), links: webCtx.links }, th);
         } else if (useMode === 'engine' && isJarvisDevMode() && aiKeys.brankasUrl) {
           const baseWorker = aiKeys.brankasUrl.replace(/\/+$/, '');
           const engineLabel = (AI_ENGINES[activeAiId] && AI_ENGINES[activeAiId].label) || activeAiId;
@@ -10936,8 +11504,8 @@ header, #mainTaskbar {
             return { ok: res.ok, status: res.status, text: await res.text() };
           };
 
-          const textExtras = atts.filter(a => a.textContent).map(a => `\n\n[Isi ${a.name}]:\n${a.textContent.slice(0, 6000)}`).join('');
-          const fullPrompt = promptText + textExtras;
+          const textExtras = atts.filter(a => a.textContent).map(a => `\n\n[Isi ${a.name}]:\n${a.textContent.slice(0, 6000)}`).join('') + (webCtx.summary ? `\n\n[Referensi Web]:\n${webCtx.summary}` : '');
+          const fullPrompt = buildContextualPrompt(promptText, textExtras);
           let route = '/ai/gemini';
           let payload = {};
           let usedLabel = engineLabel.toUpperCase();
@@ -10949,21 +11517,21 @@ header, #mainTaskbar {
               if (b64) parts.push({ inlineData: { mimeType: a.mime || 'image/png', data: b64 } });
             });
             route = '/ai/gemini';
-            payload = { model: 'gemini-3.5-flash-lite', payload: { contents: [{ parts }] } };
+            payload = { model: (aiModelPrefs.gemini || 'gemini-3.5-flash-lite'), payload: { contents: [{ parts }] } };
           } else if (activeAiId === 'groq') {
             route = '/ai/groq';
-            payload = { model: 'openai/gpt-oss-120b', messages: [{ role: 'user', content: fullPrompt }] };
+            payload = { model: (aiModelPrefs.groq || 'openai/gpt-oss-120b'), messages: [{ role: 'user', content: fullPrompt }] };
           } else if (activeAiId === 'openrouter') {
             route = '/ai/openrouter';
-            const mdl = 'openrouter/free';
+            const mdl = (aiModelPrefs.openrouter || 'openrouter/free');
             payload = { model: mdl, messages: [{ role: 'user', content: fullPrompt }] };
             usedLabel = 'OPENROUTER • ' + (mdl.split('/')[1] || 'FREE').toUpperCase();
           } else if (activeAiId === 'cloudflare') {
             route = '/ai/cf';
-            payload = { model: '@cf/zai-org/glm-4.7-flash', payload: { messages: [{ role: 'user', content: fullPrompt }] } };
+            payload = { model: (aiModelPrefs.cloudflare || '@cf/zai-org/glm-4.7-flash'), payload: { messages: [{ role: 'user', content: fullPrompt }] } };
           } else if (activeAiId === 'cohere') {
             route = '/ai/cohere';
-            payload = { model: 'command-a-03-2025', messages: [{ role: 'user', content: fullPrompt }] };
+            payload = { model: (aiModelPrefs.cohere || 'command-a-03-2025'), messages: [{ role: 'user', content: fullPrompt }] };
           } else {
             route = `/ai/${activeAiId}`;
             payload = { messages: [{ role: 'user', content: fullPrompt }] };
@@ -10987,22 +11555,25 @@ header, #mainTaskbar {
           const txt = typeof raw === 'string'
             ? raw
             : (raw.candidates?.[0]?.content?.parts?.[0]?.text
+              || raw.result?.choices?.[0]?.message?.content
               || raw.choices?.[0]?.message?.content
+              || raw.result?.candidates?.[0]?.content?.parts?.[0]?.text
               || raw.message?.content?.[0]?.text
               || raw.result?.response
+              || raw.result?.output_text
               || raw.reply || raw.text || raw.output || raw.response || raw.answer
               || raw.error?.message || raw.error
               || JSON.stringify(raw).slice(0, 600));
           finalReply = stripAiMarkdown(txt || 'Respons kosong dari Brankas-MZ.');
-          if (pending) pending.innerHTML = `<span class="font-hud text-[7.5px] block mb-0.5" style="color:${th.accent}">BRANKAS-MZ • ${esc(usedLabel)}</span><div class="whitespace-pre-wrap">${esc(finalReply)}</div>`;
+          updatePendingBubble(pending, { role: 'ai', text: finalReply, label: `BRANKAS-MZ • ${usedLabel}`, ts: Date.now(), links: webCtx.links }, th);
         } else {
           finalReply = 'Isi API Key pribadi Anda di menu Setelan (pojok kanan atas) → Pengaturan API & AI, atau pilih Pollinations AI (Gratis).';
-          if (pending) pending.innerHTML = `<span class="font-hud text-[7.5px] block mb-0.5 text-amber-300">INFO</span>${esc(finalReply)}`;
+          updatePendingBubble(pending, { role: 'ai', text: finalReply, label: 'INFO', ts: Date.now() }, th);
         }
       } catch (err) {
         const detail = (err && err.message) ? err.message : 'Gagal terhubung.';
         finalReply = `Gagal terhubung (${detail}). Periksa koneksi, CORS, atau format respons Worker Brankas-MZ.`;
-        if (pending) pending.innerHTML = `<span class="font-hud text-[7.5px] text-amber-300 block mb-0.5">KONEKSI</span><div class="whitespace-pre-wrap">${esc(finalReply)}</div>`;
+        updatePendingBubble(pending, { role: 'ai', text: finalReply, label: 'KONEKSI', ts: Date.now() }, th);
       }
       const box = document.getElementById('aiChatMessages');
       if (box) box.scrollTop = box.scrollHeight;
@@ -14736,6 +15307,106 @@ function renderHyperLeftList() {
         const ak = document.getElementById('aiKeyModal');
         if (ak) { ak.classList.remove('hidden'); ak.classList.add('flex'); }
       });
+      document.getElementById('aiThreadsBtn')?.addEventListener('click', () => {
+        const dr = document.getElementById('aiThreadsDrawer');
+        if (!dr) return;
+        const willShow = dr.classList.contains('hidden');
+        dr.classList.toggle('hidden', !willShow);
+        if (willShow) renderAiThreadsDrawer();
+      });
+      document.getElementById('aiNewThreadBtn')?.addEventListener('click', () => {
+        createNewAiThread();
+      });
+      document.getElementById('exportAiJsonBtn')?.addEventListener('click', () => {
+        try {
+          const payload = {
+            app: 'JARVIS Launcher',
+            exportedAt: new Date().toISOString(),
+            modelPrefs: aiModelPrefs,
+            contextPrefs: aiCtxPrefs,
+            threads: aiThreadsState.threads,
+            recorderTranscripts: JSON.parse(localStorage.getItem('jarvis_rec_transcripts_v1') || '[]')
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `jarvis-riwayat-chat-${new Date().toISOString().slice(0, 10)}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          toast('File JSON riwayat chat diekspor (siap disimpan ke Drive)');
+        } catch {
+          toast('Gagal mengekspor JSON riwayat chat.');
+        }
+      });
+      document.getElementById('importAiJsonInput')?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(String(reader.result || '{}'));
+            if (Array.isArray(data.threads) && data.threads.length) {
+              const existingIds = new Set(aiThreadsState.threads.map(t => t.id));
+              const merged = [...data.threads.filter(t => t && !existingIds.has(t.id)), ...aiThreadsState.threads].slice(0, 40);
+              aiThreadsState.threads = merged;
+              aiThreadsState.activeId = merged[0].id;
+              aiChatHistory = merged[0].messages || [];
+              saveAiChatHistory();
+              renderSavedAiHistory();
+              renderAiThreadsDrawer();
+            }
+            if (Array.isArray(data.recorderTranscripts)) {
+              localStorage.setItem('jarvis_rec_transcripts_v1', JSON.stringify(data.recorderTranscripts.slice(0, 30)));
+            }
+            toast('Riwayat JSON berhasil diimpor!');
+          } catch {
+            toast('File JSON tidak valid.');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+      document.getElementById('aiClearChatBtn')?.addEventListener('click', () => {
+        if (!confirm('Hapus semua riwayat percakapan Mesin AI?')) return;
+        aiChatHistory = [];
+        saveAiChatHistory();
+        renderSavedAiHistory();
+        toast('Riwayat percakapan AI dibersihkan');
+      });
+
+      const syncAiPrefsUi = () => {
+        const tm = document.getElementById('aiTaskModeSelect'); if (tm) tm.value = aiModelPrefs.taskMode || 'chat';
+        const mg = document.getElementById('aiModelGemini'); if (mg) mg.value = aiModelPrefs.gemini || 'gemini-3.5-flash-lite';
+        const mo = document.getElementById('aiModelOpenRouter'); if (mo) mo.value = aiModelPrefs.openrouter || 'openrouter/free';
+        const mq = document.getElementById('aiModelGroq'); if (mq) mq.value = aiModelPrefs.groq || 'openai/gpt-oss-120b';
+        const mc = document.getElementById('aiModelCloudflare'); if (mc) mc.value = aiModelPrefs.cloudflare || '@cf/zai-org/glm-4.7-flash';
+        const mh = document.getElementById('aiModelCohere'); if (mh) mh.value = aiModelPrefs.cohere || 'command-a-03-2025';
+        const ch = document.getElementById('aiCtxHistory'); if (ch) ch.checked = !!aiCtxPrefs.history;
+        const ca = document.getElementById('aiCtxApps'); if (ca) ca.checked = !!aiCtxPrefs.apps;
+        const cw = document.getElementById('aiCtxWeb'); if (cw) cw.checked = !!aiCtxPrefs.web;
+        const cs = document.getElementById('aiCtxAutoSpeak'); if (cs) cs.checked = !!aiCtxPrefs.autoSpeak;
+      };
+      syncAiPrefsUi();
+      const saveModelPrefs = () => {
+        try { localStorage.setItem(AI_MODEL_PREFS_STORE, JSON.stringify(aiModelPrefs)); } catch {}
+      };
+      const saveCtxPrefs = () => {
+        try { localStorage.setItem(AI_CTX_PREFS_STORE, JSON.stringify(aiCtxPrefs)); } catch {}
+      };
+      document.getElementById('aiTaskModeSelect')?.addEventListener('change', (e) => { aiModelPrefs.taskMode = e.target.value; saveModelPrefs(); toast('Mode tugas AI diperbarui'); });
+      document.getElementById('aiModelGemini')?.addEventListener('change', (e) => { aiModelPrefs.gemini = e.target.value; saveModelPrefs(); });
+      document.getElementById('aiModelOpenRouter')?.addEventListener('change', (e) => { aiModelPrefs.openrouter = e.target.value; saveModelPrefs(); });
+      document.getElementById('aiModelGroq')?.addEventListener('change', (e) => { aiModelPrefs.groq = e.target.value; saveModelPrefs(); });
+      document.getElementById('aiModelCloudflare')?.addEventListener('change', (e) => { aiModelPrefs.cloudflare = e.target.value; saveModelPrefs(); });
+      document.getElementById('aiModelCohere')?.addEventListener('change', (e) => { aiModelPrefs.cohere = e.target.value; saveModelPrefs(); });
+      document.getElementById('aiCtxHistory')?.addEventListener('change', (e) => { aiCtxPrefs.history = !!e.target.checked; saveCtxPrefs(); });
+      document.getElementById('aiCtxApps')?.addEventListener('change', (e) => { aiCtxPrefs.apps = !!e.target.checked; saveCtxPrefs(); });
+      document.getElementById('aiCtxWeb')?.addEventListener('change', (e) => { aiCtxPrefs.web = !!e.target.checked; saveCtxPrefs(); });
+      document.getElementById('aiCtxAutoSpeak')?.addEventListener('change', (e) => { aiCtxPrefs.autoSpeak = !!e.target.checked; saveCtxPrefs(); });
+
       document.getElementById('clearLocalPrivacyBtn')?.addEventListener('click', () => {
         try {
           localStorage.removeItem('jarvis_ai_logged_v1');
