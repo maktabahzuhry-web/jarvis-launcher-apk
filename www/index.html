@@ -6606,6 +6606,18 @@ header, #mainTaskbar {
         } catch (e) {}
       }
       if (typeof closeCenterSettingsSilently === 'function') closeCenterSettingsSilently();
+      // Buka situs web eksternal (AI Center, HuggingFace, Canva, dll.) di Browser Mengambang native
+      // agar bebas error net::ERR_BLOCKED_BY_RESPONSE / X-Frame-Options & berbagi cookie login!
+      if (app && !app.builtin && typeof app.url === 'string' && /^https?:\/\//i.test(app.url.trim())) {
+        const cleanUrl = app.url.trim();
+        const isGasApp = cleanUrl.includes('script.google.com/macros/') || cleanUrl.includes('script.googleusercontent.com/');
+        const isLocalSelf = cleanUrl.includes(location.hostname || '__none__') && !!location.hostname && !location.hostname.includes('localhost');
+        if (!isGasApp && !isLocalSelf && window.AndroidLauncher && typeof window.AndroidLauncher.openOwnBrowser === 'function') {
+          window.AndroidLauncher.openOwnBrowser(cleanUrl);
+          if (typeof toast === 'function') toast(`Membuka ${app.name || 'Web'} di Browser Mengambang...`);
+          return;
+        }
+      }
       if (openWins.has(app.id)) {
         const m = winMeta.get(app.id);
         if (m) {
@@ -10724,7 +10736,20 @@ header, #mainTaskbar {
         return;
       }
       const app = AI_APPS[activeAiId];
-      if (app) window.open(app.url, '_blank', 'noopener,noreferrer');
+      if (app) {
+        let targetUrl = app.url;
+        try {
+          if (window.AndroidLauncher && typeof window.AndroidLauncher.getSavedAiUrl === 'function') {
+            const saved = window.AndroidLauncher.getSavedAiUrl(activeAiId);
+            if (saved && saved.startsWith('https://')) targetUrl = saved;
+          }
+        } catch {}
+        if (window.AndroidLauncher && typeof window.AndroidLauncher.openOwnBrowser === 'function') {
+          window.AndroidLauncher.openOwnBrowser(targetUrl);
+        } else {
+          window.open(targetUrl, '_blank', 'noopener,noreferrer');
+        }
+      }
     });
     document.getElementById('aiAttachBtn')?.addEventListener('click', () => document.getElementById('aiFileInput')?.click());
     document.getElementById('aiFileInput')?.addEventListener('change', (e) => {
@@ -11728,6 +11753,20 @@ function renderHyperLeftList() {
         }
       } catch (e) {}
     };
+    // Arahkan SELURUH window.open('http(s)://...') ke Browser Mengambang native (bebas iframe block & berbagi cookie)
+    if (!window.__jarvisWinOpenPatched) {
+      window.__jarvisWinOpenPatched = true;
+      const _origOpen = window.open.bind(window);
+      window.open = function(url, target, features) {
+        const s = typeof url === 'string' ? url.trim() : '';
+        if (s && /^https?:\/\//i.test(s) && window.AndroidLauncher && typeof window.AndroidLauncher.openOwnBrowser === 'function') {
+          window.AndroidLauncher.openOwnBrowser(s);
+          return null;
+        }
+        return _origOpen(url, target, features);
+      };
+    }
+
     window.openPkFloatingBrowser = function(url) {
       const target = String(url || 'https://www.google.com').trim();
       if (window.AndroidLauncher && typeof window.AndroidLauncher.openOwnBrowser === 'function') {
