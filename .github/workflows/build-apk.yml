@@ -24,6 +24,17 @@ jobs:
           distribution: 'temurin'
           java-version: 17
 
+      - name: Cache Gradle & npm
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.npm
+          key: gradle-npm-${{ runner.os }}-${{ hashFiles('package.json', 'patch_manifest.py', '.github/workflows/build-apk.yml') }}
+          restore-keys: |
+            gradle-npm-${{ runner.os }}-
+
       - name: Accept preinstalled Android SDK licenses
         run: |
           SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
@@ -45,7 +56,7 @@ jobs:
           fi
 
       - name: Install dependencies
-        run: npm install
+        run: npm install --prefer-offline --no-audit --no-fund
 
       - name: Add Android platform and sync web assets
         run: |
@@ -65,11 +76,14 @@ jobs:
       - name: Patch AndroidManifest.xml & Gradle
         run: python3 patch_manifest.py
 
-      - name: Switch Maven Central to Google mirror (avoid 429)
+      - name: Switch ALL Maven Central refs to Google mirror (avoid 429)
         run: |
-          if [ -f "android/build.gradle" ]; then
-            sed -i 's|mavenCentral()|maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }|g' android/build.gradle
-          fi
+          MIRROR='maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }'
+          find android node_modules/@capacitor -name "*.gradle" -type f 2>/dev/null | while read -r f; do
+            sed -i "s|mavenCentral()|$MIRROR|g" "$f"
+          done
+          mkdir -p ~/.gradle/init.d
+          python3 -c "import pathlib; pathlib.Path.home().joinpath('.gradle/init.d/01-maven-mirror.gradle').write_text('''allprojects {\n  buildscript { repositories { all { repo -> if (repo instanceof MavenArtifactRepository && repo.url.toString().startsWith('https://repo.maven.apache.org/maven2')) { repo.setUrl('https://maven-central.storage-download.googleapis.com/maven2/') } } } }\n  repositories { all { repo -> if (repo instanceof MavenArtifactRepository && repo.url.toString().startsWith('https://repo.maven.apache.org/maven2')) { repo.setUrl('https://maven-central.storage-download.googleapis.com/maven2/') } } }\n}\n''')"
 
       - name: Build Debug APK with Gradle
         working-directory: android
@@ -79,7 +93,7 @@ jobs:
           PK_KEY_PASSWORD: ${{ secrets.PK_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug --no-daemon || (echo "Retry Gradle after 20s..." && sleep 20 && ./gradlew assembleDebug --no-daemon)
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
