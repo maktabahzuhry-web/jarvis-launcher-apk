@@ -188,7 +188,7 @@ public class FloatingBrowserOverlay {
         dragHandle.setGravity(Gravity.CENTER);
         dragHandle.setBackground(roundedRect(Color.parseColor("#0c243d"), Color.parseColor("#1f5378"), 1, 7));
         dragHandle.setPadding(dp(7), dp(2), dp(7), dp(2));
-        LinearLayout.LayoutParams dhLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(26));
+        LinearLayout.LayoutParams dhLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(28));
         dhLp.rightMargin = dp(4);
         topHeader.addView(dragHandle, dhLp);
 
@@ -209,16 +209,16 @@ public class FloatingBrowserOverlay {
         TextView btnMax = hudMiniBtn("□", colorCyan, Color.parseColor("#0b2540"));
         TextView btnClose = hudMiniBtn("×", colorDanger, Color.parseColor("#2d111a"));
 
-        LinearLayout.LayoutParams chipLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(22));
-        chipLp.leftMargin = dp(2);
+        LinearLayout.LayoutParams chipLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(28));
+        chipLp.leftMargin = dp(4);
         topHeader.addView(topBack, chipLp);
         topHeader.addView(topReload, chipLp);
         topHeader.addView(snapMenuBtn, chipLp);
         topHeader.addView(topDesktop, chipLp);
         topHeader.addView(topSafe, chipLp);
 
-        LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(dp(24), dp(22));
-        cLp.leftMargin = dp(2);
+        LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(dp(30), dp(28));
+        cLp.leftMargin = dp(4);
         topHeader.addView(btnMin, cLp);
         topHeader.addView(btnMax, cLp);
         topHeader.addView(btnClose, cLp);
@@ -933,11 +933,13 @@ public class FloatingBrowserOverlay {
         TextView tv = new TextView(context);
         tv.setText(label);
         tv.setTextColor(fg);
-        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9f);
+        boolean isSymbol = label.length() <= 1;
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, isSymbol ? 12.5f : 10.5f);
         tv.setTypeface(Typeface.DEFAULT_BOLD);
         tv.setGravity(Gravity.CENTER);
-        tv.setPadding(dp(5), dp(1), dp(5), dp(1));
-        tv.setBackground(roundedRect(bg, Color.parseColor("#244b6d"), 1, 6));
+        tv.setMinWidth(dp(30));
+        tv.setPadding(dp(isSymbol ? 6 : 8), dp(2), dp(isSymbol ? 6 : 8), dp(2));
+        tv.setBackground(roundedRect(bg, Color.parseColor("#244b6d"), 1, 7));
         return tv;
     }
 
