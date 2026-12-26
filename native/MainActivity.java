@@ -43,6 +43,13 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.os.StatFs;
 import android.provider.Settings;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import java.util.ArrayList;
+import java.util.Locale;
 import android.util.Base64;
 import android.util.DisplayMetrics;
 import android.view.View;
@@ -107,6 +114,10 @@ public class MainActivity extends BridgeActivity {
     private final android.os.Handler aiSyncHandler = new android.os.Handler(android.os.Looper.getMainLooper());
     private final Runnable aiSyncRunnable = this::pushAiLoginStatusNow;
     private int embeddedLastX = -1, embeddedLastY = -1, embeddedLastW = -1, embeddedLastH = -1;
+    private SpeechRecognizer jarvisSpeechRec;
+    private TextToSpeech jarvisTts;
+    private boolean jarvisTtsReady = false;
+    private boolean isJarvisListening = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -646,6 +657,15 @@ public class MainActivity extends BridgeActivity {
                 embeddedAiWebView.destroy();
             } catch (Exception ignored) {}
             embeddedAiWebView = null;
+        }
+        if (jarvisSpeechRec != null) {
+            try { jarvisSpeechRec.destroy(); } catch (Exception ignored) {}
+            jarvisSpeechRec = null;
+        }
+        if (jarvisTts != null) {
+            try { jarvisTts.stop(); jarvisTts.shutdown(); } catch (Exception ignored) {}
+            jarvisTts = null;
+            jarvisTtsReady = false;
         }
         aiSyncHandler.removeCallbacksAndMessages(null);
         super.onDestroy();
@@ -1255,6 +1275,287 @@ public class MainActivity extends BridgeActivity {
                 else if (k.contains("keamanan")) action = Settings.ACTION_SECURITY_SETTINGS;
                 try { startActivity(new Intent(action)); }
                 catch (Exception e) { try { startActivity(new Intent(Settings.ACTION_SETTINGS)); } catch (Exception ignored) {} }
+            });
+        }
+
+        private void evalVoiceJs(final String js) {
+            runOnUiThread(() -> {
+                try {
+                    if (bridge != null && bridge.getWebView() != null) {
+                        bridge.getWebView().evaluateJavascript(js, null);
+                    }
+                } catch (Exception ignored) {}
+            });
+        }
+
+        private void pushVoiceState(final String state, final String msg) {
+            String s = JSONObject.quote(state == null ? "idle" : state);
+            String m = JSONObject.quote(msg == null ? "" : msg);
+            evalVoiceJs("window.onJarvisVoiceState && window.onJarvisVoiceState(" + s + "," + m + ");");
+        }
+
+        private void ensureJarvisTts(final Runnable afterReady) {
+            if (jarvisTts != null && jarvisTtsReady) {
+                if (afterReady != null) afterReady.run();
+                return;
+            }
+            if (jarvisTts != null) return;
+            try {
+                jarvisTts = new TextToSpeech(MainActivity.this, status -> {
+                    jarvisTtsReady = (status == TextToSpeech.SUCCESS);
+                    if (jarvisTtsReady && jarvisTts != null) {
+                        try {
+                            int res = jarvisTts.setLanguage(new Locale("id", "ID"));
+                            if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
+                                jarvisTts.setLanguage(Locale.getDefault());
+                            }
+                            jarvisTts.setSpeechRate(1.02f);
+                            jarvisTts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                                @Override public void onStart(String utteranceId) {
+                                    pushVoiceState("speaking", "Menjawab...");
+                                }
+                                @Override public void onDone(String utteranceId) {
+                                    pushVoiceState("idle", "");
+                                }
+                                @Override public void onError(String utteranceId) {
+                                    pushVoiceState("idle", "");
+                                }
+                            });
+                        } catch (Exception ignored) {}
+                        if (afterReady != null) afterReady.run();
+                    }
+                });
+            } catch (Exception ignored) {
+                jarvisTtsReady = false;
+            }
+        }
+
+        @JavascriptInterface
+        public void triggerEmbeddedAiLiveVoice() {
+            runOnUiThread(() -> {
+                if (embeddedAiWebView == null || embeddedAiWebView.getVisibility() != View.VISIBLE) {
+                    evalVoiceJs("window.onJarvisLiveVoiceResult && window.onJarvisLiveVoiceResult(false, 'Tab Aplikasi AI belum aktif.');");
+                    return;
+                }
+                if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.RECORD_AUDIO)
+                        != PackageManager.PERMISSION_GRANTED) {
+                    ActivityCompat.requestPermissions(MainActivity.this,
+                            new String[]{Manifest.permission.RECORD_AUDIO}, REQ_PERMS);
+                    evalVoiceJs("window.onJarvisLiveVoiceResult && window.onJarvisLiveVoiceResult(false, 'Izinkan akses mikrofon terlebih dahulu.');");
+                    return;
+                }
+                final String js = "(function(){"
+                        + "function vis(el){if(!el)return false;var r=el.getBoundingClientRect();return r.width>12&&r.height>12&&getComputedStyle(el).visibility!=='hidden'&&getComputedStyle(el).display!=='none';}"
+                        + "function clickEl(el){try{el.focus();el.click();return true;}catch(e){return false;}}"
+                        + "var host=(location.hostname||'').toLowerCase();"
+                        + "var sels=[];"
+                        + "if(host.indexOf('chatgpt')>=0||host.indexOf('openai')>=0){"
+                        + "  sels=["
+                        + "    'button[data-testid="composer-speech-button"]',"
+                        + "    'button[aria-label*="Start voice" i]',"
+                        + "    'button[aria-label*="Mulai suara" i]',"
+                        + "    'button[aria-label*="Mode suara" i]',"
+                        + "    'button[aria-label*="voice" i]',"
+                        + "    'button[aria-label*="suara" i]',"
+                        + "    'button[aria-label*="conversation" i]',"
+                        + "    'button[aria-label*="percakapan" i]'"
+                        + "  ];"
+                        + "} else if(host.indexOf('gemini')>=0){"
+                        + "  sels=["
+                        + "    'button[aria-label*="Gemini Live" i]',"
+                        + "    'button[aria-label*="Live" i]',"
+                        + "    'button[aria-label*="Talk" i]',"
+                        + "    'button[aria-label*="Bicara" i]',"
+                        + "    'button[aria-label*="suara" i]',"
+                        + "    'button[aria-label*="mikrofon" i]',"
+                        + "    'button[aria-label*="microphone" i]',"
+                        + "    'button[data-mat-icon-name="graphic_eq"]',"
+                        + "    'button[data-mat-icon-name="mic"]'"
+                        + "  ];"
+                        + "} else {"
+                        + "  sels=["
+                        + "    'button[aria-label*="Live" i]',"
+                        + "    'button[aria-label*="voice" i]',"
+                        + "    'button[aria-label*="suara" i]',"
+                        + "    'button[aria-label*="bicara" i]',"
+                        + "    'button[aria-label*="audio" i]',"
+                        + "    'button[aria-label*="mic" i]'"
+                        + "  ];"
+                        + "}"
+                        + "for(var i=0;i<sels.length;i++){"
+                        + "  var list=document.querySelectorAll(sels[i]);"
+                        + "  for(var j=list.length-1;j>=0;j--){"
+                        + "    var b=list[j];"
+                        + "    if(vis(b)&&!b.disabled){"
+                        + "      var lbl=(b.getAttribute('aria-label')||b.getAttribute('title')||'').toLowerCase();"
+                        + "      if(lbl.indexOf('dictat')>=0||lbl.indexOf('dikte')>=0) continue;"
+                        + "      if(clickEl(b)) return 'OK:'+(b.getAttribute('aria-label')||sels[i]);"
+                        + "    }"
+                        + "  }"
+                        + "}"
+                        + "if(host.indexOf('chatgpt')>=0){"
+                        + "  var form=document.querySelector('form');"
+                        + "  if(form){"
+                        + "    var btns=form.querySelectorAll('button');"
+                        + "    for(var k=btns.length-1;k>=0;k--){"
+                        + "      var fb=btns[k];"
+                        + "      if(vis(fb)&&!fb.disabled&&fb.querySelector('svg')){if(clickEl(fb)) return 'OK:composer-btn';}"
+                        + "    }"
+                        + "  }"
+                        + "}"
+                        + "if(host.indexOf('gemini')>=0){"
+                        + "  var icons=document.querySelectorAll('mat-icon,span');"
+                        + "  for(var m=icons.length-1;m>=0;m--){"
+                        + "    var t=(icons[m].textContent||'').trim();"
+                        + "    if(t==='graphic_eq'||t==='mic'||t==='voice_chat'){"
+                        + "      var p=icons[m].closest('button');"
+                        + "      if(p&&vis(p)&&!p.disabled){if(clickEl(p)) return 'OK:'+t;}"
+                        + "    }"
+                        + "  }"
+                        + "}"
+                        + "return 'NOT_FOUND';"
+                        + "})();";
+                embeddedAiWebView.evaluateJavascript(js, value -> {
+                    String v = value == null ? "" : value.replace(""", "").trim();
+                    if (v.startsWith("OK:")) {
+                        evalVoiceJs("window.onJarvisLiveVoiceResult && window.onJarvisLiveVoiceResult(true, 'Live Audio diaktifkan');");
+                    } else {
+                        evalVoiceJs("window.onJarvisLiveVoiceResult && window.onJarvisLiveVoiceResult(false, 'Tombol Live Audio belum ditemukan di halaman ini.');");
+                    }
+                });
+            });
+        }
+
+        @JavascriptInterface
+        public void startJarvisVoice() {
+            runOnUiThread(() -> {
+                if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.RECORD_AUDIO)
+                        != PackageManager.PERMISSION_GRANTED) {
+                    ActivityCompat.requestPermissions(MainActivity.this,
+                            new String[]{Manifest.permission.RECORD_AUDIO}, REQ_PERMS);
+                    pushVoiceState("error", "Izinkan akses mikrofon terlebih dahulu, lalu tekan Talk To Jarvis lagi.");
+                    return;
+                }
+                if (!SpeechRecognizer.isRecognitionAvailable(MainActivity.this)) {
+                    pushVoiceState("error", "Layanan pengenalan suara Android tidak tersedia di perangkat ini.");
+                    return;
+                }
+                try {
+                    if (jarvisTts != null) jarvisTts.stop();
+                } catch (Exception ignored) {}
+                try {
+                    if (jarvisSpeechRec != null) {
+                        jarvisSpeechRec.cancel();
+                        jarvisSpeechRec.destroy();
+                        jarvisSpeechRec = null;
+                    }
+                } catch (Exception ignored) {}
+                try {
+                    jarvisSpeechRec = SpeechRecognizer.createSpeechRecognizer(MainActivity.this);
+                    jarvisSpeechRec.setRecognitionListener(new RecognitionListener() {
+                        @Override public void onReadyForSpeech(Bundle params) {
+                            isJarvisListening = true;
+                            pushVoiceState("listening", "Silakan bicara sekarang (Bahasa Indonesia)...");
+                        }
+                        @Override public void onBeginningOfSpeech() {}
+                        @Override public void onRmsChanged(float rmsdB) {}
+                        @Override public void onBufferReceived(byte[] buffer) {}
+                        @Override public void onEndOfSpeech() {
+                            isJarvisListening = false;
+                            pushVoiceState("processing", "Memproses suara...");
+                        }
+                        @Override public void onError(int error) {
+                            isJarvisListening = false;
+                            String msg;
+                            switch (error) {
+                                case SpeechRecognizer.ERROR_AUDIO: msg = "Masalah audio mikrofon."; break;
+                                case SpeechRecognizer.ERROR_NO_MATCH: msg = "Suara belum terdengar jelas, coba ulangi."; break;
+                                case SpeechRecognizer.ERROR_SPEECH_TIMEOUT: msg = "Tidak ada suara terdeteksi."; break;
+                                case SpeechRecognizer.ERROR_NETWORK:
+                                case SpeechRecognizer.ERROR_NETWORK_TIMEOUT: msg = "Koneksi internet dibutuhkan untuk pengenalan suara."; break;
+                                case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS: msg = "Izin mikrofon belum aktif."; break;
+                                default: msg = "Pengenalan suara terhenti (kode " + error + ")."; break;
+                            }
+                            pushVoiceState("error", msg);
+                        }
+                        @Override public void onResults(Bundle results) {
+                            isJarvisListening = false;
+                            ArrayList<String> matches = results == null ? null
+                                    : results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                            String best = (matches != null && !matches.isEmpty()) ? matches.get(0) : "";
+                            if (best != null && !best.trim().isEmpty()) {
+                                String q = JSONObject.quote(best.trim());
+                                evalVoiceJs("window.onJarvisVoiceResult && window.onJarvisVoiceResult(" + q + ");");
+                            } else {
+                                pushVoiceState("error", "Suara belum terdengar jelas.");
+                            }
+                        }
+                        @Override public void onPartialResults(Bundle partialResults) {
+                            ArrayList<String> matches = partialResults == null ? null
+                                    : partialResults.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                            if (matches != null && !matches.isEmpty()) {
+                                String p = JSONObject.quote(matches.get(0));
+                                evalVoiceJs("window.onJarvisVoicePartial && window.onJarvisVoicePartial(" + p + ");");
+                            }
+                        }
+                        @Override public void onEvent(int eventType, Bundle params) {}
+                    });
+
+                    Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                    intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                    intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "id-ID");
+                    intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "id-ID");
+                    intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+                    intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+                    intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Bicara dengan JARVIS...");
+                    jarvisSpeechRec.startListening(intent);
+                } catch (Exception e) {
+                    isJarvisListening = false;
+                    pushVoiceState("error", "Gagal memulai mikrofon: " + (e.getMessage() == null ? "error" : e.getMessage()));
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void stopJarvisVoice() {
+            runOnUiThread(() -> {
+                isJarvisListening = false;
+                try {
+                    if (jarvisSpeechRec != null) {
+                        jarvisSpeechRec.stopListening();
+                        jarvisSpeechRec.cancel();
+                    }
+                } catch (Exception ignored) {}
+                try {
+                    if (jarvisTts != null) jarvisTts.stop();
+                } catch (Exception ignored) {}
+                pushVoiceState("idle", "");
+            });
+        }
+
+        @JavascriptInterface
+        public void speakJarvis(final String text) {
+            final String clean = text == null ? "" : text.trim();
+            if (clean.isEmpty()) return;
+            runOnUiThread(() -> {
+                final String spoken = clean.length() > 600 ? clean.substring(0, 600) : clean;
+                ensureJarvisTts(() -> {
+                    try {
+                        if (jarvisTts != null && jarvisTtsReady) {
+                            Bundle params = new Bundle();
+                            jarvisTts.speak(spoken, TextToSpeech.QUEUE_FLUSH, params, "jarvis_tts_" + System.currentTimeMillis());
+                        }
+                    } catch (Exception ignored) {}
+                });
+            });
+        }
+
+        @JavascriptInterface
+        public void stopJarvisSpeak() {
+            runOnUiThread(() -> {
+                try {
+                    if (jarvisTts != null) jarvisTts.stop();
+                } catch (Exception ignored) {}
             });
         }
 
