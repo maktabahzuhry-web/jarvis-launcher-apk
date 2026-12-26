@@ -34,6 +34,7 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
+import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
 import org.json.JSONObject;
@@ -156,12 +157,12 @@ public class FloatingBrowserOverlay {
         int winId = nextWinId++;
         int parentW = rootContainer.getWidth() > 0 ? rootContainer.getWidth() : context.getResources().getDisplayMetrics().widthPixels;
         int parentH = rootContainer.getHeight() > 0 ? rootContainer.getHeight() : context.getResources().getDisplayMetrics().heightPixels;
-        boolean isNarrow = parentW < dp(640);
-        int initW = isNarrow ? Math.max(dp(290), (int) (parentW * 0.92f)) : Math.min(dp(560), (int) (parentW * 0.56f));
-        int initH = isNarrow ? Math.max(dp(340), (int) (parentH * 0.62f)) : Math.max(dp(340), (int) (parentH * 0.68f));
-        int offset = (windows.size() % 4) * dp(22);
-        int initX = Math.max(dp(8), Math.min(parentW - initW - dp(8), (parentW - initW) / 2 + offset - dp(20)));
-        int initY = Math.max(dp(18), Math.min(parentH - initH - dp(24), dp(36) + offset));
+        int[] rectM = calcThemeSnapRect(parentW, parentH, "center");
+        int offset = (windows.size() % 3) * dp(12);
+        int initX = rectM[0] + offset;
+        int initY = rectM[1] + offset;
+        int initW = rectM[2];
+        int initH = rectM[3];
 
         FrameLayout container = new FrameLayout(context);
         container.setBackground(roundedRect(colorVoid, colorCyan, 2, 14));
@@ -199,11 +200,25 @@ public class FloatingBrowserOverlay {
         tabScroll.addView(tabRow);
         topHeader.addView(tabScroll, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
+        TextView topBack = hudChipBtn("‹", colorText, Color.parseColor("#0a1c33"));
+        TextView topReload = hudChipBtn("↻", colorText, Color.parseColor("#0a1c33"));
+        TextView snapMenuBtn = hudChipBtn("⊞", colorCyan, Color.parseColor("#0c2b48"));
+        TextView topDesktop = hudChipBtn("HP", colorCyan, Color.parseColor("#0a243b"));
+        TextView topSafe = hudChipBtn("Login", colorEmerald, Color.parseColor("#072a23"));
         TextView btnMin = hudMiniBtn("–", Color.parseColor("#fcd34d"), Color.parseColor("#1e293b"));
         TextView btnMax = hudMiniBtn("□", colorCyan, Color.parseColor("#0b2540"));
         TextView btnClose = hudMiniBtn("×", colorDanger, Color.parseColor("#2d111a"));
-        LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(dp(28), dp(26));
-        cLp.leftMargin = dp(3);
+
+        LinearLayout.LayoutParams chipLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(22));
+        chipLp.leftMargin = dp(2);
+        topHeader.addView(topBack, chipLp);
+        topHeader.addView(topReload, chipLp);
+        topHeader.addView(snapMenuBtn, chipLp);
+        topHeader.addView(topDesktop, chipLp);
+        topHeader.addView(topSafe, chipLp);
+
+        LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(dp(24), dp(22));
+        cLp.leftMargin = dp(2);
         topHeader.addView(btnMin, cLp);
         topHeader.addView(btnMax, cLp);
         topHeader.addView(btnClose, cLp);
@@ -250,6 +265,7 @@ public class FloatingBrowserOverlay {
         contentHost.setBackgroundColor(Color.WHITE);
 
         shell.addView(topHeader, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        toolbar.setVisibility(View.GONE);
         shell.addView(toolbar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         shell.addView(contentHost, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         container.addView(shell, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -267,7 +283,7 @@ public class FloatingBrowserOverlay {
         winLp.topMargin = initY;
         rootContainer.addView(container, winLp);
 
-        BrowserWin win = new BrowserWin(winId, container, tabRow, urlInput, contentHost, btnDesktop, btnMax);
+        BrowserWin win = new BrowserWin(winId, container, tabRow, urlInput, contentHost, topDesktop, btnMax);
         windows.add(win);
 
         attachDragListener(dragHandle, win);
@@ -307,6 +323,47 @@ public class FloatingBrowserOverlay {
             if (onSafeLogin != null) onSafeLogin.onSafeLogin(cur);
         });
         btnTile.setOnClickListener(v -> tileVisible2x2());
+        topBack.setOnClickListener(v -> { BrowserTab t = win.activeTab(); if (t != null && t.webView.canGoBack()) t.webView.goBack(); });
+        topReload.setOnClickListener(v -> { BrowserTab t = win.activeTab(); if (t != null) t.webView.reload(); });
+        snapMenuBtn.setOnClickListener(v -> {
+            PopupMenu pm = new PopupMenu(context, snapMenuBtn);
+            pm.getMenu().add(0, 1, 0, "Kiri (L)");
+            pm.getMenu().add(0, 2, 1, "Tengah (M)");
+            pm.getMenu().add(0, 3, 2, "Kanan (R)");
+            pm.getMenu().add(0, 4, 3, "Atas Kiri (L↑)");
+            pm.getMenu().add(0, 5, 4, "Bawah Kiri (L↓)");
+            pm.getMenu().add(0, 6, 5, "Atas Kanan (R↑)");
+            pm.getMenu().add(0, 7, 6, "Bawah Kanan (R↓)");
+            pm.getMenu().add(0, 8, 7, "Layar Penuh (□)");
+            pm.getMenu().add(0, 9, 8, "Susun 2×2");
+            pm.setOnMenuItemClickListener(item -> {
+                switch (item.getItemId()) {
+                    case 1: applyThemeSnap(win, "left"); return true;
+                    case 2: applyThemeSnap(win, "center"); return true;
+                    case 3: applyThemeSnap(win, "right"); return true;
+                    case 4: applyThemeSnap(win, "left-top"); return true;
+                    case 5: applyThemeSnap(win, "left-bottom"); return true;
+                    case 6: applyThemeSnap(win, "right-top"); return true;
+                    case 7: applyThemeSnap(win, "right-bottom"); return true;
+                    case 8: toggleMaximize(win); return true;
+                    case 9: tileVisible2x2(); return true;
+                    default: return false;
+                }
+            });
+            pm.show();
+        });
+        topDesktop.setOnClickListener(v -> {
+            win.isDesktopMode = !win.isDesktopMode;
+            topDesktop.setText(win.isDesktopMode ? "PC" : "HP");
+            btnDesktop.setText(win.isDesktopMode ? "PC" : "HP");
+            for (BrowserTab t : win.tabs) applyDesktopMode(t.webView, win.isDesktopMode);
+            if (win.activeTab() != null) win.activeTab().webView.reload();
+        });
+        topSafe.setOnClickListener(v -> {
+            String cur = (win.activeTab() != null && win.activeTab().webView.getUrl() != null)
+                    ? win.activeTab().webView.getUrl() : resolved;
+            if (onSafeLogin != null) onSafeLogin.onSafeLogin(cur);
+        });
         btnNewWin.setOnClickListener(v -> openWindow("https://www.google.com"));
 
         addTab(win, resolved);
@@ -540,9 +597,13 @@ public class FloatingBrowserOverlay {
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) win.container.getLayoutParams();
         if (!win.isMaximized) {
             win.prevX = lp.leftMargin; win.prevY = lp.topMargin; win.prevW = lp.width; win.prevH = lp.height;
-            lp.leftMargin = dp(4); lp.topMargin = dp(4);
-            lp.width = Math.max(dp(260), rootContainer.getWidth() - dp(8));
-            lp.height = Math.max(dp(260), rootContainer.getHeight() - dp(8));
+            int pw = rootContainer.getWidth() > 0 ? rootContainer.getWidth() : context.getResources().getDisplayMetrics().widthPixels;
+            int ph = rootContainer.getHeight() > 0 ? rootContainer.getHeight() : context.getResources().getDisplayMetrics().heightPixels;
+            int topY = Math.max(dp(44), Math.round(ph * 0.072f));
+            int botPad = Math.max(dp(42), Math.round(ph * 0.070f));
+            lp.leftMargin = dp(6); lp.topMargin = topY;
+            lp.width = Math.max(dp(260), pw - dp(12));
+            lp.height = Math.max(dp(220), ph - topY - botPad);
             win.isMaximized = true; win.maxBtn.setText("❐");
         } else {
             lp.leftMargin = win.prevX; lp.topMargin = win.prevY; lp.width = win.prevW; lp.height = win.prevH;
@@ -814,6 +875,70 @@ public class FloatingBrowserOverlay {
         ClipboardManager cm = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
         if (cm != null) cm.setPrimaryClip(ClipData.newPlainText(label, text));
         Toast.makeText(context, label + " disalin", Toast.LENGTH_SHORT).show();
+    }
+
+    private int[] calcThemeSnapRect(int parentW, int parentH, String zone) {
+        int pad = dp(8);
+        int gap = dp(8);
+        boolean isNarrow = parentW < dp(640);
+        int topY = Math.max(dp(44), Math.round(parentH * 0.072f));
+        int botPad = Math.max(dp(42), Math.round(parentH * 0.070f));
+        int usableH = Math.max(dp(220), parentH - topY - botPad);
+        if (isNarrow) {
+            return new int[] { pad, topY, Math.max(dp(240), parentW - pad * 2), usableH };
+        }
+        int sideW = Math.max(dp(210), Math.round(parentW * 0.242f));
+        int centerX = pad + sideW + gap;
+        int centerW = Math.max(dp(300), parentW - (pad + sideW + gap) * 2);
+        int rightX = parentW - pad - sideW;
+        if ("left".equals(zone)) {
+            return new int[] { pad, topY, sideW, usableH };
+        }
+        int halfH = Math.max(dp(140), (usableH - gap) / 2);
+        int botY = topY + halfH + gap;
+        if ("left-top".equals(zone)) {
+            return new int[] { pad, topY, sideW, halfH };
+        }
+        if ("left-bottom".equals(zone)) {
+            return new int[] { pad, botY, sideW, usableH - halfH - gap };
+        }
+        if ("right-top".equals(zone)) {
+            return new int[] { rightX, topY, sideW, halfH };
+        }
+        if ("right-bottom".equals(zone)) {
+            return new int[] { rightX, botY, sideW, usableH - halfH - gap };
+        }
+        if ("right".equals(zone)) {
+            return new int[] { rightX, topY, sideW, usableH };
+        }
+        return new int[] { centerX, topY, centerW, usableH };
+    }
+
+    private void applyThemeSnap(BrowserWin win, String zone) {
+        int pw = rootContainer.getWidth() > 0 ? rootContainer.getWidth() : context.getResources().getDisplayMetrics().widthPixels;
+        int ph = rootContainer.getHeight() > 0 ? rootContainer.getHeight() : context.getResources().getDisplayMetrics().heightPixels;
+        int[] r = calcThemeSnapRect(pw, ph, zone);
+        win.isMaximized = false;
+        win.maxBtn.setText("□");
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) win.container.getLayoutParams();
+        lp.leftMargin = r[0];
+        lp.topMargin = r[1];
+        lp.width = r[2];
+        lp.height = r[3];
+        win.container.setLayoutParams(lp);
+        bringToFront(win);
+    }
+
+    private TextView hudChipBtn(String label, int fg, int bg) {
+        TextView tv = new TextView(context);
+        tv.setText(label);
+        tv.setTextColor(fg);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9f);
+        tv.setTypeface(Typeface.DEFAULT_BOLD);
+        tv.setGravity(Gravity.CENTER);
+        tv.setPadding(dp(5), dp(1), dp(5), dp(1));
+        tv.setBackground(roundedRect(bg, Color.parseColor("#244b6d"), 1, 6));
+        return tv;
     }
 
     private TextView hudMiniBtn(String label, int fg, int bg) {
