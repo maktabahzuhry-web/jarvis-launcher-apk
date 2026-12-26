@@ -10621,67 +10621,101 @@ header, #mainTaskbar {
           finalReply = stripAiMarkdown(await res.text() || 'Tidak ada balasan.');
           if (pending) pending.innerHTML = `<span class="font-hud text-[7.5px] block mb-0.5" style="color:${th.accent}">POLLINATIONS AI</span><div class="whitespace-pre-wrap">${esc(finalReply)}</div>`;
         } else if (useMode === 'engine' && aiKeys.brankasUrl) {
-          const workerUrl = aiKeys.brankasUrl.replace(/\/$/, '');
+          const baseWorker = aiKeys.brankasUrl.replace(/\/+$/, '');
           const engineLabel = (AI_ENGINES[activeAiId] && AI_ENGINES[activeAiId].label) || activeAiId;
-          const payloadObj = {
-            prompt: promptText,
-            message: promptText,
-            query: promptText,
-            engine: activeAiId,
-            provider: activeAiId,
-            source: 'jarvis-launcher',
-            messages: [{ role: 'user', content: promptText }]
-          };
-          const payloadStr = JSON.stringify(payloadObj);
-          let ok = false;
-          let statusCode = 0;
-          let bodyText = '';
-          if (window.AndroidLauncher && typeof window.AndroidLauncher.nativePostJson === 'function') {
-            window.__jarvisHttpCbs = window.__jarvisHttpCbs || {};
-            if (!window.__onJarvisNativeHttp) {
-              window.__onJarvisNativeHttp = function(id, result) {
-                const cb = window.__jarvisHttpCbs[id];
-                if (cb) { delete window.__jarvisHttpCbs[id]; cb(result); }
+          const postToBrankas = async (routePath, payloadObj) => {
+            const fullUrl = baseWorker + routePath;
+            const payloadStr = JSON.stringify(payloadObj);
+            if (window.AndroidLauncher && typeof window.AndroidLauncher.nativePostJson === 'function') {
+              window.__jarvisHttpCbs = window.__jarvisHttpCbs || {};
+              if (!window.__onJarvisNativeHttp) {
+                window.__onJarvisNativeHttp = function(id, result) {
+                  const cb = window.__jarvisHttpCbs[id];
+                  if (cb) { delete window.__jarvisHttpCbs[id]; cb(result); }
+                };
+              }
+              const reqId = 'h_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+              const natRes = await new Promise((resolve) => {
+                const timer = setTimeout(() => {
+                  delete window.__jarvisHttpCbs[reqId];
+                  resolve({ ok: false, status: 0, error: 'Timeout 45s' });
+                }, 46000);
+                window.__jarvisHttpCbs[reqId] = (r) => { clearTimeout(timer); resolve(r || {}); };
+                window.AndroidLauncher.nativePostJson(reqId, fullUrl, payloadStr);
+              });
+              return {
+                ok: !!natRes.ok,
+                status: Number(natRes.status || 0),
+                text: String(natRes.body || natRes.error || '')
               };
             }
-            const reqId = 'h_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
-            const natRes = await new Promise((resolve) => {
-              const timer = setTimeout(() => {
-                delete window.__jarvisHttpCbs[reqId];
-                resolve({ ok: false, status: 0, error: 'Timeout 45s' });
-              }, 46000);
-              window.__jarvisHttpCbs[reqId] = (r) => { clearTimeout(timer); resolve(r || {}); };
-              window.AndroidLauncher.nativePostJson(reqId, workerUrl, payloadStr);
-            });
-            ok = !!natRes.ok;
-            statusCode = Number(natRes.status || 0);
-            bodyText = String(natRes.body || natRes.error || '');
-          } else {
-            const res = await fetch(workerUrl, {
+            const res = await fetch(fullUrl, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: payloadStr
             });
-            ok = res.ok;
-            statusCode = res.status;
-            bodyText = await res.text();
+            return { ok: res.ok, status: res.status, text: await res.text() };
+          };
+
+          const textExtras = atts.filter(a => a.textContent).map(a => `\n\n[Isi ${a.name}]:\n${a.textContent.slice(0, 6000)}`).join('');
+          const fullPrompt = promptText + textExtras;
+          let route = '/ai/gemini';
+          let payload = {};
+          let usedLabel = engineLabel.toUpperCase();
+
+          if (activeAiId === 'gemini_api') {
+            const parts = [{ text: fullPrompt }];
+            atts.filter(a => a.isImage && a.dataUrl).forEach(a => {
+              const b64 = a.dataUrl.split(',')[1];
+              if (b64) parts.push({ inlineData: { mimeType: a.mime || 'image/png', data: b64 } });
+            });
+            route = '/ai/gemini';
+            payload = { model: 'gemini-2.5-flash', payload: { contents: [{ parts }] } };
+          } else if (activeAiId === 'groq') {
+            route = '/ai/groq';
+            payload = { model: 'llama-3.3-70b-versatile', messages: [{ role: 'user', content: fullPrompt }] };
+          } else if (activeAiId === 'openrouter') {
+            route = '/ai/openrouter';
+            const mdl = OPENROUTER_FREE_MODELS[Math.floor(Math.random() * OPENROUTER_FREE_MODELS.length)] || 'meta-llama/llama-3.3-70b-instruct:free';
+            payload = { model: mdl, messages: [{ role: 'user', content: fullPrompt }] };
+            usedLabel = 'OPENROUTER • ' + (mdl.split('/')[1] || 'FREE').toUpperCase();
+          } else if (activeAiId === 'cloudflare') {
+            route = '/ai/cf';
+            payload = { model: '@cf/meta/llama-3.1-8b-instruct', payload: { messages: [{ role: 'user', content: fullPrompt }] } };
+          } else if (activeAiId === 'cohere') {
+            route = '/ai/cohere';
+            payload = { model: 'command-a-03-2025', messages: [{ role: 'user', content: fullPrompt }] };
+          } else {
+            route = `/ai/${activeAiId}`;
+            payload = { messages: [{ role: 'user', content: fullPrompt }] };
           }
-          if (!ok) {
-            throw new Error(`Brankas-MZ ${engineLabel} HTTP ${statusCode}: ${bodyText.slice(0, 220) || 'Gagal terhubung'}`);
+
+          let resp = await postToBrankas(route, payload);
+          // Fallback otomatis model OpenRouter jika model acak sedang sibuk
+          if (activeAiId === 'openrouter' && !resp.ok) {
+            for (const alt of OPENROUTER_FREE_MODELS) {
+              if (alt === payload.model) continue;
+              const tryResp = await postToBrankas('/ai/openrouter', { model: alt, messages: [{ role: 'user', content: fullPrompt }] });
+              if (tryResp.ok) { resp = tryResp; usedLabel = 'OPENROUTER • ' + (alt.split('/')[1] || 'FREE').toUpperCase(); break; }
+            }
           }
-          let raw = bodyText;
-          try { raw = JSON.parse(bodyText); } catch {}
+
+          if (!resp.ok) {
+            throw new Error(`${usedLabel} HTTP ${resp.status}: ${resp.text.slice(0, 220) || 'Gagal terhubung'}`);
+          }
+          let raw = resp.text;
+          try { raw = JSON.parse(resp.text); } catch {}
           const txt = typeof raw === 'string'
             ? raw
-            : (raw.reply || raw.text || raw.output || raw.response || raw.answer
-              || raw.result?.response
+            : (raw.candidates?.[0]?.content?.parts?.[0]?.text
               || raw.choices?.[0]?.message?.content
-              || raw.candidates?.[0]?.content?.parts?.[0]?.text
               || raw.message?.content?.[0]?.text
+              || raw.result?.response
+              || raw.reply || raw.text || raw.output || raw.response || raw.answer
               || raw.error?.message || raw.error
               || JSON.stringify(raw).slice(0, 600));
           finalReply = stripAiMarkdown(txt || 'Respons kosong dari Brankas-MZ.');
-          if (pending) pending.innerHTML = `<span class="font-hud text-[7.5px] block mb-0.5" style="color:${th.accent}">BRANKAS-MZ • ${esc(engineLabel.toUpperCase())}</span><div class="whitespace-pre-wrap">${esc(finalReply)}</div>`;
+          if (pending) pending.innerHTML = `<span class="font-hud text-[7.5px] block mb-0.5" style="color:${th.accent}">BRANKAS-MZ • ${esc(usedLabel)}</span><div class="whitespace-pre-wrap">${esc(finalReply)}</div>`;
         } else {
           finalReply = 'Tambahkan API Key pribadi di tombol ⚙ API atau pilih Pollinations AI (Gratis).';
           if (pending) pending.innerHTML = `<span class="font-hud text-[7.5px] block mb-0.5 text-amber-300">INFO</span>${esc(finalReply)}`;
