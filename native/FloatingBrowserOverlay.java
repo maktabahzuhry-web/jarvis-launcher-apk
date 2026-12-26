@@ -811,7 +811,11 @@ public class FloatingBrowserOverlay {
                 || u.contains("web.telegram.org")
                 || u.contains("tiktok.com")
                 || u.contains("threads.com")
-                || u.contains("threads.net");
+                || u.contains("threads.net")
+                || u.contains("meet.google.com")
+                || u.contains("docs.google.com")
+                || u.contains("sheets.google.com")
+                || u.contains("slides.google.com");
     }
 
     private void applyDesktopMode(WebView wv, boolean desktop) {
