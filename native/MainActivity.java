@@ -1427,6 +1427,47 @@ public class MainActivity extends BridgeActivity {
         }
 
         @JavascriptInterface
+        public void stopEmbeddedAiLiveVoice() {
+            runOnUiThread(() -> {
+                if (embeddedAiWebView == null || embeddedAiWebView.getVisibility() != View.VISIBLE) return;
+                final String js = "(function(){"
+                        + "function vis(el){if(!el)return false;var r=el.getBoundingClientRect();return r.width>12&&r.height>12&&getComputedStyle(el).visibility!=='hidden'&&getComputedStyle(el).display!=='none';}"
+                        + "var sels=["
+                        + "  'button[aria-label*=\"End voice\" i]',"
+                        + "  'button[aria-label*=\"Stop voice\" i]',"
+                        + "  'button[aria-label*=\"Akhiri suara\" i]',"
+                        + "  'button[aria-label*=\"Hentikan\" i]',"
+                        + "  'button[aria-label*=\"Close\" i]',"
+                        + "  'button[aria-label*=\"Tutup\" i]',"
+                        + "  'button[aria-label*=\"Exit\" i]',"
+                        + "  'button[aria-label*=\"End\" i]'"
+                        + "];"
+                        + "for(var i=0;i<sels.length;i++){"
+                        + "  var list=document.querySelectorAll(sels[i]);"
+                        + "  for(var j=list.length-1;j>=0;j--){"
+                        + "    var b=list[j];"
+                        + "    var r=b.getBoundingClientRect();"
+                        + "    if(vis(b)&&!b.disabled&&r.top>window.innerHeight*0.45){try{b.click();return 'STOPPED';}catch(e){}}"
+                        + "  }"
+                        + "}"
+                        + "var form=document.querySelector('form');"
+                        + "if(form){"
+                        + "  var btns=form.querySelectorAll('button');"
+                        + "  if(btns.length>0){"
+                        + "    var last=btns[btns.length-1];"
+                        + "    var lbl=(last.getAttribute('aria-label')||'').toLowerCase();"
+                        + "    if(vis(last)&&!last.disabled&&(lbl.indexOf('end')>=0||lbl.indexOf('stop')>=0||lbl.indexOf('close')>=0||lbl.indexOf('tutup')>=0||lbl.indexOf('akhiri')>=0)){"
+                        + "      try{last.click();return 'STOPPED';}catch(e){}"
+                        + "    }"
+                        + "  }"
+                        + "}"
+                        + "return 'NO_BTN';"
+                        + "})();";
+                try { embeddedAiWebView.evaluateJavascript(js, null); } catch (Exception ignored) {}
+            });
+        }
+
+        @JavascriptInterface
         public void startJarvisVoice() {
             runOnUiThread(() -> {
                 if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.RECORD_AUDIO)
