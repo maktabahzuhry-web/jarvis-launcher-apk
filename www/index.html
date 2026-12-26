@@ -3321,6 +3321,8 @@ header, #mainTaskbar {
                   <span id="aiThemeTitle" class="font-hud text-[8.5px] font-bold text-cyan-200 truncate">ASISTEN AI</span>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
+                  <button id="aiEmbeddedBackBtn" type="button" title="Kembali ke halaman sebelumnya" class="hidden px-1.5 py-0.5 rounded text-[9px] leading-none font-bold border border-white/20 bg-white/10 text-white hover:bg-white/20 transition shrink-0">‹</button>
+                  <button id="aiEmbeddedReloadBtn" type="button" title="Muat ulang halaman AI" class="hidden px-1.5 py-0.5 rounded text-[8.5px] leading-none font-bold border border-white/20 bg-white/10 text-white hover:bg-white/20 transition shrink-0">↻</button>
                   <button id="aiOpenSplitBtn" type="button" class="hidden px-1.5 py-0.5 rounded text-[7.5px] font-hud border border-cyan-400/30 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/25 transition shrink-0">SPLIT</button>
                   <button id="aiLaunchAppBtn" type="button" class="hidden px-1.5 py-0.5 rounded text-[7.5px] font-hud border border-white/25 bg-white/10 text-white hover:bg-white/20 transition shrink-0">BUKA ↗</button>
                 </div>
@@ -10198,6 +10200,11 @@ header, #mainTaskbar {
         title.textContent = aiMode === 'google' ? 'BROWSER BAWAAN • GOOGLE' : (aiMode === 'app' ? (hasLoggedApp ? th.label.toUpperCase() : 'APLIKASI AI (LOGIN)') : 'JARVIS v4.0');
         title.style.color = th.accent;
       }
+      const showNav = hasLoggedApp && hasNativeEmbeddedAi();
+      const embBackBtn = document.getElementById('aiEmbeddedBackBtn');
+      const embReloadBtn = document.getElementById('aiEmbeddedReloadBtn');
+      if (embBackBtn) embBackBtn.classList.toggle('hidden', !showNav);
+      if (embReloadBtn) embReloadBtn.classList.toggle('hidden', !showNav);
       if (splitBtn) splitBtn.classList.toggle('hidden', !hasLoggedApp);
       if (launchBtn) {
         if (aiMode === 'google') {
@@ -10429,6 +10436,20 @@ header, #mainTaskbar {
       try { localStorage.setItem(AI_LOGGED_STORE, JSON.stringify(aiLoggedMap)); } catch {}
       populateAiSelect();
       toast(`${AI_APPS[activeAiId].label}: ${aiLoggedMap[activeAiId] ? 'Ditandai sudah login ✓' : 'Status login dihapus'}`);
+    });
+    document.getElementById('aiEmbeddedBackBtn')?.addEventListener('click', () => {
+      try {
+        if (window.AndroidLauncher && typeof window.AndroidLauncher.embeddedAiGoBack === 'function') {
+          window.AndroidLauncher.embeddedAiGoBack();
+        }
+      } catch {}
+    });
+    document.getElementById('aiEmbeddedReloadBtn')?.addEventListener('click', () => {
+      try {
+        if (window.AndroidLauncher && typeof window.AndroidLauncher.reloadEmbeddedAi === 'function') {
+          window.AndroidLauncher.reloadEmbeddedAi();
+        }
+      } catch {}
     });
     document.getElementById('aiOpenSplitBtn')?.addEventListener('click', () => {
       const app = AI_APPS[activeAiId];
