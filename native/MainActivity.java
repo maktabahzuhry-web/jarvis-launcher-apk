@@ -4,6 +4,15 @@ import android.Manifest;
 import android.app.Activity;
 import android.app.ActivityManager;
 import android.app.ActivityOptions;
+import android.app.Dialog;
+import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.os.Message;
+import android.view.Gravity;
+import android.view.Window;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import java.net.URLEncoder;
 import android.app.DownloadManager;
 import android.content.Context;
 import android.content.Intent;
@@ -85,7 +94,9 @@ public class MainActivity extends BridgeActivity {
     private FloatingBrowserOverlay floatingBrowser;
     private FrameLayout embeddedAiHost;
     private WebView embeddedAiWebView;
+    private static final String AI_PREFS = "jarvis_ai_prefs";
     private String embeddedAiLastUrl = "";
+    private String embeddedAiCurrentKey = "";
     private int embeddedLastX = -1, embeddedLastY = -1, embeddedLastW = -1, embeddedLastH = -1;
 
     @Override
@@ -296,6 +307,26 @@ public class MainActivity extends BridgeActivity {
                     "_U", "KievRPSSecAuth"));
             result.put("meta", hasAnyCookie(cm, "https://www.meta.ai",
                     "c_user", "xs", "ecto_1_sess"));
+            result.put("canva", hasAnyCookie(cm, "https://www.canva.com",
+                    "CUI", "CSID", "access_token", "canva_session"));
+            result.put("leonardo", hasAnyCookie(cm, "https://app.leonardo.ai",
+                    "__Secure-next-auth.session-token", "__Secure-next-auth.session-token.0", "leonardo_auth"));
+            result.put("ideogram", hasAnyCookie(cm, "https://ideogram.ai",
+                    "session_id", "auth_token", "CGID"));
+            result.put("bingcreate", hasAnyCookie(cm, "https://www.bing.com",
+                    "_U", "KievRPSSecAuth"));
+            result.put("gamma", hasAnyCookie(cm, "https://gamma.app",
+                    "__session", "__Secure-next-auth.session-token", "gamma_session"));
+            result.put("kimi", hasAnyCookie(cm, "https://kimi.ai",
+                    "kimi-auth", "access_token", "refresh_token"));
+            result.put("mistral", hasAnyCookie(cm, "https://chat.mistral.ai",
+                    "ory_session_mistral", "__Secure-next-auth.session-token"));
+            result.put("poe", hasAnyCookie(cm, "https://poe.com",
+                    "p-b", "p-lat"));
+            result.put("you", hasAnyCookie(cm, "https://you.com",
+                    "stytch_session", "stytch_session_jwt"));
+            result.put("huggingface", hasAnyCookie(cm, "https://huggingface.co",
+                    "token", "hf-chat"));
         } catch (Exception ignored) {}
         return result.toString();
     }
@@ -369,7 +400,9 @@ public class MainActivity extends BridgeActivity {
         ws.setLoadsImagesAutomatically(true);
         ws.setMediaPlaybackRequiresUserGesture(false);
         ws.setJavaScriptCanOpenWindowsAutomatically(true);
+        ws.setSupportMultipleWindows(true);
         ws.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
+        ws.setUserAgentString(cleanMobileUserAgent());
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             embeddedAiWebView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
         }
@@ -385,11 +418,19 @@ public class MainActivity extends BridgeActivity {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                         CookieManager.getInstance().flush();
                     }
+                    if (url != null && url.startsWith("https://") && !embeddedAiCurrentKey.isEmpty()) {
+                        savePreferredAiUrl(embeddedAiCurrentKey, url);
+                    }
                 } catch (Exception ignored) {}
                 notifyAiLoginStatus();
             }
         });
         embeddedAiWebView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
+                openEmbeddedOAuthPopup(resultMsg);
+                return true;
+            }
             @Override
             public void onPermissionRequest(final PermissionRequest request) {
                 runOnUiThread(() -> request.grant(request.getResources()));
@@ -423,6 +464,127 @@ public class MainActivity extends BridgeActivity {
         });
         embeddedAiWebView.setVisibility(View.GONE);
         embeddedAiHost.addView(embeddedAiWebView, new FrameLayout.LayoutParams(100, 100));
+    }
+
+    private String cleanMobileUserAgent() {
+        try {
+            String raw = WebSettings.getDefaultUserAgent(this);
+            if (raw != null && !raw.isEmpty()) {
+                return raw.replace("; wv", "").replaceAll("Version/\\d+\\.\\d+\\s*", "").replaceAll("\\s{2,}", " ").trim();
+            }
+        } catch (Exception ignored) {}
+        return "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Mobile Safari/537.36";
+    }
+
+    private void savePreferredAiUrl(String aiKey, String url) {
+        if (aiKey == null || aiKey.isEmpty() || url == null || !url.startsWith("https://")) return;
+        String lower = url.toLowerCase();
+        // Jangan simpan halaman perantara login/error sebagai URL utama AI
+        if (lower.contains("accounts.google.com") || lower.contains("/signin") || lower.contains("/login")
+                || lower.contains("/auth/") || lower.contains("oauth") || lower.contains("error")) {
+            return;
+        }
+        String host = urlHostKey(url);
+        if (host.contains("google.com")) {
+            if ((aiKey.equals("gemini") && host.equals("gemini.google.com"))
+                    || (aiKey.equals("aistudio") && host.equals("aistudio.google.com"))
+                    || (aiKey.equals("notebooklm") && host.equals("notebooklm.google.com"))) {
+                getSharedPreferences(AI_PREFS, MODE_PRIVATE).edit().putString("url_" + aiKey, url).apply();
+            }
+        }
+    }
+
+    private String getPreferredAiUrl(String aiKey, String fallbackUrl) {
+        if (aiKey == null || aiKey.isEmpty()) return fallbackUrl;
+        String saved = getSharedPreferences(AI_PREFS, MODE_PRIVATE).getString("url_" + aiKey, "");
+        return (saved != null && saved.startsWith("https://")) ? saved : fallbackUrl;
+    }
+
+    private void openEmbeddedOAuthPopup(Message resultMsg) {
+        try {
+            Dialog dialog = new Dialog(this);
+            dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+
+            LinearLayout wrap = new LinearLayout(this);
+            wrap.setOrientation(LinearLayout.VERTICAL);
+            wrap.setBackgroundColor(Color.parseColor("#041124"));
+
+            LinearLayout bar = new LinearLayout(this);
+            bar.setOrientation(LinearLayout.HORIZONTAL);
+            bar.setGravity(Gravity.CENTER_VERTICAL);
+            int pad = Math.round(8 * getResources().getDisplayMetrics().density);
+            bar.setPadding(pad * 2, pad, pad, pad);
+            bar.setBackgroundColor(Color.parseColor("#030d1d"));
+
+            TextView titleTv = new TextView(this);
+            titleTv.setText("Login Akun Google / AI");
+            titleTv.setTextColor(Color.parseColor("#e2f3ff"));
+            titleTv.setTextSize(13f);
+            bar.addView(titleTv, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+            TextView closeBtn = new TextView(this);
+            closeBtn.setText("  ×  ");
+            closeBtn.setTextColor(Color.parseColor("#fb7185"));
+            closeBtn.setTextSize(18f);
+            closeBtn.setOnClickListener(v -> dialog.dismiss());
+            bar.addView(closeBtn);
+
+            WebView popup = new WebView(this);
+            CookieManager.getInstance().setAcceptCookie(true);
+            CookieManager.getInstance().setAcceptThirdPartyCookies(popup, true);
+            WebSettings pws = popup.getSettings();
+            pws.setJavaScriptEnabled(true);
+            pws.setDomStorageEnabled(true);
+            pws.setDatabaseEnabled(true);
+            pws.setJavaScriptCanOpenWindowsAutomatically(true);
+            pws.setSupportMultipleWindows(true);
+            pws.setUserAgentString(cleanMobileUserAgent());
+            popup.setWebViewClient(new WebViewClient() {
+                @Override
+                public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                    return false;
+                }
+                @Override
+                public void onPageFinished(WebView view, String url) {
+                    try {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                            CookieManager.getInstance().flush();
+                        }
+                    } catch (Exception ignored) {}
+                    notifyAiLoginStatus();
+                }
+            });
+            popup.setWebChromeClient(new WebChromeClient() {
+                @Override
+                public void onCloseWindow(WebView window) {
+                    notifyAiLoginStatus();
+                    dialog.dismiss();
+                }
+            });
+
+            dialog.setOnDismissListener(d -> {
+                notifyAiLoginStatus();
+                try {
+                    popup.stopLoading();
+                    popup.loadUrl("about:blank");
+                    popup.destroy();
+                } catch (Exception ignored) {}
+            });
+
+            wrap.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            wrap.addView(popup, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+            dialog.setContentView(wrap);
+            if (dialog.getWindow() != null) {
+                int dw = Math.round(getResources().getDisplayMetrics().widthPixels * 0.90f);
+                int dh = Math.round(getResources().getDisplayMetrics().heightPixels * 0.85f);
+                dialog.getWindow().setLayout(dw, dh);
+            }
+            dialog.show();
+
+            WebView.WebViewTransport transport = (WebView.WebViewTransport) resultMsg.obj;
+            transport.setWebView(popup);
+            resultMsg.sendToTarget();
+        } catch (Exception ignored) {}
     }
 
     private String urlHostKey(String url) {
@@ -467,6 +629,13 @@ public class MainActivity extends BridgeActivity {
         public void showEmbeddedAi(final String url, final float left, final float top,
                                    final float width, final float height,
                                    final float viewportW, final float viewportH) {
+            showEmbeddedAiForKey("", url, left, top, width, height, viewportW, viewportH);
+        }
+
+        @JavascriptInterface
+        public void showEmbeddedAiForKey(final String aiKey, final String url, final float left, final float top,
+                                         final float width, final float height,
+                                         final float viewportW, final float viewportH) {
             runOnUiThread(() -> {
                 try {
                     if (embeddedAiHost == null || url == null || url.trim().isEmpty()) return;
@@ -494,11 +663,15 @@ public class MainActivity extends BridgeActivity {
                         embeddedAiWebView.setLayoutParams(lp);
                     }
 
-                    String nextKey = urlHostKey(url);
-                    String prevKey = urlHostKey(embeddedAiLastUrl);
-                    if (embeddedAiLastUrl.isEmpty() || !nextKey.equals(prevKey)) {
-                        embeddedAiLastUrl = url;
-                        embeddedAiWebView.loadUrl(url);
+                    String safeKey = aiKey == null ? "" : aiKey.trim();
+                    String resolvedUrl = getPreferredAiUrl(safeKey, url);
+                    String nextHost = urlHostKey(resolvedUrl);
+                    String prevHost = urlHostKey(embeddedAiLastUrl);
+                    boolean keyChanged = !safeKey.isEmpty() && !safeKey.equals(embeddedAiCurrentKey);
+                    if (embeddedAiLastUrl.isEmpty() || keyChanged || !nextHost.equals(prevHost)) {
+                        embeddedAiCurrentKey = safeKey;
+                        embeddedAiLastUrl = resolvedUrl;
+                        embeddedAiWebView.loadUrl(resolvedUrl);
                     }
 
                     if (embeddedAiWebView.getVisibility() != View.VISIBLE) {
@@ -548,9 +721,37 @@ public class MainActivity extends BridgeActivity {
             runOnUiThread(() -> {
                 try {
                     if (embeddedAiWebView != null && url != null && !url.trim().isEmpty()) {
-                        embeddedAiLastUrl = url;
-                        embeddedAiWebView.loadUrl(url);
+                        String resolved = getPreferredAiUrl(embeddedAiCurrentKey, url);
+                        embeddedAiLastUrl = resolved;
+                        embeddedAiWebView.loadUrl(resolved);
                     }
+                } catch (Exception ignored) {}
+            });
+        }
+
+        @JavascriptInterface
+        public void saveAiUrl(final String aiKey, final String url) {
+            if (aiKey != null && url != null && url.startsWith("https://")) {
+                getSharedPreferences(AI_PREFS, MODE_PRIVATE).edit().putString("url_" + aiKey.trim(), url.trim()).apply();
+            }
+        }
+
+        @JavascriptInterface
+        public String getSavedAiUrl(final String aiKey) {
+            return getPreferredAiUrl(aiKey, "");
+        }
+
+        @JavascriptInterface
+        public void switchGoogleAccount(final String aiKey, final String continueUrl) {
+            runOnUiThread(() -> {
+                try {
+                    ensureEmbeddedAiWebView();
+                    embeddedAiCurrentKey = aiKey == null ? "gemini" : aiKey.trim();
+                    String cont = (continueUrl != null && !continueUrl.isEmpty()) ? continueUrl : "https://gemini.google.com/app";
+                    String chooser = "https://accounts.google.com/AccountChooser?continue=" + URLEncoder.encode(cont, "UTF-8");
+                    embeddedAiLastUrl = chooser;
+                    embeddedAiWebView.loadUrl(chooser);
+                    embeddedAiWebView.setVisibility(View.VISIBLE);
                 } catch (Exception ignored) {}
             });
         }

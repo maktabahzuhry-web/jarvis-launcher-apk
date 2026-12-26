@@ -2,6 +2,9 @@ package com.maktabahzuhry.jarvislauncher;
 
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
+import android.app.Dialog;
+import android.os.Message;
+import android.view.Window;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -334,6 +337,8 @@ public class FloatingBrowserOverlay {
         ws.setDisplayZoomControls(false);
         ws.setCacheMode(WebSettings.LOAD_DEFAULT);
         ws.setLoadsImagesAutomatically(true);
+        ws.setJavaScriptCanOpenWindowsAutomatically(true);
+        ws.setSupportMultipleWindows(true);
         ws.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             ws.setOffscreenPreRaster(false);
@@ -439,6 +444,11 @@ public class FloatingBrowserOverlay {
                     tab.title = title.length() > 18 ? title.substring(0, 18) : title;
                     renderTabs(win);
                 }
+            }
+            @Override
+            public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
+                openOAuthPopup(view, resultMsg, win.isDesktopMode);
+                return true;
             }
         });
 
@@ -693,8 +703,95 @@ public class FloatingBrowserOverlay {
         } catch (Exception ignored) {}
     }
 
+    private String cleanMobileUserAgent(WebSettings ws) {
+        try {
+            String raw = WebSettings.getDefaultUserAgent(context);
+            if (raw != null && !raw.isEmpty()) {
+                return raw.replace("; wv", "").replaceAll("Version/\\d+\\.\\d+\\s*", "").replaceAll("\\s{2,}", " ").trim();
+            }
+        } catch (Exception ignored) {}
+        return "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Mobile Safari/537.36";
+    }
+
     private void applyDesktopMode(WebView wv, boolean desktop) {
-        wv.getSettings().setUserAgentString(desktop ? desktopUa : null);
+        WebSettings ws = wv.getSettings();
+        ws.setUserAgentString(desktop ? desktopUa : cleanMobileUserAgent(ws));
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private void openOAuthPopup(WebView parentWebView, Message resultMsg, boolean isDesktop) {
+        try {
+            Dialog dialog = new Dialog(context);
+            dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+
+            LinearLayout wrap = new LinearLayout(context);
+            wrap.setOrientation(LinearLayout.VERTICAL);
+            wrap.setBackgroundColor(Color.parseColor("#041124"));
+
+            LinearLayout bar = new LinearLayout(context);
+            bar.setOrientation(LinearLayout.HORIZONTAL);
+            bar.setGravity(Gravity.CENTER_VERTICAL);
+            bar.setPadding(dp(10), dp(6), dp(8), dp(6));
+            bar.setBackgroundColor(Color.parseColor("#030d1d"));
+
+            TextView titleTv = new TextView(context);
+            titleTv.setText("Login Akun");
+            titleTv.setTextColor(colorText);
+            titleTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+            titleTv.setTypeface(Typeface.DEFAULT_BOLD);
+            bar.addView(titleTv, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+            TextView closeBtn = hudMiniBtn("×", colorDanger, Color.parseColor("#2d111a"));
+            closeBtn.setOnClickListener(v -> dialog.dismiss());
+            bar.addView(closeBtn, new LinearLayout.LayoutParams(dp(28), dp(26)));
+
+            WebView popup = new WebView(context);
+            CookieManager.getInstance().setAcceptCookie(true);
+            CookieManager.getInstance().setAcceptThirdPartyCookies(popup, true);
+            WebSettings pws = popup.getSettings();
+            pws.setJavaScriptEnabled(true);
+            pws.setDomStorageEnabled(true);
+            pws.setDatabaseEnabled(true);
+            pws.setJavaScriptCanOpenWindowsAutomatically(true);
+            pws.setSupportMultipleWindows(true);
+            pws.setUserAgentString(isDesktop ? desktopUa : cleanMobileUserAgent(pws));
+            popup.setWebViewClient(new WebViewClient() {
+                @Override
+                public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                    return false;
+                }
+                @Override
+                public void onPageFinished(WebView view, String url) {
+                    notifyCookiesChangedDelayed(250);
+                }
+            });
+            popup.setWebChromeClient(new WebChromeClient() {
+                @Override
+                public void onCloseWindow(WebView window) {
+                    notifyCookiesChangedDelayed(200);
+                    dialog.dismiss();
+                }
+            });
+
+            dialog.setOnDismissListener(d -> {
+                notifyCookiesChangedDelayed(200);
+                destroyWebView(popup);
+            });
+
+            wrap.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            wrap.addView(popup, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+            dialog.setContentView(wrap);
+            if (dialog.getWindow() != null) {
+                int dw = Math.round(context.getResources().getDisplayMetrics().widthPixels * 0.90f);
+                int dh = Math.round(context.getResources().getDisplayMetrics().heightPixels * 0.84f);
+                dialog.getWindow().setLayout(dw, dh);
+            }
+            dialog.show();
+
+            WebView.WebViewTransport transport = (WebView.WebViewTransport) resultMsg.obj;
+            transport.setWebView(popup);
+            resultMsg.sendToTarget();
+        } catch (Exception ignored) {}
     }
 
     private String resolveUrl(String raw) {
