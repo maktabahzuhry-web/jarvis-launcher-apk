@@ -336,6 +336,11 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onBackPressed() {
         try {
+            if (embeddedAiWebView != null && embeddedAiWebView.getVisibility() == View.VISIBLE
+                    && embeddedAiWebView.canGoBack()) {
+                embeddedAiWebView.goBack();
+                return;
+            }
             WebView webView = getBridge().getWebView();
             if (webView != null && webView.canGoBack()) {
                 webView.goBack();
@@ -522,6 +527,29 @@ public class MainActivity extends BridgeActivity {
                 try {
                     if (embeddedAiWebView != null) {
                         embeddedAiWebView.reload();
+                    }
+                } catch (Exception ignored) {}
+            });
+        }
+
+        @JavascriptInterface
+        public void embeddedAiGoBack() {
+            runOnUiThread(() -> {
+                try {
+                    if (embeddedAiWebView != null && embeddedAiWebView.canGoBack()) {
+                        embeddedAiWebView.goBack();
+                    }
+                } catch (Exception ignored) {}
+            });
+        }
+
+        @JavascriptInterface
+        public void embeddedAiGoHome(final String url) {
+            runOnUiThread(() -> {
+                try {
+                    if (embeddedAiWebView != null && url != null && !url.trim().isEmpty()) {
+                        embeddedAiLastUrl = url;
+                        embeddedAiWebView.loadUrl(url);
                     }
                 } catch (Exception ignored) {}
             });
