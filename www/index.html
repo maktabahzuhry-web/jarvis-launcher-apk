@@ -3747,7 +3747,44 @@ header, #mainTaskbar {
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[m]));
 
-  const readStore = (k, fallback) => {
+  const jarvisSaveBlobOrData = (dataUrlOrBlob, filename, mimeType, openDriveAfter) => {
+    const finishSave = (dataUrl) => {
+      let savedNative = false;
+      if (window.AndroidLauncher && typeof window.AndroidLauncher.saveMediaToGallery === 'function') {
+        try {
+          const res = window.AndroidLauncher.saveMediaToGallery(dataUrl, filename, mimeType);
+          if (typeof res === 'string' && res.startsWith('OK:')) {
+            savedNative = true;
+            safeToast('Tersimpan di ' + res.slice(3));
+          } else {
+            safeToast('Gagal simpan native: ' + res);
+          }
+        } catch (e) { safeToast('Error simpan: ' + e.message); }
+      }
+      if (!savedNative) {
+        try {
+          const a = document.createElement('a');
+          a.href = dataUrl; a.download = filename;
+          document.body.appendChild(a); a.click(); a.remove();
+          safeToast('Diunduh: ' + filename);
+        } catch {}
+      }
+      if (openDriveAfter) {
+        safeToast('Membuka Google Drive untuk unggah...');
+        if (typeof window.openOwnBrowser === 'function') window.openOwnBrowser('https://drive.google.com/drive/my-drive');
+        else window.open('https://drive.google.com/drive/my-drive', '_blank');
+      }
+    };
+    if (typeof dataUrlOrBlob === 'string') {
+      finishSave(dataUrlOrBlob);
+    } else if (dataUrlOrBlob instanceof Blob) {
+      const r = new FileReader();
+      r.onload = () => finishSave(r.result);
+      r.readAsDataURL(dataUrlOrBlob);
+    }
+  };
+
+    const readStore = (k, fallback) => {
     try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? fallback : v; } catch { return fallback; }
   };
   const writeStore = (k, v) => {
@@ -4373,46 +4410,83 @@ header, #mainTaskbar {
 
   // ==================== 3. KAMERA ====================
   function renderKamera(body) {
-    let stream = null;
-    let facing = 'environment';
-    let saveTarget = readStore('jm_cam_storage', 'internal'); // 'internal' | 'drive'
+    let stream1 = null, stream2 = null, rafId = null;
+    let mode = 'back'; // 'back' | 'front' | 'dual'
+    let saveTarget = readStore('jm_cam_storage', 'internal');
     let shots = readStore('jm_camera_shots', []);
+    let timerSec = 0, showGrid = false, zoom = 1, ratio = '4/3', filterCss = 'none', useFlash = false, countdownIv = null;
 
-    body.innerHTML = `<div class="jm-app p-2.5 flex flex-col gap-2 h-full overflow-y-auto thin-scroll">
-      <div class="relative rounded-2xl overflow-hidden bg-black flex-1 min-h-[210px] flex items-center justify-center border border-white/10">
-        <video id="jmCamVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
-        <div id="jmCamBadge" class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/60 text-cyan-200 border border-cyan-400/30">BELAKANG</div>
-        <div id="jmCamFallback" class="hidden absolute inset-0 flex flex-col items-center justify-center p-4 text-center text-white/85 text-xs gap-2 bg-black/80">
-          <span class="text-3xl">📷</span>
-          <p>Kamera live tidak tersedia atau izin belum diberikan.</p>
-          <p class="text-[10px] opacity-70">Klik <b>Kamera HP</b> untuk membuka kamera bawaan perangkat atau izinkan akses kamera di pengaturan APK.</p>
+    body.innerHTML = `<div class="jm-app p-2 flex flex-col gap-1.5 h-full overflow-y-auto thin-scroll">
+      <div id="jmCamStage" class="relative rounded-2xl overflow-hidden bg-black flex items-center justify-center border border-white/10 mx-auto w-full" style="aspect-ratio:4/3; max-height:320px;">
+        <video id="jmCamV1" autoplay playsinline muted class="w-full h-full object-cover"></video>
+        <video id="jmCamV2" autoplay playsinline muted class="hidden absolute bottom-2 right-2 w-[34%] aspect-[3/4] object-cover rounded-xl border-2 border-cyan-400/80 shadow-lg"></video>
+        <canvas id="jmCamDualCvs" class="hidden w-full h-full object-cover"></canvas>
+        <div id="jmCamGrid" class="hidden pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3"><div class="border-r border-b border-white/25"></div><div class="border-r border-b border-white/25"></div><div class="border-b border-white/25"></div><div class="border-r border-b border-white/25"></div><div class="border-r border-b border-white/25"></div><div class="border-b border-white/25"></div><div class="border-r border-white/25"></div><div class="border-r border-white/25"></div><div></div></div>
+        <div id="jmCamFlash" class="hidden pointer-events-none absolute inset-0 bg-white/95"></div>
+        <div id="jmCamCnt" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center text-6xl font-black text-white drop-shadow-lg bg-black/30"></div>
+        <div id="jmCamBadge" class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-black/65 text-cyan-200 border border-cyan-400/30">BELAKANG</div>
+        <div id="jmCamFallback" class="hidden absolute inset-0 flex flex-col items-center justify-center p-4 text-center text-white/85 text-xs gap-1.5 bg-black/85">
+          <span class="text-2xl">📷</span>
+          <p id="jmCamFbTxt">Kamera live tidak tersedia atau izin belum aktif.</p>
+          <p class="text-[10px] opacity-70">Klik <b>Kamera HP</b> untuk memotret dengan kamera bawaan perangkat.</p>
         </div>
       </div>
-      <div class="flex flex-wrap items-center justify-between gap-1.5 text-[10px]">
+
+      <div class="flex flex-wrap items-center justify-between gap-1 text-[9.5px]">
+        <div class="flex gap-1">
+          <button data-cmode="back" type="button" class="px-2 py-1 rounded-lg border font-bold border-cyan-400/50 bg-cyan-500/20 text-cyan-100">Belakang</button>
+          <button data-cmode="front" type="button" class="px-2 py-1 rounded-lg border font-bold border-white/15 bg-white/5 text-white/75">Depan</button>
+          <button data-cmode="dual" type="button" class="px-2 py-1 rounded-lg border font-bold border-white/15 bg-white/5 text-white/75">Dual PiP</button>
+        </div>
+        <div class="flex gap-1">
+          <button id="jmCamTimerBtn" type="button" class="px-2 py-1 rounded-lg border border-white/15 bg-white/5 text-white/80">⏱ OFF</button>
+          <button id="jmCamGridBtn" type="button" class="px-2 py-1 rounded-lg border border-white/15 bg-white/5 text-white/80">▦ Grid</button>
+          <button id="jmCamRatioBtn" type="button" class="px-2 py-1 rounded-lg border border-white/15 bg-white/5 text-white/80">4:3</button>
+          <button id="jmCamFlashBtn" type="button" class="px-2 py-1 rounded-lg border border-white/15 bg-white/5 text-white/80">⚡ OFF</button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-1.5 text-[9.5px]">
+        <div class="flex items-center gap-1 flex-1 min-w-[120px]">
+          <span class="jm-muted">Zoom</span>
+          <input id="jmCamZoom" type="range" min="1" max="3" step="0.1" value="1" class="flex-1" />
+          <span id="jmCamZoomLbl" class="font-mono w-7">1.0×</span>
+        </div>
+        <select id="jmCamFilter" class="jm-input !py-0.5 !px-1.5 !text-[9.5px] w-24">
+          <option value="none">Normal</option>
+          <option value="brightness(1.18) saturate(1.12)">Cerah</option>
+          <option value="contrast(1.25) saturate(1.15)">Kontras</option>
+          <option value="grayscale(1)">Hitam Putih</option>
+          <option value="sepia(0.35) saturate(1.2)">Hangat</option>
+        </select>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-1 text-[9.5px]">
         <div class="flex items-center gap-1">
-          <span class="jm-muted">Simpan:</span>
-          <button id="jmCamSaveInt" type="button" class="px-2 py-1 rounded-lg border border-cyan-400/40 bg-cyan-500/20 text-cyan-100 font-semibold">📱 Internal HP</button>
-          <button id="jmCamSaveDrv" type="button" class="px-2 py-1 rounded-lg border border-white/15 bg-white/5 text-white/70 font-semibold">☁️ Google Drive</button>
+          <button id="jmCamSaveInt" type="button" class="px-2 py-1 rounded-lg border font-semibold">📱 Galeri HP</button>
+          <button id="jmCamSaveDrv" type="button" class="px-2 py-1 rounded-lg border font-semibold">☁️ Drive</button>
         </div>
         <label class="px-2 py-1 rounded-lg border border-emerald-400/40 bg-emerald-500/15 text-emerald-200 font-semibold cursor-pointer">
           📸 Kamera HP
           <input id="jmCamNativeCap" type="file" accept="image/*" capture="environment" class="hidden" />
         </label>
       </div>
+
       <div class="flex items-center justify-center gap-2 shrink-0">
-        <button id="jmCamFlipBtn" type="button" class="jm-btn">🔄 Depan/Belakang</button>
-        <button id="jmCamSnapBtn" type="button" class="jm-btn-accent px-5">📸 Jepret</button>
-        <button id="jmCamStartBtn" type="button" class="jm-btn">▶ Mulai</button>
+        <button id="jmCamSnapBtn" type="button" class="jm-btn-accent px-6 !py-2">📸 Jepret Foto</button>
+        <button id="jmCamStartBtn" type="button" class="jm-btn !py-2">▶ Mulai</button>
       </div>
-      <div id="jmCamGallery" class="flex gap-2 overflow-x-auto pb-1 shrink-0"></div>
+      <div id="jmCamGallery" class="flex gap-1.5 overflow-x-auto pb-1 shrink-0"></div>
     </div>`;
 
-    const video = body.querySelector('#jmCamVideo');
-    const fb = body.querySelector('#jmCamFallback');
+    const stage = body.querySelector('#jmCamStage');
+    const v1 = body.querySelector('#jmCamV1'), v2 = body.querySelector('#jmCamV2');
+    const dualCvs = body.querySelector('#jmCamDualCvs');
+    const gridEl = body.querySelector('#jmCamGrid'), flashEl = body.querySelector('#jmCamFlash');
+    const cntEl = body.querySelector('#jmCamCnt'), badge = body.querySelector('#jmCamBadge');
+    const fb = body.querySelector('#jmCamFallback'), fbTxt = body.querySelector('#jmCamFbTxt');
     const gal = body.querySelector('#jmCamGallery');
-    const badge = body.querySelector('#jmCamBadge');
-    const btnInt = body.querySelector('#jmCamSaveInt');
-    const btnDrv = body.querySelector('#jmCamSaveDrv');
+    const btnInt = body.querySelector('#jmCamSaveInt'), btnDrv = body.querySelector('#jmCamSaveDrv');
 
     const updateStorageUi = () => {
       const isDrv = saveTarget === 'drive';
@@ -4420,88 +4494,172 @@ header, #mainTaskbar {
       btnDrv.className = 'px-2 py-1 rounded-lg border font-semibold ' + (isDrv ? 'border-emerald-400/50 bg-emerald-500/25 text-emerald-100' : 'border-white/15 bg-white/5 text-white/70');
     };
     updateStorageUi();
-    btnInt.addEventListener('click', () => { saveTarget = 'internal'; writeStore('jm_cam_storage', saveTarget); updateStorageUi(); safeToast('Penyimpanan foto: Internal HP'); });
-    btnDrv.addEventListener('click', () => { saveTarget = 'drive'; writeStore('jm_cam_storage', saveTarget); updateStorageUi(); safeToast('Penyimpanan foto: Unduh & buka Google Drive'); });
+    btnInt.addEventListener('click', () => { saveTarget = 'internal'; writeStore('jm_cam_storage', saveTarget); updateStorageUi(); safeToast('Simpan ke Galeri HP (DCIM/JARVIS)'); });
+    btnDrv.addEventListener('click', () => { saveTarget = 'drive'; writeStore('jm_cam_storage', saveTarget); updateStorageUi(); safeToast('Simpan ke Galeri HP + buka Google Drive'); });
 
-    const saveShot = (dataUrl) => {
-      const fname = `jarvis-foto-${Date.now()}.png`;
-      shots = [{ url: dataUrl, name: fname }, ...shots].slice(0, 8);
-      writeStore('jm_camera_shots', shots);
-      renderGal();
-      try {
-        const a = document.createElement('a');
-        a.href = dataUrl; a.download = fname;
-        document.body.appendChild(a); a.click(); a.remove();
-      } catch {}
-      if (saveTarget === 'drive') {
-        safeToast('Foto diunduh! Membuka Google Drive untuk unggah...');
-        if (typeof window.openOwnBrowser === 'function') window.openOwnBrowser('https://drive.google.com/drive/my-drive');
-        else window.open('https://drive.google.com/drive/my-drive', '_blank');
-      } else {
-        safeToast('Foto tersimpan di perangkat (' + fname + ')');
-      }
+    const applyVisuals = () => {
+      const mirror = mode === 'front' ? 'scaleX(-1) ' : '';
+      v1.style.transform = `${mirror}scale(${zoom})`;
+      v1.style.filter = filterCss;
+      dualCvs.style.filter = filterCss;
+      v2.style.transform = 'scaleX(-1)';
+      stage.style.aspectRatio = ratio;
     };
 
     const renderGal = () => {
       gal.innerHTML = shots.map((s, i) => {
         const url = typeof s === 'string' ? s : s.url;
         const name = typeof s === 'string' ? `jarvis-foto-${i + 1}.png` : (s.name || `jarvis-foto-${i + 1}.png`);
-        return `<div class="relative shrink-0 w-16 h-16 rounded-lg overflow-hidden border border-white/20">
-          <a href="${url}" download="${esc(name)}" class="block w-full h-full" title="Unduh Foto"><img src="${url}" class="w-full h-full object-cover" /></a>
-          <button type="button" data-del="${i}" class="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-black/70 text-[9px] text-rose-300 leading-none">×</button>
+        return `<div class="relative shrink-0 w-14 h-14 rounded-lg overflow-hidden border border-white/20">
+          <img src="${url}" data-dl="${i}" class="w-full h-full object-cover cursor-pointer" title="Simpan ulang ${esc(name)}" />
+          <button type="button" data-del="${i}" class="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-black/75 text-[9px] text-rose-300 leading-none">×</button>
         </div>`;
       }).join('');
+      gal.querySelectorAll('[data-dl]').forEach(im => im.addEventListener('click', () => {
+        const s = shots[Number(im.dataset.dl)];
+        const u = typeof s === 'string' ? s : s.url;
+        const n = typeof s === 'string' ? `jarvis-foto-${Date.now()}.png` : (s.name || `jarvis-foto-${Date.now()}.png`);
+        jarvisSaveBlobOrData(u, n, 'image/png', false);
+      }));
       gal.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
-        shots.splice(Number(b.dataset.del), 1);
-        writeStore('jm_camera_shots', shots);
-        renderGal();
+        shots.splice(Number(b.dataset.del), 1); writeStore('jm_camera_shots', shots); renderGal();
       }));
     };
 
-    const stopStream = () => {
-      if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+    const saveShot = (dataUrl) => {
+      const fname = `jarvis-foto-${Date.now()}.png`;
+      shots = [{ url: dataUrl, name: fname }, ...shots].slice(0, 6);
+      writeStore('jm_camera_shots', shots);
+      renderGal();
+      jarvisSaveBlobOrData(dataUrl, fname, 'image/png', saveTarget === 'drive');
+    };
+
+    const stopAll = () => {
+      clearInterval(countdownIv);
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      if (stream1) { stream1.getTracks().forEach(t => t.stop()); stream1 = null; }
+      if (stream2) { stream2.getTracks().forEach(t => t.stop()); stream2 = null; }
+      v1.srcObject = null; v2.srcObject = null;
+    };
+
+    const startDualDraw = () => {
+      const ctx = dualCvs.getContext('2d');
+      const loop = () => {
+        if (!stream1) return;
+        const w = v1.videoWidth || 640, h = v1.videoHeight || 480;
+        if (dualCvs.width !== w || dualCvs.height !== h) { dualCvs.width = w; dualCvs.height = h; }
+        ctx.drawImage(v1, 0, 0, w, h);
+        if (stream2 && v2.videoWidth) {
+          const pw = Math.round(w * 0.30), ph = Math.round(pw * (v2.videoHeight / v2.videoWidth));
+          ctx.save();
+          ctx.translate(w - 14, h - ph - 14);
+          ctx.scale(-1, 1);
+          ctx.drawImage(v2, 0, 0, pw, ph);
+          ctx.restore();
+          ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 4;
+          ctx.strokeRect(w - pw - 14, h - ph - 14, pw, ph);
+        }
+        rafId = requestAnimationFrame(loop);
+      };
+      loop();
     };
 
     const startCam = async () => {
-      stopStream();
-      badge.textContent = facing === 'user' ? 'DEPAN' : 'BELAKANG';
-      video.style.transform = facing === 'user' ? 'scaleX(-1)' : 'none';
+      stopAll();
+      fb.classList.add('hidden');
+      v1.classList.remove('hidden'); v2.classList.add('hidden'); dualCvs.classList.add('hidden');
+      badge.textContent = mode === 'front' ? 'DEPAN' : (mode === 'dual' ? 'DUAL PiP' : 'BELAKANG');
+      applyVisuals();
       try {
         if (window.AndroidLauncher && typeof window.AndroidLauncher.requestCameraPermission === 'function') {
           window.AndroidLauncher.requestCameraPermission();
         }
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing } }, audio: false });
-        video.srcObject = stream;
-        fb.classList.add('hidden');
+        const f1 = mode === 'front' ? 'user' : 'environment';
+        stream1 = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: f1 } }, audio: false });
+        v1.srcObject = stream1;
+        if (mode === 'dual') {
+          try {
+            stream2 = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'user' } }, audio: false });
+            v2.srcObject = stream2;
+            v1.classList.add('hidden'); dualCvs.classList.remove('hidden');
+            startDualDraw();
+          } catch {
+            v2.classList.add('hidden');
+            safeToast('Perangkat ini hanya mendukung 1 kamera aktif bersamaan; menampilkan kamera belakang.');
+          }
+        }
       } catch {
+        fbTxt.textContent = 'Kamera live tidak tersedia atau izin ditolak.';
         fb.classList.remove('hidden');
       }
     };
 
-    body.querySelector('#jmCamStartBtn').addEventListener('click', startCam);
-    body.querySelector('#jmCamFlipBtn').addEventListener('click', () => {
-      facing = facing === 'environment' ? 'user' : 'environment';
-      startCam();
-    });
-    body.querySelector('#jmCamSnapBtn').addEventListener('click', () => {
-      if (!stream || !video.videoWidth) { safeToast('Aktifkan kamera terlebih dahulu atau klik Kamera HP'); return; }
+    const doCapture = () => {
+      if (!stream1 || !v1.videoWidth) { safeToast('Aktifkan kamera dulu atau gunakan tombol Kamera HP.'); return; }
+      if (useFlash) { flashEl.classList.remove('hidden'); setTimeout(() => flashEl.classList.add('hidden'), 140); }
       const c = document.createElement('canvas');
-      c.width = video.videoWidth; c.height = video.videoHeight;
-      const ctx = c.getContext('2d');
-      if (facing === 'user') { ctx.translate(c.width, 0); ctx.scale(-1, 1); }
-      ctx.drawImage(video, 0, 0);
+      if (mode === 'dual' && stream2 && dualCvs.width) {
+        c.width = dualCvs.width; c.height = dualCvs.height;
+        const ctx = c.getContext('2d'); ctx.filter = filterCss; ctx.drawImage(dualCvs, 0, 0);
+      } else {
+        const vw = v1.videoWidth, vh = v1.videoHeight;
+        const sw = vw / zoom, sh = vh / zoom;
+        const sx = (vw - sw) / 2, sy = (vh - sh) / 2;
+        c.width = vw; c.height = vh;
+        const ctx = c.getContext('2d'); ctx.filter = filterCss;
+        if (mode === 'front') { ctx.translate(vw, 0); ctx.scale(-1, 1); }
+        ctx.drawImage(v1, sx, sy, sw, sh, 0, 0, vw, vh);
+      }
       saveShot(c.toDataURL('image/png'));
+    };
+
+    body.querySelectorAll('[data-cmode]').forEach(b => b.addEventListener('click', () => {
+      mode = b.dataset.cmode;
+      body.querySelectorAll('[data-cmode]').forEach(x => {
+        x.className = 'px-2 py-1 rounded-lg border font-bold ' + (x === b ? 'border-cyan-400/50 bg-cyan-500/20 text-cyan-100' : 'border-white/15 bg-white/5 text-white/75');
+      });
+      startCam();
+    }));
+    const timerOpts = [0, 3, 5, 10];
+    body.querySelector('#jmCamTimerBtn').addEventListener('click', (e) => {
+      timerSec = timerOpts[(timerOpts.indexOf(timerSec) + 1) % timerOpts.length];
+      e.target.textContent = timerSec ? `⏱ ${timerSec}d` : '⏱ OFF';
+    });
+    body.querySelector('#jmCamGridBtn').addEventListener('click', () => {
+      showGrid = !showGrid; gridEl.classList.toggle('hidden', !showGrid);
+    });
+    const ratioOpts = ['4/3', '16/9', '1/1'];
+    body.querySelector('#jmCamRatioBtn').addEventListener('click', (e) => {
+      ratio = ratioOpts[(ratioOpts.indexOf(ratio) + 1) % ratioOpts.length];
+      e.target.textContent = ratio.replace('/', ':'); applyVisuals();
+    });
+    body.querySelector('#jmCamFlashBtn').addEventListener('click', (e) => {
+      useFlash = !useFlash; e.target.textContent = useFlash ? '⚡ ON' : '⚡ OFF';
+    });
+    body.querySelector('#jmCamZoom').addEventListener('input', (e) => {
+      zoom = Number(e.target.value) || 1;
+      body.querySelector('#jmCamZoomLbl').textContent = zoom.toFixed(1) + '×';
+      applyVisuals();
+    });
+    body.querySelector('#jmCamFilter').addEventListener('change', (e) => { filterCss = e.target.value; applyVisuals(); });
+    body.querySelector('#jmCamStartBtn').addEventListener('click', startCam);
+    body.querySelector('#jmCamSnapBtn').addEventListener('click', () => {
+      if (!timerSec) { doCapture(); return; }
+      clearInterval(countdownIv);
+      let left = timerSec;
+      cntEl.textContent = left; cntEl.classList.remove('hidden');
+      countdownIv = setInterval(() => {
+        left--;
+        if (left <= 0) { clearInterval(countdownIv); cntEl.classList.add('hidden'); doCapture(); }
+        else cntEl.textContent = left;
+      }, 1000);
     });
     body.querySelector('#jmCamNativeCap').addEventListener('change', (ev) => {
-      const f = ev.target.files && ev.target.files[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = () => saveShot(r.result);
-      r.readAsDataURL(f);
-      ev.target.value = '';
+      const f = ev.target.files && ev.target.files[0]; if (!f) return;
+      const r = new FileReader(); r.onload = () => saveShot(r.result); r.readAsDataURL(f); ev.target.value = '';
     });
 
-    registerCleanup(body, stopStream);
+    registerCleanup(body, stopAll);
     renderGal();
     startCam();
   }
@@ -4912,115 +5070,167 @@ header, #mainTaskbar {
 
   // ==================== 7. PEMINDAI ====================
   function renderPemindai(body) {
+    let tab = 'scan', camStream = null;
     body.innerHTML = `<div class="jm-app p-2.5 flex flex-col gap-2 h-full overflow-y-auto thin-scroll">
-      <div class="jm-card p-3 rounded-2xl text-center space-y-2">
-        <p class="text-[11px] font-bold">Pindai Foto, QR & Barcode</p>
-        <p class="text-[9.5px] jm-muted">Pilih foto/screenshot QR, barcode, atau dokumen. Lebih stabil daripada kamera browser.</p>
-        <div class="grid grid-cols-3 gap-1.5">
-          <label class="jm-btn-accent !py-2 !text-[10px] cursor-pointer text-center">
-            📤 Foto
-            <input id="jmScanFile" type="file" accept="image/*" class="hidden" />
-          </label>
-          <label class="jm-btn !py-2 !text-[10px] cursor-pointer text-center">
-            📸 Kamera HP
-            <input id="jmScanCap" type="file" accept="image/*" capture="environment" class="hidden" />
-          </label>
-          <button id="jmScanCamBtn" type="button" class="jm-btn !py-2 !text-[10px]">📷 Live</button>
-        </div>
+      <div class="grid grid-cols-2 gap-1.5">
+        <button id="jmScTabScan" type="button" class="jm-btn-accent !py-1.5 !text-[10.5px]">📷 Pindai QR / Foto</button>
+        <button id="jmScTabGen" type="button" class="jm-btn !py-1.5 !text-[10.5px]">⬛ Buat QR Kode</button>
       </div>
-      <div id="jmScanPreviewWrap" class="hidden jm-card p-2 rounded-2xl text-center">
-        <img id="jmScanImg" class="max-h-36 mx-auto rounded-xl object-contain" alt="Pratinjau" />
-      </div>
-      <video id="jmScanVid" class="hidden w-full max-h-40 rounded-2xl bg-black object-cover" autoplay playsinline muted></video>
-      <div id="jmScanOut" class="jm-card p-2.5 rounded-2xl text-[10.5px] jm-muted space-y-1.5">Siap memindai gambar atau kode QR.</div>
+      <div id="jmScBody" class="flex flex-col gap-2 flex-1"></div>
     </div>`;
 
-    const out = body.querySelector('#jmScanOut');
-    const prevWrap = body.querySelector('#jmScanPreviewWrap');
-    const imgEl = body.querySelector('#jmScanImg');
-    const vidEl = body.querySelector('#jmScanVid');
-    let camStream = null;
-    const stopCam = () => { if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; } vidEl.classList.add('hidden'); };
-    registerCleanup(body, stopCam);
+    const scBody = body.querySelector('#jmScBody');
+    const bScan = body.querySelector('#jmScTabScan'), bGen = body.querySelector('#jmScTabGen');
 
-    const handleDetected = (val) => {
-      const isUrl = /^https?:\/\//i.test(val);
-      out.innerHTML = `<p class="font-bold text-emerald-400">✅ Kode terdeteksi:</p>
-        <p class="font-mono break-all select-all">${esc(val)}</p>
-        <div class="flex gap-1.5">
-          <button id="jmScanCopy" type="button" class="jm-btn !py-1 !px-2.5 !text-[9.5px]">📋 Salin</button>
-          ${isUrl ? `<a href="${esc(val)}" target="_blank" rel="noopener noreferrer" class="jm-btn-accent !py-1 !px-2.5 !text-[9.5px]">Buka Tautan ↗</a>` : ''}
+    const stopCam = () => {
+      if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+    };
+
+    const drawScan = () => {
+      stopCam();
+      bScan.className = 'jm-btn-accent !py-1.5 !text-[10.5px]';
+      bGen.className = 'jm-btn !py-1.5 !text-[10.5px]';
+      scBody.innerHTML = `
+        <div class="jm-card p-3 rounded-2xl text-center space-y-2">
+          <p class="text-[11px] font-bold">Pindai Foto, QR & Barcode</p>
+          <p class="text-[9.5px] jm-muted">Pilih foto/screenshot QR, gunakan Kamera HP, atau aktifkan Live kamera.</p>
+          <div class="grid grid-cols-3 gap-1.5">
+            <label class="jm-btn-accent !py-2 !text-[10px] cursor-pointer text-center">📤 Foto<input id="jmScanFile" type="file" accept="image/*" class="hidden" /></label>
+            <label class="jm-btn !py-2 !text-[10px] cursor-pointer text-center">📸 Kamera HP<input id="jmScanCap" type="file" accept="image/*" capture="environment" class="hidden" /></label>
+            <button id="jmScanCamBtn" type="button" class="jm-btn !py-2 !text-[10px]">📷 Live</button>
+          </div>
+        </div>
+        <div id="jmScanPreviewWrap" class="hidden jm-card p-2 rounded-2xl text-center">
+          <img id="jmScanImg" class="max-h-36 mx-auto rounded-xl object-contain" alt="Pratinjau" />
+          <video id="jmScanVid" autoplay playsinline muted class="hidden max-h-40 w-full mx-auto rounded-xl object-cover bg-black"></video>
+        </div>
+        <div class="jm-card p-2.5 rounded-2xl space-y-1.5">
+          <p class="text-[10px] jm-muted font-bold">HASIL PINDAIAN</p>
+          <div id="jmScanOut" class="text-[11px] break-all min-h-[36px] jm-muted" style="user-select:text;">Belum ada hasil.</div>
+          <div class="flex gap-1.5">
+            <button id="jmScanCopy" type="button" class="jm-btn flex-1 !text-[10px]">📋 Salin</button>
+            <button id="jmScanOpen" type="button" class="jm-btn-accent flex-1 !text-[10px] hidden">🌐 Buka Link</button>
+          </div>
         </div>`;
-      out.querySelector('#jmScanCopy')?.addEventListener('click', () => { navigator.clipboard?.writeText(val); safeToast('Teks disalin'); });
-    };
 
-    const handleScanInput = async (e) => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      stopCam();
-      const url = URL.createObjectURL(f);
-      imgEl.src = url;
-      prevWrap.classList.remove('hidden');
-      out.textContent = 'Memindai foto...';
-      if ('BarcodeDetector' in window) {
-        try {
-          const det = new BarcodeDetector();
-          const bmp = await createImageBitmap(f);
-          const codes = await det.detect(bmp);
-          if (codes && codes.length) { handleDetected(codes[0].rawValue); return; }
-        } catch {}
-      }
-      out.innerHTML = `<p class="font-semibold">Foto dimuat (${esc(f.name)}).</p><p class="jm-muted">Tidak ditemukan QR/Barcode standar di foto ini. Anda bisa melampirkan foto ini ke tab <b>Asisten AI → Mesin AI</b> untuk dibaca.</p>`;
-    };
-    body.querySelector('#jmScanCap')?.addEventListener('change', handleScanInput);
-    body.querySelector('#jmScanFile').addEventListener('change', async (e) => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      stopCam();
-      const url = URL.createObjectURL(f);
-      imgEl.src = url;
-      prevWrap.classList.remove('hidden');
-      out.textContent = 'Memindai foto...';
-      if ('BarcodeDetector' in window) {
-        try {
-          const det = new BarcodeDetector();
-          const bmp = await createImageBitmap(f);
-          const codes = await det.detect(bmp);
-          if (codes && codes.length) { handleDetected(codes[0].rawValue); return; }
-        } catch {}
-      }
-      out.innerHTML = `<p class="font-semibold">Foto dimuat (${esc(f.name)}).</p><p class="jm-muted">Tidak ditemukan QR/Barcode standar di foto ini. Jika browser tidak mendukung <code>BarcodeDetector</code>, Anda bisa lampirkan foto ke tab <b>Asisten AI → Mesin AI</b> untuk dibaca.</p>`;
-    });
+      const pWrap = scBody.querySelector('#jmScanPreviewWrap');
+      const imgEl = scBody.querySelector('#jmScanImg');
+      const vidEl = scBody.querySelector('#jmScanVid');
+      const out = scBody.querySelector('#jmScanOut');
+      const openBtn = scBody.querySelector('#jmScanOpen');
+      let lastVal = '';
 
-    body.querySelector('#jmScanCamBtn').addEventListener('click', async () => {
-      if (camStream) { stopCam(); out.textContent = 'Kamera dihentikan.'; return; }
-      if (window.AndroidLauncher && typeof window.AndroidLauncher.requestCameraPermission === 'function') {
-        const okPerm = window.AndroidLauncher.requestCameraPermission();
-        if (!okPerm) {
-          out.textContent = 'Izinkan akses Kamera Android yang muncul, lalu ketuk tombol Live lagi (atau gunakan Kamera HP).';
-          return;
-        }
-      }
-      if (!navigator.mediaDevices?.getUserMedia) { out.textContent = 'Kamera web tidak didukung — gunakan tombol Kamera HP atau Foto.'; return; }
-      try {
-        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-        vidEl.srcObject = camStream;
-        vidEl.classList.remove('hidden');
-        out.textContent = 'Kamera aktif. Arahkan ke QR/Barcode...';
-        if ('BarcodeDetector' in window) {
-          const det = new BarcodeDetector();
-          const loop = async () => {
-            if (!camStream) return;
+      const handleDetected = (val) => {
+        lastVal = val || '';
+        out.textContent = lastVal || 'QR/Barcode tidak terdeteksi pada gambar ini.';
+        out.classList.toggle('jm-muted', !lastVal);
+        openBtn.classList.toggle('hidden', !/^https?:\/\//i.test(lastVal));
+        if (lastVal) safeToast('QR terdeteksi!');
+      };
+
+      const scanImageFile = (file) => {
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        pWrap.classList.remove('hidden'); imgEl.classList.remove('hidden'); vidEl.classList.add('hidden');
+        imgEl.src = url;
+        imgEl.onload = async () => {
+          if ('BarcodeDetector' in window) {
             try {
-              const codes = await det.detect(vidEl);
-              if (codes && codes.length) { handleDetected(codes[0].rawValue); stopCam(); return; }
+              const det = new BarcodeDetector();
+              const codes = await det.detect(imgEl);
+              if (codes && codes.length) { handleDetected(codes[0].rawValue); return; }
             } catch {}
-            requestAnimationFrame(loop);
-          };
-          loop();
+          }
+          handleDetected('');
+        };
+      };
+
+      scBody.querySelector('#jmScanFile').addEventListener('change', (e) => scanImageFile(e.target.files?.[0]));
+      scBody.querySelector('#jmScanCap').addEventListener('change', (e) => scanImageFile(e.target.files?.[0]));
+      scBody.querySelector('#jmScanCopy').addEventListener('click', () => { if (lastVal) { navigator.clipboard?.writeText(lastVal).catch(() => {}); safeToast('Hasil disalin!'); } });
+      openBtn.addEventListener('click', () => { if (/^https?:\/\//i.test(lastVal)) { if (typeof window.openOwnBrowser === 'function') window.openOwnBrowser(lastVal); else window.open(lastVal, '_blank'); } });
+
+      scBody.querySelector('#jmScanCamBtn').addEventListener('click', async () => {
+        stopCam();
+        try {
+          if (window.AndroidLauncher && typeof window.AndroidLauncher.requestCameraPermission === 'function') {
+            window.AndroidLauncher.requestCameraPermission();
+          }
+          camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+          pWrap.classList.remove('hidden'); imgEl.classList.add('hidden'); vidEl.classList.remove('hidden');
+          vidEl.srcObject = camStream;
+          if ('BarcodeDetector' in window) {
+            const det = new BarcodeDetector();
+            const loop = async () => {
+              if (!camStream) return;
+              try {
+                const codes = await det.detect(vidEl);
+                if (codes && codes.length) { handleDetected(codes[0].rawValue); stopCam(); return; }
+              } catch {}
+              requestAnimationFrame(loop);
+            };
+            loop();
+          }
+        } catch { out.textContent = 'Izin kamera ditolak / tidak tersedia — silakan gunakan tombol Foto atau Kamera HP.'; }
+      });
+    };
+
+    const drawGen = () => {
+      stopCam();
+      bScan.className = 'jm-btn !py-1.5 !text-[10.5px]';
+      bGen.className = 'jm-btn-accent !py-1.5 !text-[10.5px]';
+      scBody.innerHTML = `
+        <div class="jm-card p-3 rounded-2xl flex flex-col gap-2">
+          <select id="jmQrType" class="jm-input text-xs">
+            <option value="text">Teks / Link URL</option>
+            <option value="tel">Nomor Telepon</option>
+            <option value="mail">Email</option>
+            <option value="wifi">Wi-Fi (format: NAMA|SANDI)</option>
+          </select>
+          <textarea id="jmQrData" rows="2" class="jm-input text-xs" placeholder="Masukkan link, teks, nomor HP, atau NamaWiFi|Password..."></textarea>
+          <button id="jmQrMake" type="button" class="jm-btn-accent text-xs">⬛ Buat Kode QR</button>
+          <div class="p-3 bg-white rounded-2xl mx-auto"><img id="jmQrPrev" class="w-40 h-40 object-contain" alt="QR Code" /></div>
+          <div class="flex gap-1.5">
+            <button id="jmQrSave" type="button" class="jm-btn-accent flex-1 text-xs">💾 Simpan Galeri</button>
+            <button id="jmQrCopy" type="button" class="jm-btn flex-1 text-xs">📋 Salin Teks</button>
+          </div>
+        </div>`;
+
+      const typeEl = scBody.querySelector('#jmQrType');
+      const dataEl = scBody.querySelector('#jmQrData');
+      const prevEl = scBody.querySelector('#jmQrPrev');
+      let lastQrUrl = '', lastText = '';
+
+      const makeQr = () => {
+        const raw = dataEl.value.trim() || 'https://jarvis.local';
+        if (typeEl.value === 'tel') lastText = 'tel:' + raw.replace(/\s+/g, '');
+        else if (typeEl.value === 'mail') lastText = 'mailto:' + raw;
+        else if (typeEl.value === 'wifi') {
+          const [ssid = '', pwd = ''] = raw.split('|');
+          lastText = `WIFI:T:WPA;S:${ssid.trim()};P:${pwd.trim()};;`;
+        } else lastText = raw;
+        lastQrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(lastText)}`;
+        prevEl.src = lastQrUrl;
+      };
+      scBody.querySelector('#jmQrMake').addEventListener('click', makeQr);
+      scBody.querySelector('#jmQrCopy').addEventListener('click', () => { navigator.clipboard?.writeText(lastText).catch(() => {}); safeToast('Isi QR disalin!'); });
+      scBody.querySelector('#jmQrSave').addEventListener('click', async () => {
+        if (!lastQrUrl) makeQr();
+        try {
+          const res = await fetch(lastQrUrl);
+          const blob = await res.blob();
+          jarvisSaveBlobOrData(blob, `jarvis-qr-${Date.now()}.png`, 'image/png', false);
+        } catch {
+          safeToast('Gagal mengunduh QR — pastikan internet aktif.');
         }
-      } catch { out.textContent = 'Izin kamera ditolak / tidak tersedia — silakan gunakan tombol Pilih Foto.'; }
-    });
+      });
+      makeQr();
+    };
+
+    bScan.addEventListener('click', () => { tab = 'scan'; drawScan(); });
+    bGen.addEventListener('click', () => { tab = 'gen'; drawGen(); });
+    registerCleanup(body, stopCam);
+    drawScan();
   }
 
   function renderPerekam(body) {
@@ -6484,52 +6694,68 @@ header, #mainTaskbar {
   }
 
 
-  // ==================== VIDEO KAMERA (DEPAN/BELAKANG + INTERNAL/DRIVE) ====================
+  // ==================== VIDEO KAMERA PRO (DEPAN/BELAKANG/DUAL + TIMER + GALERI NATIVE) ====================
   function renderVideoCam(body) {
-    let stream = null, rec = null, chunks = [], timerIv = null, secs = 0;
-    let facing = 'environment';
+    let stream1 = null, stream2 = null, rec = null, chunks = [], timerIv = null, secs = 0, rafId = null, cdIv = null;
+    let mode = 'back', paused = false, timerSec = 0, showGrid = false, zoom = 1;
     let saveTarget = readStore('jm_vid_storage', 'internal');
     let clips = [];
 
-    body.innerHTML = `<div class="jm-app p-2.5 flex flex-col gap-2 h-full overflow-y-auto thin-scroll">
-      <div class="relative rounded-2xl overflow-hidden bg-black flex-1 min-h-[200px] flex items-center justify-center border border-white/10">
-        <video id="jmVidPrev" autoplay playsinline muted class="w-full h-full object-cover"></video>
-        <div id="jmVidBadge" class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/60 text-cyan-200 border border-cyan-400/30">BELAKANG</div>
+    body.innerHTML = `<div class="jm-app p-2 flex flex-col gap-1.5 h-full overflow-y-auto thin-scroll">
+      <div class="relative rounded-2xl overflow-hidden bg-black flex items-center justify-center border border-white/10 w-full" style="aspect-ratio:16/9; max-height:280px;">
+        <video id="jmVidV1" autoplay playsinline muted class="w-full h-full object-cover"></video>
+        <video id="jmVidV2" autoplay playsinline muted class="hidden"></video>
+        <canvas id="jmVidCvs" class="hidden w-full h-full object-cover"></canvas>
+        <div id="jmVidGrid" class="hidden pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3"><div class="border-r border-b border-white/25"></div><div class="border-r border-b border-white/25"></div><div class="border-b border-white/25"></div><div class="border-r border-b border-white/25"></div><div class="border-r border-b border-white/25"></div><div class="border-b border-white/25"></div><div class="border-r border-white/25"></div><div class="border-r border-white/25"></div><div></div></div>
+        <div id="jmVidCnt" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center text-6xl font-black text-white bg-black/30"></div>
+        <div id="jmVidBadge" class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-black/65 text-cyan-200 border border-cyan-400/30">BELAKANG</div>
         <div id="jmVidTimer" class="hidden absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-rose-600 text-white">● 00:00</div>
-        <div id="jmVidFb" class="hidden absolute inset-0 flex flex-col items-center justify-center p-4 text-center text-white/85 text-xs gap-2 bg-black/80">
-          <span class="text-3xl">🎥</span>
+        <div id="jmVidFb" class="hidden absolute inset-0 flex flex-col items-center justify-center p-4 text-center text-white/85 text-xs gap-1.5 bg-black/85">
+          <span class="text-2xl">🎥</span>
           <p>Kamera video tidak tersedia atau izin belum aktif.</p>
-          <p class="text-[10px] opacity-70">Klik <b>Video HP</b> untuk merekam langsung memakai kamera bawaan.</p>
+          <p class="text-[10px] opacity-70">Gunakan tombol <b>Video HP</b> untuk merekam langsung.</p>
         </div>
       </div>
-      <div class="flex flex-wrap items-center justify-between gap-1.5 text-[10px]">
-        <div class="flex items-center gap-1">
-          <span class="jm-muted">Simpan:</span>
-          <button id="jmVidInt" type="button" class="px-2 py-1 rounded-lg border font-semibold">📱 Internal HP</button>
-          <button id="jmVidDrv" type="button" class="px-2 py-1 rounded-lg border font-semibold">☁️ Google Drive</button>
+
+      <div class="flex flex-wrap items-center justify-between gap-1 text-[9.5px]">
+        <div class="flex gap-1">
+          <button data-vmode="back" type="button" class="px-2 py-1 rounded-lg border font-bold border-cyan-400/50 bg-cyan-500/20 text-cyan-100">Belakang</button>
+          <button data-vmode="front" type="button" class="px-2 py-1 rounded-lg border font-bold border-white/15 bg-white/5 text-white/75">Depan</button>
+          <button data-vmode="dual" type="button" class="px-2 py-1 rounded-lg border font-bold border-white/15 bg-white/5 text-white/75">Dual PiP</button>
         </div>
+        <div class="flex gap-1">
+          <button id="jmVidTmBtn" type="button" class="px-2 py-1 rounded-lg border border-white/15 bg-white/5 text-white/80">⏱ OFF</button>
+          <button id="jmVidGridBtn" type="button" class="px-2 py-1 rounded-lg border border-white/15 bg-white/5 text-white/80">▦ Grid</button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 text-[9.5px]">
+        <span class="jm-muted">Zoom</span>
+        <input id="jmVidZoom" type="range" min="1" max="3" step="0.1" value="1" class="flex-1" />
+        <span id="jmVidZoomLbl" class="font-mono w-7">1.0×</span>
+        <button id="jmVidInt" type="button" class="px-2 py-1 rounded-lg border font-semibold">📱 Galeri</button>
+        <button id="jmVidDrv" type="button" class="px-2 py-1 rounded-lg border font-semibold">☁️ Drive</button>
         <label class="px-2 py-1 rounded-lg border border-emerald-400/40 bg-emerald-500/15 text-emerald-200 font-semibold cursor-pointer">
-          🎥 Video HP
-          <input id="jmVidNative" type="file" accept="video/*" capture="environment" class="hidden" />
+          🎥 Video HP<input id="jmVidNative" type="file" accept="video/*" capture="environment" class="hidden" />
         </label>
       </div>
-      <div class="flex items-center justify-center gap-2 shrink-0">
-        <button id="jmVidFlip" type="button" class="jm-btn">🔄 Depan/Belakang</button>
-        <button id="jmVidRecBtn" type="button" class="jm-btn-accent px-4">⏺ Rekam</button>
-        <button id="jmVidStopBtn" type="button" class="jm-btn" disabled>⏹ Stop</button>
+
+      <div class="flex items-center justify-center gap-1.5 shrink-0">
+        <button id="jmVidRecBtn" type="button" class="jm-btn-accent px-4 !py-1.5">⏺ Rekam</button>
+        <button id="jmVidPauseBtn" type="button" class="jm-btn !py-1.5" disabled>⏸ Jeda</button>
+        <button id="jmVidStopBtn" type="button" class="jm-btn !py-1.5" disabled>⏹ Stop</button>
+        <button id="jmVidSnapBtn" type="button" class="jm-btn !py-1.5" title="Ambil Foto">📸</button>
       </div>
       <div id="jmVidList" class="flex flex-col gap-1.5"></div>
     </div>`;
 
-    const video = body.querySelector('#jmVidPrev');
-    const fb = body.querySelector('#jmVidFb');
-    const badge = body.querySelector('#jmVidBadge');
-    const timerEl = body.querySelector('#jmVidTimer');
-    const recBtn = body.querySelector('#jmVidRecBtn');
-    const stopBtn = body.querySelector('#jmVidStopBtn');
+    const v1 = body.querySelector('#jmVidV1'), v2 = body.querySelector('#jmVidV2'), cvs = body.querySelector('#jmVidCvs');
+    const gridEl = body.querySelector('#jmVidGrid'), cntEl = body.querySelector('#jmVidCnt');
+    const fb = body.querySelector('#jmVidFb'), badge = body.querySelector('#jmVidBadge');
+    const timerEl = body.querySelector('#jmVidTimer'), recBtn = body.querySelector('#jmVidRecBtn');
+    const pauseBtn = body.querySelector('#jmVidPauseBtn'), stopBtn = body.querySelector('#jmVidStopBtn');
     const listEl = body.querySelector('#jmVidList');
-    const btnInt = body.querySelector('#jmVidInt');
-    const btnDrv = body.querySelector('#jmVidDrv');
+    const btnInt = body.querySelector('#jmVidInt'), btnDrv = body.querySelector('#jmVidDrv');
 
     const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
     const updSt = () => {
@@ -6543,100 +6769,158 @@ header, #mainTaskbar {
 
     const renderList = () => {
       listEl.innerHTML = clips.map((c, i) => `
-        <div class="jm-card p-2 rounded-xl flex flex-col gap-1.5">
+        <div class="jm-card p-2 rounded-xl flex flex-col gap-1">
           <div class="flex items-center justify-between text-[10px]">
             <span class="font-semibold truncate">${esc(c.name)} (${esc(c.dur)})</span>
-            <div class="flex gap-1.5">
-              <a href="${c.url}" download="${esc(c.name)}" class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-200 border border-cyan-400/30">Unduh</a>
+            <div class="flex gap-1">
+              <button type="button" data-vsave="${i}" class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-200 border border-cyan-400/30">Simpan</button>
               <button type="button" data-vdel="${i}" class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-200">×</button>
             </div>
           </div>
           <video src="${c.url}" controls class="w-full max-h-36 rounded-lg bg-black"></video>
         </div>`).join('');
+      listEl.querySelectorAll('[data-vsave]').forEach(b => b.addEventListener('click', () => {
+        const c = clips[Number(b.dataset.vsave)];
+        jarvisSaveBlobOrData(c.blob, c.name, c.mime, saveTarget === 'drive');
+      }));
       listEl.querySelectorAll('[data-vdel]').forEach(b => b.addEventListener('click', () => {
         const idx = Number(b.dataset.vdel);
         try { URL.revokeObjectURL(clips[idx].url); } catch {}
-        clips.splice(idx, 1);
-        renderList();
+        clips.splice(idx, 1); renderList();
       }));
     };
 
-    const handleBlob = (blob, ext, durText) => {
+    const handleBlob = (blob, ext, mime, durText) => {
       const url = URL.createObjectURL(blob);
       const name = `jarvis-video-${Date.now()}.${ext}`;
-      clips.unshift({ url, name, dur: durText });
-      if (clips.length > 5) { const old = clips.pop(); try { URL.revokeObjectURL(old.url); } catch {} }
+      clips.unshift({ url, name, dur: durText, blob, mime });
+      if (clips.length > 4) { const old = clips.pop(); try { URL.revokeObjectURL(old.url); } catch {} }
       renderList();
-      try {
-        const a = document.createElement('a'); a.href = url; a.download = name;
-        document.body.appendChild(a); a.click(); a.remove();
-      } catch {}
-      if (saveTarget === 'drive') {
-        safeToast('Video diunduh! Membuka Google Drive untuk unggah...');
-        if (typeof window.openOwnBrowser === 'function') window.openOwnBrowser('https://drive.google.com/drive/my-drive');
-        else window.open('https://drive.google.com/drive/my-drive', '_blank');
-      } else {
-        safeToast('Video tersimpan di perangkat (' + name + ')');
-      }
+      jarvisSaveBlobOrData(blob, name, mime, saveTarget === 'drive');
     };
 
-    const stopStream = () => {
-      clearInterval(timerIv);
+    const stopAll = () => {
+      clearInterval(timerIv); clearInterval(cdIv);
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
       if (rec && rec.state !== 'inactive') { try { rec.stop(); } catch {} }
-      if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+      if (stream1) { stream1.getTracks().forEach(t => t.stop()); stream1 = null; }
+      if (stream2) { stream2.getTracks().forEach(t => t.stop()); stream2 = null; }
+    };
+
+    const startDualLoop = () => {
+      const ctx = cvs.getContext('2d');
+      const loop = () => {
+        if (!stream1) return;
+        const w = v1.videoWidth || 640, h = v1.videoHeight || 360;
+        if (cvs.width !== w || cvs.height !== h) { cvs.width = w; cvs.height = h; }
+        ctx.drawImage(v1, 0, 0, w, h);
+        if (stream2 && v2.videoWidth) {
+          const pw = Math.round(w * 0.28), ph = Math.round(pw * (v2.videoHeight / v2.videoWidth));
+          ctx.save(); ctx.translate(w - 12, h - ph - 12); ctx.scale(-1, 1);
+          ctx.drawImage(v2, 0, 0, pw, ph); ctx.restore();
+          ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 3;
+          ctx.strokeRect(w - pw - 12, h - ph - 12, pw, ph);
+        }
+        rafId = requestAnimationFrame(loop);
+      };
+      loop();
     };
 
     const startCam = async () => {
-      stopStream();
-      badge.textContent = facing === 'user' ? 'DEPAN' : 'BELAKANG';
-      video.style.transform = facing === 'user' ? 'scaleX(-1)' : 'none';
+      stopAll();
+      fb.classList.add('hidden');
+      v1.classList.remove('hidden'); cvs.classList.add('hidden');
+      badge.textContent = mode === 'front' ? 'DEPAN' : (mode === 'dual' ? 'DUAL PiP' : 'BELAKANG');
+      v1.style.transform = `${mode === 'front' ? 'scaleX(-1) ' : ''}scale(${zoom})`;
       try {
         if (window.AndroidLauncher && typeof window.AndroidLauncher.requestCameraPermission === 'function') {
           window.AndroidLauncher.requestCameraPermission();
         }
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing } }, audio: true });
-        video.srcObject = stream;
-        fb.classList.add('hidden');
-      } catch {
-        fb.classList.remove('hidden');
-      }
+        stream1 = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: mode === 'front' ? 'user' : 'environment' } }, audio: true });
+        v1.srcObject = stream1;
+        if (mode === 'dual') {
+          try {
+            stream2 = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'user' } }, audio: false });
+            v2.srcObject = stream2; v1.classList.add('hidden'); cvs.classList.remove('hidden');
+            startDualLoop();
+          } catch {
+            safeToast('Perangkat ini hanya mendukung 1 kamera aktif bersamaan; memakai kamera belakang.');
+          }
+        }
+      } catch { fb.classList.remove('hidden'); }
     };
 
-    body.querySelector('#jmVidFlip').addEventListener('click', () => {
-      facing = facing === 'environment' ? 'user' : 'environment';
-      startCam();
-    });
-    recBtn.addEventListener('click', () => {
-      if (!stream) { startCam(); safeToast('Aktifkan kamera dulu, lalu tekan Rekam.'); return; }
-      chunks = []; secs = 0;
+    const beginRecord = () => {
+      if (!stream1) { startCam(); safeToast('Aktifkan kamera dulu, lalu tekan Rekam.'); return; }
+      chunks = []; secs = 0; paused = false;
+      let recStream = stream1;
+      if (mode === 'dual' && stream2 && cvs.captureStream) {
+        const cs = cvs.captureStream(24);
+        stream1.getAudioTracks().forEach(t => cs.addTrack(t));
+        recStream = cs;
+      }
       const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus') ? 'video/webm;codecs=vp8,opus'
-        : (MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : '');
-      try {
-        rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
-      } catch { safeToast('Perekaman video tidak didukung browser ini.'); return; }
+        : (MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : 'video/mp4');
+      try { rec = new MediaRecorder(recStream, { mimeType: mime }); }
+      catch { try { rec = new MediaRecorder(recStream); } catch { safeToast('Rekam video tidak didukung di browser ini.'); return; } }
       rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
       rec.onstop = () => {
-        clearInterval(timerIv);
-        timerEl.classList.add('hidden');
-        recBtn.disabled = false; stopBtn.disabled = true;
-        const blob = new Blob(chunks, { type: mime || 'video/webm' });
-        handleBlob(blob, 'webm', fmt(secs));
+        clearInterval(timerIv); timerEl.classList.add('hidden');
+        recBtn.disabled = false; pauseBtn.disabled = true; stopBtn.disabled = true; pauseBtn.textContent = '⏸ Jeda';
+        const finalMime = rec.mimeType || 'video/webm';
+        const ext = finalMime.includes('mp4') ? 'mp4' : 'webm';
+        handleBlob(new Blob(chunks, { type: finalMime }), ext, finalMime, fmt(secs));
       };
       rec.start();
-      recBtn.disabled = true; stopBtn.disabled = false;
+      recBtn.disabled = true; pauseBtn.disabled = false; stopBtn.disabled = false;
       timerEl.textContent = '● 00:00'; timerEl.classList.remove('hidden');
-      timerIv = setInterval(() => { secs++; timerEl.textContent = '● ' + fmt(secs); }, 1000);
+      timerIv = setInterval(() => { if (!paused) { secs++; timerEl.textContent = '● ' + fmt(secs); } }, 1000);
+    };
+
+    body.querySelectorAll('[data-vmode]').forEach(b => b.addEventListener('click', () => {
+      mode = b.dataset.vmode;
+      body.querySelectorAll('[data-vmode]').forEach(x => {
+        x.className = 'px-2 py-1 rounded-lg border font-bold ' + (x === b ? 'border-cyan-400/50 bg-cyan-500/20 text-cyan-100' : 'border-white/15 bg-white/5 text-white/75');
+      });
+      startCam();
+    }));
+    const tOpts = [0, 3, 5, 10];
+    body.querySelector('#jmVidTmBtn').addEventListener('click', (e) => {
+      timerSec = tOpts[(tOpts.indexOf(timerSec) + 1) % tOpts.length];
+      e.target.textContent = timerSec ? `⏱ ${timerSec}d` : '⏱ OFF';
+    });
+    body.querySelector('#jmVidGridBtn').addEventListener('click', () => { showGrid = !showGrid; gridEl.classList.toggle('hidden', !showGrid); });
+    body.querySelector('#jmVidZoom').addEventListener('input', (e) => {
+      zoom = Number(e.target.value) || 1;
+      body.querySelector('#jmVidZoomLbl').textContent = zoom.toFixed(1) + '×';
+      v1.style.transform = `${mode === 'front' ? 'scaleX(-1) ' : ''}scale(${zoom})`;
+    });
+    recBtn.addEventListener('click', () => {
+      if (!timerSec) { beginRecord(); return; }
+      clearInterval(cdIv); let left = timerSec;
+      cntEl.textContent = left; cntEl.classList.remove('hidden');
+      cdIv = setInterval(() => { left--; if (left <= 0) { clearInterval(cdIv); cntEl.classList.add('hidden'); beginRecord(); } else cntEl.textContent = left; }, 1000);
+    });
+    pauseBtn.addEventListener('click', () => {
+      if (!rec) return;
+      if (rec.state === 'recording') { rec.pause(); paused = true; pauseBtn.textContent = '▶ Lanjut'; }
+      else if (rec.state === 'paused') { rec.resume(); paused = false; pauseBtn.textContent = '⏸ Jeda'; }
     });
     stopBtn.addEventListener('click', () => { if (rec && rec.state !== 'inactive') rec.stop(); });
+    body.querySelector('#jmVidSnapBtn').addEventListener('click', () => {
+      if (!stream1 || !v1.videoWidth) return;
+      const c = document.createElement('canvas'); c.width = v1.videoWidth; c.height = v1.videoHeight;
+      c.getContext('2d').drawImage(mode === 'dual' && stream2 ? cvs : v1, 0, 0, c.width, c.height);
+      jarvisSaveBlobOrData(c.toDataURL('image/png'), `jarvis-snap-${Date.now()}.png`, 'image/png', false);
+    });
     body.querySelector('#jmVidNative').addEventListener('change', (ev) => {
-      const f = ev.target.files && ev.target.files[0];
-      if (!f) return;
+      const f = ev.target.files && ev.target.files[0]; if (!f) return;
       const ext = (f.name.split('.').pop() || 'mp4').toLowerCase();
-      handleBlob(f, ext, `${(f.size / 1048576).toFixed(1)} MB`);
+      handleBlob(f, ext, f.type || 'video/mp4', `${(f.size / 1048576).toFixed(1)} MB`);
       ev.target.value = '';
     });
 
-    registerCleanup(body, stopStream);
+    registerCleanup(body, stopAll);
     startCam();
   }
 
@@ -6901,45 +7185,245 @@ header, #mainTaskbar {
     gen();
   }
 
-  // ==================== DOMPETKU (KEUANGAN SEDERHANA) ====================
+  // ==================== DOMPETKU LENGKAP (TUNAI / BANK / E-WALLET + CSV/JSON) ====================
   function renderKeuangan(body) {
-    let items = readStore('jm_fin_items', []);
-    body.innerHTML = `<div class="jm-app p-2.5 flex flex-col gap-2 h-full overflow-y-auto thin-scroll">
-      <div id="jmFinSum" class="jm-card p-3 rounded-2xl text-center font-mono"></div>
-      <div class="jm-card p-2.5 rounded-2xl flex flex-col gap-1.5">
-        <input id="jmFinLbl" class="jm-input text-xs" placeholder="Keterangan (mis: Makan, Gaji)" />
-        <div class="flex gap-1.5">
-          <input id="jmFinAmt" type="number" class="jm-input text-xs flex-1" placeholder="Nominal (Rp)" />
-          <select id="jmFinTyp" class="jm-input text-xs w-24"><option value="in">Masuk</option><option value="out" selected>Keluar</option></select>
+    let items = readStore('jm_fin_v2', []);
+    let filterW = 'all';
+    const wallets = ['Tunai', 'Bank', 'E-Wallet'];
+    const cats = ['Makan', 'Transport', 'Belanja', 'Tagihan', 'Usaha', 'Gaji', 'Sedekah', 'Kesehatan', 'Pendidikan', 'Transfer', 'Lainnya'];
+    const rp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+
+    body.innerHTML = `<div class="jm-app p-2 flex flex-col gap-1.5 h-full overflow-y-auto thin-scroll">
+      <div id="jmFinSum" class="jm-card p-2.5 rounded-2xl"></div>
+      <div class="jm-card p-2 rounded-2xl flex flex-col gap-1.5 text-xs">
+        <div class="grid grid-cols-3 gap-1">
+          <select id="jmFinTyp" class="jm-input !text-[10.5px] !py-1"><option value="out">Pengeluaran</option><option value="in">Pemasukan</option><option value="trf">Transfer</option></select>
+          <select id="jmFinWal" class="jm-input !text-[10.5px] !py-1">${wallets.map(w => `<option>${w}</option>`).join('')}</select>
+          <select id="jmFinWal2" class="jm-input !text-[10.5px] !py-1 hidden">${wallets.map(w => `<option>${w}</option>`).join('')}</select>
+          <select id="jmFinCat" class="jm-input !text-[10.5px] !py-1">${cats.map(c => `<option>${c}</option>`).join('')}</select>
         </div>
-        <button id="jmFinAdd" type="button" class="jm-btn-accent text-xs">+ Catat Transaksi</button>
+        <div class="grid grid-cols-2 gap-1">
+          <input id="jmFinLbl" class="jm-input !text-[10.5px] !py-1" placeholder="Catatan transaksi..." />
+          <input id="jmFinAmt" type="number" class="jm-input !text-[10.5px] !py-1" placeholder="Nominal (Rp)" />
+        </div>
+        <div class="flex gap-1">
+          <input id="jmFinDate" type="date" class="jm-input !text-[10px] !py-1 flex-1" value="${new Date().toISOString().slice(0,10)}" />
+          <button id="jmFinAdd" type="button" class="jm-btn-accent !text-[10.5px] px-3">+ Catat</button>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-1 text-[9.5px]">
+        <div class="flex gap-1">
+          <button data-fw="all" class="px-2 py-0.5 rounded bg-cyan-500/25 border border-cyan-400/40 text-cyan-100">Semua</button>
+          ${wallets.map(w => `<button data-fw="${w}" class="px-2 py-0.5 rounded bg-white/5 border border-white/15 text-white/75">${w}</button>`).join('')}
+        </div>
+        <div class="flex gap-1">
+          <button id="jmFinCsv" class="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-200">CSV</button>
+          <button id="jmFinJson" class="px-2 py-0.5 rounded bg-blue-500/20 border border-blue-400/40 text-blue-200">JSON</button>
+          <label class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-200 cursor-pointer">Impor<input id="jmFinImp" type="file" accept=".json" class="hidden" /></label>
+        </div>
       </div>
       <div id="jmFinList" class="flex flex-col gap-1"></div>
     </div>`;
-    const rp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+
+    const typEl = body.querySelector('#jmFinTyp'), w2El = body.querySelector('#jmFinWal2'), catEl = body.querySelector('#jmFinCat');
+    typEl.addEventListener('change', () => {
+      const isTrf = typEl.value === 'trf';
+      w2El.classList.toggle('hidden', !isTrf);
+      catEl.classList.toggle('hidden', isTrf);
+    });
+
     const draw = () => {
+      const bal = { Tunai: 0, Bank: 0, 'E-Wallet': 0 };
       let inc = 0, exp = 0;
-      items.forEach(x => { if (x.t === 'in') inc += x.a; else exp += x.a; });
-      body.querySelector('#jmFinSum').innerHTML = `<div class="text-[10px] jm-muted">SALDO SAAT INI</div><div class="text-2xl font-black text-emerald-300">${rp(inc - exp)}</div><div class="text-[10px] flex justify-center gap-3 mt-1"><span class="text-emerald-400">+${rp(inc)}</span><span class="text-rose-400">−${rp(exp)}</span></div>`;
-      body.querySelector('#jmFinList').innerHTML = items.map((x, i) => `
-        <div class="jm-card px-2.5 py-1.5 rounded-xl flex items-center justify-between text-xs">
-          <span class="truncate">${esc(x.l)}</span>
-          <span class="flex items-center gap-2 font-mono ${x.t === 'in' ? 'text-emerald-300' : 'text-rose-300'}">${x.t === 'in' ? '+' : '−'}${rp(x.a)} <button data-fdel="${i}" class="text-white/50">×</button></span>
-        </div>`).join('');
+      items.forEach(x => {
+        if (x.t === 'in') { bal[x.w] = (bal[x.w] || 0) + x.a; inc += x.a; }
+        else if (x.t === 'out') { bal[x.w] = (bal[x.w] || 0) - x.a; exp += x.a; }
+        else if (x.t === 'trf') { bal[x.w] = (bal[x.w] || 0) - x.a; bal[x.w2] = (bal[x.w2] || 0) + x.a; }
+      });
+      const total = bal.Tunai + bal.Bank + bal['E-Wallet'];
+      body.querySelector('#jmFinSum').innerHTML = `
+        <div class="text-center font-mono">
+          <div class="text-[9.5px] jm-muted">TOTAL SALDO (TUNAI + DIGITAL)</div>
+          <div class="text-xl font-black text-emerald-300">${rp(total)}</div>
+          <div class="text-[9.5px] flex justify-center gap-3 mt-0.5"><span class="text-emerald-400">Masuk: ${rp(inc)}</span><span class="text-rose-400">Keluar: ${rp(exp)}</span></div>
+        </div>
+        <div class="grid grid-cols-3 gap-1 mt-1.5 text-[9.5px] font-mono text-center">
+          <div class="p-1 rounded-lg bg-white/5 border border-white/10"><div class="jm-muted">💵 Tunai</div><b>${rp(bal.Tunai)}</b></div>
+          <div class="p-1 rounded-lg bg-white/5 border border-white/10"><div class="jm-muted">🏦 Bank</div><b>${rp(bal.Bank)}</b></div>
+          <div class="p-1 rounded-lg bg-white/5 border border-white/10"><div class="jm-muted">📱 E-Wallet</div><b>${rp(bal['E-Wallet'])}</b></div>
+        </div>`;
+      const filtered = filterW === 'all' ? items : items.filter(x => x.w === filterW || x.w2 === filterW);
+      body.querySelector('#jmFinList').innerHTML = filtered.slice(0, 60).map((x, idx) => {
+        const realIdx = items.indexOf(x);
+        const col = x.t === 'in' ? 'text-emerald-300' : (x.t === 'out' ? 'text-rose-300' : 'text-cyan-300');
+        const pfx = x.t === 'in' ? '+' : (x.t === 'out' ? '−' : '⇄');
+        return `<div class="jm-card px-2 py-1.5 rounded-xl flex items-center justify-between text-[10.5px]">
+          <div class="min-w-0 pr-2"><div class="font-semibold truncate">${esc(x.l)}</div><div class="text-[9px] jm-muted">${esc(x.d || '')} • ${esc(x.t === 'trf' ? `${x.w}→${x.w2}` : `${x.w} • ${x.c}`)}</div></div>
+          <div class="flex items-center gap-1.5 shrink-0 font-mono ${col}"><b>${pfx}${rp(x.a)}</b><button data-fdel="${realIdx}" class="text-white/40">×</button></div>
+        </div>`;
+      }).join('') || `<p class="text-center text-[10px] jm-muted py-3">Belum ada transaksi.</p>`;
       body.querySelectorAll('[data-fdel]').forEach(b => b.addEventListener('click', () => {
-        items.splice(Number(b.dataset.fdel), 1); writeStore('jm_fin_items', items); draw();
+        items.splice(Number(b.dataset.fdel), 1); writeStore('jm_fin_v2', items); draw();
       }));
     };
-    body.querySelector('#jmFinAdd').addEventListener('click', () => {
-      const l = body.querySelector('#jmFinLbl').value.trim();
-      const a = Number(body.querySelector('#jmFinAmt').value);
-      const t = body.querySelector('#jmFinTyp').value;
-      if (!l || !a || a <= 0) return;
-      items.unshift({ l, a, t }); writeStore('jm_fin_items', items);
-      body.querySelector('#jmFinLbl').value = ''; body.querySelector('#jmFinAmt').value = '';
+
+    body.querySelectorAll('[data-fw]').forEach(b => b.addEventListener('click', () => {
+      filterW = b.dataset.fw;
+      body.querySelectorAll('[data-fw]').forEach(x => {
+        x.className = 'px-2 py-0.5 rounded border ' + (x === b ? 'bg-cyan-500/25 border-cyan-400/40 text-cyan-100' : 'bg-white/5 border-white/15 text-white/75');
+      });
       draw();
+    }));
+
+    body.querySelector('#jmFinAdd').addEventListener('click', () => {
+      const t = typEl.value, w = body.querySelector('#jmFinWal').value, w2 = w2El.value;
+      const c = t === 'trf' ? 'Transfer' : catEl.value;
+      const a = Number(body.querySelector('#jmFinAmt').value);
+      const l = body.querySelector('#jmFinLbl').value.trim() || (t === 'trf' ? `Transfer ${w} ke ${w2}` : c);
+      const d = body.querySelector('#jmFinDate').value;
+      if (!a || a <= 0) { safeToast('Masukkan nominal yang valid.'); return; }
+      items.unshift({ t, w, w2, c, a, l, d });
+      writeStore('jm_fin_v2', items);
+      body.querySelector('#jmFinLbl').value = ''; body.querySelector('#jmFinAmt').value = '';
+      draw(); safeToast('Transaksi dicatat!');
+    });
+
+    body.querySelector('#jmFinCsv').addEventListener('click', () => {
+      const rows = ['Tanggal,Tipe,Dompet,Tujuan,Kategori,Catatan,Nominal', ...items.map(x => `${x.d || ''},${x.t},${x.w},${x.w2 || ''},${x.c},"${String(x.l).replace(/"/g,'""')}",${x.a}`)];
+      jarvisSaveBlobOrData(new Blob([rows.join('\n')], { type: 'text/csv' }), `dompetku-${Date.now()}.csv`, 'text/csv', false);
+    });
+    body.querySelector('#jmFinJson').addEventListener('click', () => {
+      jarvisSaveBlobOrData(new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' }), `dompetku-${Date.now()}.json`, 'application/json', false);
+    });
+    body.querySelector('#jmFinImp').addEventListener('change', (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const arr = JSON.parse(r.result);
+          if (Array.isArray(arr)) { items = arr; writeStore('jm_fin_v2', items); draw(); safeToast('Data Dompetku berhasil diimpor!'); }
+        } catch { safeToast('File JSON tidak valid.'); }
+      };
+      r.readAsText(f); e.target.value = '';
     });
     draw();
+  }
+
+  // ==================== KASIR ONLINE, STOK BARANG & KATALOG ====================
+  function renderKasir(body) {
+    let tab = 'pos';
+    let prods = readStore('jm_pos_prods', [
+      { id: 1, name: 'Kopi Susu', cat: 'Minuman', buy: 7000, sell: 15000, stock: 25, ico: '☕' },
+      { id: 2, name: 'Roti Bakar', cat: 'Makanan', buy: 6000, sell: 12000, stock: 18, ico: '🍞' }
+    ]);
+    let sales = readStore('jm_pos_sales', []);
+    let cart = [];
+    const rp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+
+    body.innerHTML = `<div class="jm-app p-2 flex flex-col gap-1.5 h-full overflow-y-auto thin-scroll">
+      <div class="grid grid-cols-3 gap-1">
+        <button data-kt="pos" class="jm-btn-accent !py-1 !text-[10px]">🛒 Kasir</button>
+        <button data-kt="stok" class="jm-btn !py-1 !text-[10px]">📦 Stok & Katalog</button>
+        <button data-kt="riw" class="jm-btn !py-1 !text-[10px]">🧾 Riwayat</button>
+      </div>
+      <div id="jmKsBody" class="flex flex-col gap-1.5 flex-1"></div>
+    </div>`;
+
+    const kb = body.querySelector('#jmKsBody');
+    const drawTab = () => {
+      body.querySelectorAll('[data-kt]').forEach(b => b.className = (b.dataset.kt === tab ? 'jm-btn-accent' : 'jm-btn') + ' !py-1 !text-[10px]');
+      if (tab === 'pos') {
+        const sub = cart.reduce((s, x) => s + x.sell * x.qty, 0);
+        kb.innerHTML = `
+          <div class="grid grid-cols-2 gap-1.5">${prods.map(p => `
+            <button data-kadd="${p.id}" class="jm-card p-2 rounded-xl text-left active:scale-95 transition">
+              <div class="flex justify-between text-xs font-bold"><span>${esc(p.ico || '📦')} ${esc(p.name)}</span><span class="text-[9.5px] ${p.stock <= 5 ? 'text-rose-400' : 'jm-muted'}">Stok:${p.stock}</span></div>
+              <div class="text-[11px] font-mono text-emerald-300 mt-0.5">${rp(p.sell)}</div>
+            </button>`).join('')}
+          </div>
+          <div class="jm-card p-2 rounded-xl flex flex-col gap-1.5 text-xs">
+            <div class="font-bold text-[10.5px]">KERANJANG (${cart.reduce((a,b)=>a+b.qty,0)} item)</div>
+            ${cart.map((c, i) => `<div class="flex items-center justify-between text-[10.5px]"><span>${esc(c.name)} ×${c.qty}</span><span class="flex items-center gap-1 font-mono">${rp(c.sell*c.qty)} <button data-kmin="${i}" class="px-1.5 bg-white/10 rounded">−</button><button data-kpls="${i}" class="px-1.5 bg-white/10 rounded">+</button></span></div>`).join('') || '<div class="text-[10px] jm-muted">Ketuk produk di atas untuk menambah.</div>'}
+            <div class="border-t border-white/10 pt-1.5 flex justify-between font-mono font-bold text-sm"><span>TOTAL</span><span class="text-emerald-300">${rp(sub)}</span></div>
+            <div class="grid grid-cols-2 gap-1">
+              <select id="jmKsPay" class="jm-input !text-[10.5px] !py-1"><option>Tunai</option><option>QRIS</option><option>Transfer</option></select>
+              <input id="jmKsCash" type="number" class="jm-input !text-[10.5px] !py-1" placeholder="Uang diterima" value="${sub || ''}" />
+            </div>
+            <button id="jmKsPayBtn" type="button" class="jm-btn-accent !py-1.5 !text-xs">✅ Bayar & Cetak Struk</button>
+          </div>`;
+        kb.querySelectorAll('[data-kadd]').forEach(b => b.addEventListener('click', () => {
+          const p = prods.find(x => x.id === Number(b.dataset.kadd)); if (!p) return;
+          if (p.stock <= 0) { safeToast('Stok habis!'); return; }
+          const ex = cart.find(x => x.id === p.id);
+          if (ex) { if (ex.qty < p.stock) ex.qty++; else safeToast('Stok tidak cukup.'); }
+          else cart.push({ id: p.id, name: p.name, sell: p.sell, qty: 1 });
+          drawTab();
+        }));
+        kb.querySelectorAll('[data-kmin]').forEach(b => b.addEventListener('click', () => {
+          const i = Number(b.dataset.kmin); cart[i].qty--; if (cart[i].qty <= 0) cart.splice(i, 1); drawTab();
+        }));
+        kb.querySelectorAll('[data-kpls]').forEach(b => b.addEventListener('click', () => {
+          const i = Number(b.dataset.kpls); const p = prods.find(x => x.id === cart[i].id);
+          if (p && cart[i].qty < p.stock) { cart[i].qty++; drawTab(); } else safeToast('Stok maksimal.');
+        }));
+        kb.querySelector('#jmKsPayBtn').addEventListener('click', () => {
+          if (!cart.length) return;
+          const total = cart.reduce((s, x) => s + x.sell * x.qty, 0);
+          const cash = Number(kb.querySelector('#jmKsCash').value) || total;
+          const method = kb.querySelector('#jmKsPay').value;
+          if (method === 'Tunai' && cash < total) { safeToast('Uang kurang!'); return; }
+          cart.forEach(c => { const p = prods.find(x => x.id === c.id); if (p) p.stock = Math.max(0, p.stock - c.qty); });
+          const tx = { id: Date.now(), date: new Date().toLocaleString('id-ID'), items: [...cart], total, cash, change: Math.max(0, cash - total), method };
+          sales.unshift(tx);
+          writeStore('jm_pos_prods', prods); writeStore('jm_pos_sales', sales);
+          const receipt = `=== STRUK KASIR JARVIS ===\n${tx.date}
+${tx.items.map(x=>`${x.name} x${x.qty} = ${rp(x.sell*x.qty)}`).join('\n')}
+-------------------------
+TOTAL: ${rp(tx.total)} (${tx.method})
+Bayar: ${rp(tx.cash)}
+Kembali: ${rp(tx.change)}`;
+          navigator.clipboard?.writeText(receipt).catch(() => {});
+          cart = []; drawTab();
+          safeToast(`Lunas! Kembalian ${rp(tx.change)} (struk disalin).`);
+        });
+      } else if (tab === 'stok') {
+        kb.innerHTML = `
+          <div class="jm-card p-2 rounded-xl flex flex-col gap-1 text-xs">
+            <div class="grid grid-cols-2 gap-1">
+              <input id="jmStName" class="jm-input !text-[10.5px] !py-1" placeholder="Nama produk" />
+              <input id="jmStCat" class="jm-input !text-[10.5px] !py-1" placeholder="Kategori" />
+            </div>
+            <div class="grid grid-cols-3 gap-1">
+              <input id="jmStSell" type="number" class="jm-input !text-[10.5px] !py-1" placeholder="Harga Jual" />
+              <input id="jmStQty" type="number" class="jm-input !text-[10.5px] !py-1" placeholder="Stok" />
+              <input id="jmStIco" class="jm-input !text-[10.5px] !py-1" placeholder="Ikon 📦" value="📦" />
+            </div>
+            <button id="jmStAdd" type="button" class="jm-btn-accent !py-1 !text-xs">+ Tambah Produk</button>
+          </div>
+          <div class="flex flex-col gap-1">${prods.map((p, i) => `
+            <div class="jm-card px-2 py-1.5 rounded-xl flex items-center justify-between text-[10.5px]">
+              <div><b>${esc(p.ico)} ${esc(p.name)}</b><div class="text-[9px] jm-muted">${esc(p.cat)} • ${rp(p.sell)} • Stok: ${p.stock}</div></div>
+              <div class="flex gap-1"><button data-sp="${i}" class="px-1.5 py-0.5 bg-emerald-500/20 text-emerald-200 rounded">+1</button><button data-sd="${i}" class="px-1.5 py-0.5 bg-rose-500/20 text-rose-200 rounded">×</button></div>
+            </div>`).join('')}
+          </div>`;
+        kb.querySelector('#jmStAdd').addEventListener('click', () => {
+          const name = kb.querySelector('#jmStName').value.trim();
+          const sell = Number(kb.querySelector('#jmStSell').value);
+          const stock = Number(kb.querySelector('#jmStQty').value) || 0;
+          if (!name || !sell) { safeToast('Isi nama dan harga jual.'); return; }
+          prods.unshift({ id: Date.now(), name, cat: kb.querySelector('#jmStCat').value.trim() || 'Umum', buy: 0, sell, stock, ico: kb.querySelector('#jmStIco').value.trim() || '📦' });
+          writeStore('jm_pos_prods', prods); drawTab();
+        });
+        kb.querySelectorAll('[data-sp]').forEach(b => b.addEventListener('click', () => { prods[Number(b.dataset.sp)].stock++; writeStore('jm_pos_prods', prods); drawTab(); }));
+        kb.querySelectorAll('[data-sd]').forEach(b => b.addEventListener('click', () => { prods.splice(Number(b.dataset.sd), 1); writeStore('jm_pos_prods', prods); drawTab(); }));
+      } else {
+        const omzet = sales.reduce((s, x) => s + x.total, 0);
+        kb.innerHTML = `<div class="jm-card p-2 rounded-xl text-center font-mono"><div class="text-[9.5px] jm-muted">TOTAL OMZET (${sales.length} transaksi)</div><div class="text-lg font-black text-emerald-300">${rp(omzet)}</div></div>
+          <div class="flex flex-col gap-1">${sales.slice(0, 30).map(s => `<div class="jm-card px-2 py-1.5 rounded-xl text-[10px]"><div class="flex justify-between font-bold"><span>${esc(s.date)}</span><span class="text-emerald-300 font-mono">${rp(s.total)}</span></div><div class="jm-muted">${esc(s.method)} • ${s.items.map(x=>`${x.name}×${x.qty}`).join(', ')}</div></div>`).join('') || '<div class="text-center text-[10px] jm-muted py-3">Belum ada transaksi kasir.</div>'}</div>`;
+      }
+    };
+    body.querySelectorAll('[data-kt]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.kt; drawTab(); }));
+    drawTab();
   }
 
   // ==================== SKETSA / PAPAN GAMBAR ====================
@@ -7008,6 +7492,7 @@ header, #mainTaskbar {
     counter: renderCounter,
     qrgen: renderQrGen,
     keuangan: renderKeuangan,
+    kasir: renderKasir,
     sketsa: renderSketsa
   };
 })();
@@ -9796,7 +10281,7 @@ header, #mainTaskbar {
 
     // ==================== DIAGNOSTIK 3D: STORAGE, SIGNAL & SPECS ====================
     const SPECS_KEY = 'jarvis_tablet_specs_v1';
-    const DRAWER_KEY = 'jarvis_menu_utama_cats_v16';
+    const DRAWER_KEY = 'jarvis_menu_utama_cats_v17';
 
     let customSpecs = {};
     try { customSpecs = JSON.parse(localStorage.getItem(SPECS_KEY) || '{}') || {}; } catch { customSpecs = {}; }
@@ -10014,19 +10499,19 @@ header, #mainTaskbar {
           { name: 'ColorNote', icon: '📝', bg: '#eab308', url: '', builtin: 'colornote' },
           { name: 'Jam', icon: '🕒', bg: '#1e293b', url: '', builtin: 'jam' },
           { name: 'Kalender', icon: '📅', bg: '#dc2626', url: '', builtin: 'kalender' },
-          // Slide 2/2 — Kamera, Video & Utilitas Pendukung (12 ikon)
+          // Slide 2/2 — Kamera, Video, Keuangan, Kasir & Konverter Web (12 ikon)
           { name: 'Kamera', icon: '📷', bg: '#0284c7', url: '', builtin: 'kamera' },
           { name: 'Video', icon: '🎥', bg: '#dc2626', url: '', builtin: 'videocam' },
-          { name: 'Konverter', icon: '📐', bg: '#0d9488', url: '', builtin: 'konverter' },
-          { name: 'Terjemah', icon: '🌐', bg: '#2563eb', url: '', builtin: 'terjemah' },
-          { name: 'Kompas', icon: '🧭', bg: '#059669', url: '', builtin: 'kompas' },
-          { name: 'Waterpass', icon: '📏', bg: '#d97706', url: '', builtin: 'waterpass' },
-          { name: 'Stopwatch', icon: '⏱️', bg: '#334155', url: '', builtin: 'stopwatch' },
-          { name: 'Pomodoro', icon: '🍅', bg: '#e11d48', url: '', builtin: 'pomodoro' },
-          { name: 'Penghitung', icon: '🔢', bg: '#7c3aed', url: '', builtin: 'counter' },
-          { name: 'Buat QR', icon: '⬛', bg: '#0f172a', url: '', builtin: 'qrgen' },
           { name: 'Dompetku', icon: '💰', bg: '#15803d', url: '', builtin: 'keuangan' },
-          { name: 'Sketsa', icon: '🎨', bg: '#db2777', url: '', builtin: 'sketsa' }
+          { name: 'Kasir & Stok', icon: '🛒', bg: '#0d9488', url: '', builtin: 'kasir' },
+          { name: 'Convertio', icon: '🔄', bg: '#e11d48', url: 'https://convertio.co/id/' },
+          { name: 'CloudConvert', icon: '☁️', bg: '#b91c1c', url: 'https://cloudconvert.com/' },
+          { name: 'iLovePDF', icon: '📕', bg: '#dc2626', url: 'https://www.ilovepdf.com/id' },
+          { name: 'iLoveIMG', icon: '🖼️', bg: '#2563eb', url: 'https://www.iloveimg.com/id' },
+          { name: 'Photopea', icon: '🎨', bg: '#0f766e', url: 'https://www.photopea.com/' },
+          { name: 'Remove.bg', icon: '✂️', bg: '#334155', url: 'https://www.remove.bg/id' },
+          { name: 'CodeBeautify', icon: '💻', bg: '#4f46e5', url: 'https://codebeautify.org/' },
+          { name: 'Loyverse POS', icon: '🏪', bg: '#16a34a', url: 'https://loyverse.com/id' }
         ]
       },
       google: {
