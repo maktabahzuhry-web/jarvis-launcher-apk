@@ -43,6 +43,11 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.os.StatFs;
 import android.provider.Settings;
+import android.content.ContentValues;
+import android.media.MediaScannerConnection;
+import android.provider.MediaStore;
+import java.io.File;
+import java.io.FileOutputStream;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
@@ -1609,6 +1614,78 @@ public class MainActivity extends BridgeActivity {
         }
 
         @JavascriptInterface
+        public String saveMediaToGallery(String base64Data, String fileName, String mimeType) {
+            try {
+                if (base64Data == null || base64Data.isEmpty()) return "ERROR: Data kosong";
+                String cleanB64 = base64Data;
+                int comma = cleanB64.indexOf(',');
+                if (comma >= 0) cleanB64 = cleanB64.substring(comma + 1);
+                byte[] bytes = Base64.decode(cleanB64, Base64.DEFAULT);
+
+                String safeName = (fileName != null && !fileName.trim().isEmpty())
+                        ? fileName.trim().replaceAll("[^a-zA-Z0-9._-]", "_")
+                        : ("jarvis_" + System.currentTimeMillis());
+                String safeMime = (mimeType != null && !mimeType.trim().isEmpty())
+                        ? mimeType.trim()
+                        : "application/octet-stream";
+
+                boolean isImage = safeMime.startsWith("image/");
+                boolean isVideo = safeMime.startsWith("video/");
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    ContentValues cv = new ContentValues();
+                    cv.put(MediaStore.MediaColumns.DISPLAY_NAME, safeName);
+                    cv.put(MediaStore.MediaColumns.MIME_TYPE, safeMime);
+                    Uri collection;
+                    String relPath;
+                    if (isImage) {
+                        collection = MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
+                        relPath = Environment.DIRECTORY_DCIM + "/JARVIS";
+                    } else if (isVideo) {
+                        collection = MediaStore.Video.Media.EXTERNAL_CONTENT_URI;
+                        relPath = Environment.DIRECTORY_MOVIES + "/JARVIS";
+                    } else {
+                        collection = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
+                        relPath = Environment.DIRECTORY_DOWNLOADS + "/JARVIS";
+                    }
+                    cv.put(MediaStore.MediaColumns.RELATIVE_PATH, relPath);
+                    cv.put(MediaStore.MediaColumns.IS_PENDING, 1);
+
+                    Uri uri = getContentResolver().insert(collection, cv);
+                    if (uri == null) return "ERROR: Gagal membuat file di penyimpanan";
+                    try (OutputStream os = getContentResolver().openOutputStream(uri)) {
+                        if (os == null) return "ERROR: Gagal membuka stream penyimpanan";
+                        os.write(bytes);
+                        os.flush();
+                    }
+                    cv.clear();
+                    cv.put(MediaStore.MediaColumns.IS_PENDING, 0);
+                    getContentResolver().update(uri, cv, null, null);
+                    return "OK:" + relPath + "/" + safeName;
+                } else {
+                    String dirType = isImage ? Environment.DIRECTORY_DCIM
+                            : (isVideo ? Environment.DIRECTORY_MOVIES : Environment.DIRECTORY_DOWNLOADS);
+                    File dir = new File(Environment.getExternalStoragePublicDirectory(dirType), "JARVIS");
+                    if (!dir.exists() && !dir.mkdirs()) return "ERROR: Gagal membuat folder JARVIS";
+                    File out = new File(dir, safeName);
+                    try (FileOutputStream fos = new FileOutputStream(out)) {
+                        fos.write(bytes);
+                        fos.flush();
+                    }
+                    MediaScannerConnection.scanFile(
+                            MainActivity.this,
+                            new String[]{out.getAbsolutePath()},
+                            new String[]{safeMime},
+                            null
+                    );
+                    return "OK:" + out.getAbsolutePath();
+                }
+            } catch (Exception e) {
+                return "ERROR:" + (e.getMessage() != null ? e.getMessage() : "Gagal menyimpan");
+            }
+        }
+
+                @JavascriptInterface
         public boolean requestCameraPermission() {
             if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.CAMERA)
                     == PackageManager.PERMISSION_GRANTED) {
