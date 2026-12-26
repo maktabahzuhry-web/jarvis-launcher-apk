@@ -8620,9 +8620,10 @@ header, #mainTaskbar {
       if (vt && text) vt.textContent = text;
     }
 
-    function stopLiveVoice() {
+    function stopLiveVoice(closeWebLive = true) {
       voiceActive = false;
       window.__jarvisVoiceMode = 'idle';
+      window.__jarvisLiveWebActive = false;
       if (voiceHideTimer) { clearTimeout(voiceHideTimer); voiceHideTimer = null; }
       const btn = document.getElementById('talkJarvisBtn');
       const lbl = document.getElementById('talkLabel');
@@ -8632,6 +8633,9 @@ header, #mainTaskbar {
       if (pill) { pill.classList.add('hidden'); pill.classList.remove('flex'); }
       try { if (voiceRec) voiceRec.stop(); } catch {}
       try {
+        if (closeWebLive && window.AndroidLauncher && typeof window.AndroidLauncher.stopEmbeddedAiLiveVoice === 'function') {
+          window.AndroidLauncher.stopEmbeddedAiLiveVoice();
+        }
         if (window.AndroidLauncher && typeof window.AndroidLauncher.stopJarvisVoice === 'function') {
           window.AndroidLauncher.stopJarvisVoice();
         }
@@ -8685,10 +8689,18 @@ header, #mainTaskbar {
         window.__jarvisVoiceMode = 'speaking';
         showVoicePill(msg || 'Menjawab...', 'MENJAWAB...', true);
       } else if (state === 'error') {
+        voiceActive = false;
         window.__jarvisVoiceMode = 'idle';
-        showVoicePill(msg || 'Suara belum terdeteksi.', 'COBA LAGI', false);
+        const btn = document.getElementById('talkJarvisBtn');
+        const lbl = document.getElementById('talkLabel');
+        if (btn) btn.classList.add('wave-paused');
+        if (lbl) lbl.textContent = getVoiceButtonText();
+        showVoicePill(msg || 'Suara berhenti.', getVoiceButtonText(), false);
         if (voiceHideTimer) clearTimeout(voiceHideTimer);
-        voiceHideTimer = setTimeout(() => { stopLiveVoice(); }, 3200);
+        voiceHideTimer = setTimeout(() => {
+          const pill = document.getElementById('liveVoicePill');
+          if (pill) { pill.classList.add('hidden'); pill.classList.remove('flex'); }
+        }, 2200);
       } else if (state === 'idle') {
         window.__jarvisVoiceMode = 'idle';
         if (!voiceActive) {
@@ -8714,25 +8726,20 @@ header, #mainTaskbar {
     window.onJarvisLiveVoiceResult = (ok, msg) => {
       if (ok) {
         voiceActive = true;
+        window.__jarvisLiveWebActive = true;
         window.__jarvisVoiceMode = 'live';
         const appLbl = (typeof AI_APPS === 'object' && AI_APPS[activeAiId]?.label) ? AI_APPS[activeAiId].label : 'AI Live';
-        showVoicePill(`${appLbl} Live Audio aktif — ketuk lagi untuk berhenti.`, `${appLbl.toUpperCase()} LIVE`, true);
+        showVoicePill(`${appLbl} Live Audio aktif — ketuk Talk To Jarvis lagi untuk berhenti.`, `STOP ${appLbl.toUpperCase()}`, true);
         if (voiceHideTimer) clearTimeout(voiceHideTimer);
         voiceHideTimer = setTimeout(() => {
           const pill = document.getElementById('liveVoicePill');
           if (pill) { pill.classList.add('hidden'); pill.classList.remove('flex'); }
-        }, 3500);
+        }, 3200);
         return;
       }
-      // Jika tombol Live Audio web AI belum ketemu, fallback otomatis ke suara bawaan JARVIS
-      if (window.AndroidLauncher && typeof window.AndroidLauncher.startJarvisVoice === 'function') {
-        toast(msg || 'Live Audio web belum siap, beralih ke suara JARVIS...');
-        voiceActive = true;
-        showVoicePill('Silakan bicara sekarang (Bahasa Indonesia)...', 'MENDENGARKAN...', true);
-        try { window.AndroidLauncher.startJarvisVoice(); } catch {}
-      } else {
-        toast(msg || 'Buka ChatGPT atau Gemini di tab Aplikasi AI untuk Live Audio.');
-      }
+      // Jangan tabrak mikrofon dengan SpeechRecognizer Android jika sedang di tab Aplikasi AI (penyebab kode 5)
+      stopLiveVoice(false);
+      toast(msg || 'Ketuk ikon gelombang suara langsung di kolom ChatGPT/Gemini.');
     };
 
     function pickPreferredLiveAiKey() {
@@ -8754,9 +8761,9 @@ header, #mainTaskbar {
     });
 
     document.getElementById('talkJarvisBtn').addEventListener('click', () => {
-      if (voiceActive) {
-        stopLiveVoice();
-        toast('Mode suara JARVIS dihentikan');
+      if (voiceActive || window.__jarvisLiveWebActive) {
+        stopLiveVoice(true);
+        toast('Mode suara dihentikan');
         return;
       }
       // Prioritas utama: aktifkan Live Audio bawaan ChatGPT / Gemini di tab Aplikasi AI
@@ -10481,11 +10488,11 @@ header, #mainTaskbar {
     window.stripAiMarkdown = stripAiMarkdown;
 
     const OPENROUTER_FREE_MODELS = [
-      'meta-llama/llama-3.3-70b-instruct:free',
-      'google/gemma-2-9b-it:free',
-      'mistralai/mistral-7b-instruct:free',
-      'qwen/qwen-2.5-72b-instruct:free',
-      'deepseek/deepseek-r1-0528:free'
+      'openrouter/free',
+      'nvidia/nemotron-3.5-super-vl:free',
+      'nvidia/nemotron-3.5-lightning:free',
+      'google/gemma-4-26b-a4b-it:free',
+      'z-ai/glm-5.3:free'
     ];
 
     const AI_ENGINES = {
@@ -10869,13 +10876,13 @@ header, #mainTaskbar {
           const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${aiKeys.groq}` },
-            body: JSON.stringify({ model: 'llama-3.3-70b-versatile', messages: [{ role: 'user', content: promptText }] })
+            body: JSON.stringify({ model: 'openai/gpt-oss-120b', messages: [{ role: 'user', content: promptText }] })
           });
           const data = await res.json();
           finalReply = stripAiMarkdown(data?.choices?.[0]?.message?.content || data?.error?.message || 'Respons kosong.');
           if (pending) pending.innerHTML = `<span class="font-hud text-[7.5px] block mb-0.5" style="color:${th.accent}">GROQ</span><div class="whitespace-pre-wrap">${esc(finalReply)}</div>`;
         } else if (useMode === 'engine' && activeAiId === 'cloudflare' && aiKeys.cfAccountId && aiKeys.cfToken) {
-          const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(aiKeys.cfAccountId)}/ai/run/@cf/meta/llama-3.1-8b-instruct`, {
+          const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(aiKeys.cfAccountId)}/ai/run/@cf/zai-org/glm-4.7-flash`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${aiKeys.cfToken}` },
             body: JSON.stringify({ messages: [{ role: 'user', content: promptText }] })
@@ -10949,18 +10956,18 @@ header, #mainTaskbar {
               if (b64) parts.push({ inlineData: { mimeType: a.mime || 'image/png', data: b64 } });
             });
             route = '/ai/gemini';
-            payload = { model: 'gemini-2.5-flash', payload: { contents: [{ parts }] } };
+            payload = { model: 'gemini-3.5-flash-lite', payload: { contents: [{ parts }] } };
           } else if (activeAiId === 'groq') {
             route = '/ai/groq';
-            payload = { model: 'llama-3.3-70b-versatile', messages: [{ role: 'user', content: fullPrompt }] };
+            payload = { model: 'openai/gpt-oss-120b', messages: [{ role: 'user', content: fullPrompt }] };
           } else if (activeAiId === 'openrouter') {
             route = '/ai/openrouter';
-            const mdl = OPENROUTER_FREE_MODELS[Math.floor(Math.random() * OPENROUTER_FREE_MODELS.length)] || 'meta-llama/llama-3.3-70b-instruct:free';
+            const mdl = 'openrouter/free';
             payload = { model: mdl, messages: [{ role: 'user', content: fullPrompt }] };
             usedLabel = 'OPENROUTER • ' + (mdl.split('/')[1] || 'FREE').toUpperCase();
           } else if (activeAiId === 'cloudflare') {
             route = '/ai/cf';
-            payload = { model: '@cf/meta/llama-3.1-8b-instruct', payload: { messages: [{ role: 'user', content: fullPrompt }] } };
+            payload = { model: '@cf/zai-org/glm-4.7-flash', payload: { messages: [{ role: 'user', content: fullPrompt }] } };
           } else if (activeAiId === 'cohere') {
             route = '/ai/cohere';
             payload = { model: 'command-a-03-2025', messages: [{ role: 'user', content: fullPrompt }] };
