@@ -405,7 +405,16 @@ public class FloatingBrowserOverlay {
         }
         wv.setOverScrollMode(View.OVER_SCROLL_NEVER);
         wv.setLayerType(View.LAYER_TYPE_NONE, null);
+        if (shouldAutoDesktop(startUrl)) win.isDesktopMode = true;
         applyDesktopMode(wv, win.isDesktopMode);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
+            ws.setMediaPlaybackRequiresUserGesture(false);
+        }
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                CookieManager.getInstance().setAcceptThirdPartyCookies(wv, true);
+            }
+        } catch (Exception ignored) {}
         wv.addJavascriptInterface(new FloatBlobBridge(), "PkFloatBridge");
 
         // DownloadListener penuh (http/https, data:, blob:)
@@ -479,7 +488,15 @@ public class FloatingBrowserOverlay {
         wv.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                return false;
+                if (request == null || request.getUrl() == null) return false;
+                String scheme = request.getUrl().getScheme();
+                if (scheme == null) return false;
+                String s = scheme.toLowerCase();
+                if ("http".equals(s) || "https".equals(s) || "about".equals(s) || "data".equals(s) || "blob".equals(s)) {
+                    return false;
+                }
+                // Cegah redirect intent:// / bilibili:// / app:// memicu ERR_UNKNOWN_URL_SCHEME di WebView
+                return true;
             }
             @Override
             public void onPageFinished(WebView view, String url) {
@@ -504,6 +521,14 @@ public class FloatingBrowserOverlay {
                         renderTabs(win);
                     }
                 }
+            }
+            @Override
+            public void onPermissionRequest(final android.webkit.PermissionRequest request) {
+                try {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        request.grant(request.getResources());
+                    }
+                } catch (Exception ignored) {}
             }
             @Override
             public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
@@ -775,6 +800,18 @@ public class FloatingBrowserOverlay {
             }
         } catch (Exception ignored) {}
         return "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Mobile Safari/537.36";
+    }
+
+    private boolean shouldAutoDesktop(String url) {
+        if (url == null) return false;
+        String u = url.toLowerCase();
+        return u.contains("discord.com")
+                || u.contains("messenger.com")
+                || u.contains("web.whatsapp.com")
+                || u.contains("web.telegram.org")
+                || u.contains("tiktok.com")
+                || u.contains("threads.com")
+                || u.contains("threads.net");
     }
 
     private void applyDesktopMode(WebView wv, boolean desktop) {
