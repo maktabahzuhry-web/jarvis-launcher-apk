@@ -498,8 +498,11 @@ public class FloatingBrowserOverlay {
             @Override
             public void onReceivedTitle(WebView view, String title) {
                 if (title != null && !title.isEmpty()) {
-                    tab.title = title.length() > 18 ? title.substring(0, 18) : title;
-                    renderTabs(win);
+                    String next = title.length() > 18 ? title.substring(0, 18) : title;
+                    if (!next.equals(tab.title)) {
+                        tab.title = next;
+                        renderTabs(win);
+                    }
                 }
             }
             @Override
@@ -974,13 +977,16 @@ public class FloatingBrowserOverlay {
     }
 
     private void notifyCookiesChangedDelayed(long delayMs) {
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                CookieManager.getInstance().flush();
-            }
-        } catch (Exception ignored) {}
         if (onCookiesChanged == null) return;
-        mainHandler.postDelayed(onCookiesChanged, delayMs);
+        mainHandler.removeCallbacks(onCookiesChanged);
+        mainHandler.postDelayed(() -> {
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    CookieManager.getInstance().flush();
+                }
+            } catch (Exception ignored) {}
+            onCookiesChanged.run();
+        }, delayMs);
     }
 
     private int dp(int v) {

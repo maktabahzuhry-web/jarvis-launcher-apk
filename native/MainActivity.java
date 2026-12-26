@@ -97,6 +97,8 @@ public class MainActivity extends BridgeActivity {
     private static final String AI_PREFS = "jarvis_ai_prefs";
     private String embeddedAiLastUrl = "";
     private String embeddedAiCurrentKey = "";
+    private final android.os.Handler aiSyncHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable aiSyncRunnable = this::pushAiLoginStatusNow;
     private int embeddedLastX = -1, embeddedLastY = -1, embeddedLastW = -1, embeddedLastH = -1;
 
     @Override
@@ -255,26 +257,26 @@ public class MainActivity extends BridgeActivity {
 
     // Sinkronisasi otomatis cookie login AI ke WebView utama Launcher
     public void notifyAiLoginStatus() {
-        runOnUiThread(() -> {
-            try {
-                WebView webView = getBridge().getWebView();
-                if (webView == null) return;
-                String json = buildAiLoginStatusJson();
-                webView.evaluateJavascript(
-                        "if(window.onJarvisAiLoginUpdated) window.onJarvisAiLoginUpdated(" + json + ");",
-                        null
-                );
-            } catch (Exception ignored) {}
-        });
+        aiSyncHandler.removeCallbacks(aiSyncRunnable);
+        aiSyncHandler.postDelayed(aiSyncRunnable, 220);
+    }
+
+    private void pushAiLoginStatusNow() {
+        try {
+            WebView webView = getBridge().getWebView();
+            if (webView == null) return;
+            String json = buildAiLoginStatusJson();
+            webView.evaluateJavascript(
+                    "if(window.onJarvisAiLoginUpdated) window.onJarvisAiLoginUpdated(" + json + ");",
+                    null
+            );
+        } catch (Exception ignored) {}
     }
 
     private String buildAiLoginStatusJson() {
         JSONObject result = new JSONObject();
         CookieManager cm = CookieManager.getInstance();
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                cm.flush();
-            }
             String[] googleKeys = new String[] {
                     "SAPISID", "__Secure-1PSID", "__Secure-3PSID", "SID",
                     "__Secure-1PSIDTS", "__Secure-3PSIDTS", "SSID", "HSID", "APISID"
@@ -347,6 +349,16 @@ public class MainActivity extends BridgeActivity {
             }
         }
         return false;
+    }
+
+    @Override
+    public void onPause() {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                CookieManager.getInstance().flush();
+            }
+        } catch (Exception ignored) {}
+        super.onPause();
     }
 
     @Override
@@ -628,6 +640,7 @@ public class MainActivity extends BridgeActivity {
             } catch (Exception ignored) {}
             embeddedAiWebView = null;
         }
+        aiSyncHandler.removeCallbacksAndMessages(null);
         super.onDestroy();
     }
 
@@ -642,6 +655,11 @@ public class MainActivity extends BridgeActivity {
 
         @JavascriptInterface
         public void triggerAiLoginSync() {
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    CookieManager.getInstance().flush();
+                }
+            } catch (Exception ignored) {}
             notifyAiLoginStatus();
         }
 
