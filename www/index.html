@@ -8448,15 +8448,7 @@ header, #mainTaskbar {
           const curTheme = document.body.getAttribute('data-theme') || 'jarvis';
           const curSub = document.body.getAttribute('data-submode') || 'normal';
 
-          if (vPulse > 0.02) {
-            const amp = vPulse * (vMode === 'speaking' || vMode === 'live' ? 1.0 : 0.55);
-            const vib = 1 + amp * (Math.sin(nowT * 14) * 0.042 + Math.sin(nowT * 27) * 0.022);
-            const jx = Math.sin(nowT * 31) * 2.2 * amp;
-            const jy = Math.cos(nowT * 23) * 1.8 * amp;
-            ctx.translate(w / 2 + jx, h / 2 + jy);
-            ctx.scale(vib, vib);
-            ctx.translate(-w / 2, -h / 2);
-          }
+          // Bola tetap diam & stabil; efek suara ditampilkan sebagai gelombang ringan di bawah
 
           if (curTheme === 'jawa') {
             drawJawaBranchSphere(ctx, w, h, nowT, curSub !== 'dark');
@@ -8469,19 +8461,20 @@ header, #mainTaskbar {
           }
 
           if (vPulse > 0.02) {
-            const rBase = Math.min(w, h) * 0.31;
+            const rBase = Math.min(w, h) * 0.30;
             const cxR = w / 2, cyR = h / 2;
             const ringColor = vMode === 'listening'
               ? '52, 211, 153'
               : (curTheme === 'arab' ? '251, 191, 36' : '34, 211, 238');
-            for (let ri = 0; ri < 2; ri++) {
-              const phase = ((nowT * 1.15) + ri * 0.5) % 1;
-              const rr = rBase * (0.95 + phase * 0.42);
-              const alpha = (1 - phase) * 0.55 * vPulse;
+            const waveSpeed = vMode === 'listening' ? 0.65 : 0.95;
+            for (let ri = 0; ri < 3; ri++) {
+              const phase = ((nowT * waveSpeed) + ri / 3) % 1;
+              const rr = rBase * (0.96 + phase * 0.48);
+              const alpha = (1 - phase) * 0.50 * vPulse;
               ctx.beginPath();
               ctx.arc(cxR, cyR, rr, 0, Math.PI * 2);
               ctx.strokeStyle = `rgba(${ringColor}, ${alpha.toFixed(3)})`;
-              ctx.lineWidth = (2.8 - phase * 1.5) * vPulse;
+              ctx.lineWidth = (2.4 - phase * 1.3) * vPulse;
               ctx.stroke();
             }
           }
