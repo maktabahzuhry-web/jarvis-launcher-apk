@@ -125,9 +125,17 @@ public class MainActivity extends BridgeActivity {
         applyImmersiveFullscreen();
         prewarmNetworkDns();
 
+        java.util.ArrayList<String> reqPerms = new java.util.ArrayList<>();
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
                 != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.RECORD_AUDIO}, REQ_PERMS);
+            reqPerms.add(Manifest.permission.RECORD_AUDIO);
+        }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
+                != PackageManager.PERMISSION_GRANTED) {
+            reqPerms.add(Manifest.permission.CAMERA);
+        }
+        if (!reqPerms.isEmpty()) {
+            ActivityCompat.requestPermissions(this, reqPerms.toArray(new String[0]), REQ_PERMS);
         }
 
         try {
@@ -1598,6 +1606,20 @@ public class MainActivity extends BridgeActivity {
                     if (jarvisTts != null) jarvisTts.stop();
                 } catch (Exception ignored) {}
             });
+        }
+
+        @JavascriptInterface
+        public boolean requestCameraPermission() {
+            if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.CAMERA)
+                    == PackageManager.PERMISSION_GRANTED) {
+                return true;
+            }
+            runOnUiThread(() -> ActivityCompat.requestPermissions(
+                    MainActivity.this,
+                    new String[]{Manifest.permission.CAMERA},
+                    REQ_PERMS
+            ));
+            return false;
         }
 
         @JavascriptInterface
