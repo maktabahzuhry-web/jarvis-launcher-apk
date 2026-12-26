@@ -10281,7 +10281,7 @@ Kembali: ${rp(tx.change)}`;
 
     // ==================== DIAGNOSTIK 3D: STORAGE, SIGNAL & SPECS ====================
     const SPECS_KEY = 'jarvis_tablet_specs_v1';
-    const DRAWER_KEY = 'jarvis_menu_utama_cats_v17';
+    const DRAWER_KEY = 'jarvis_menu_utama_cats_v18';
 
     let customSpecs = {};
     try { customSpecs = JSON.parse(localStorage.getItem(SPECS_KEY) || '{}') || {}; } catch { customSpecs = {}; }
@@ -10520,8 +10520,8 @@ Kembali: ${rp(tx.change)}`;
           // Halaman 1/2 — Harian & Utama (12 ikon)
           { name: 'Drive', icon: '📁', bg: '#16a34a', url: 'https://drive.google.com' },
           { name: 'Gmail', icon: '📧', bg: '#dc2626', url: 'https://mail.google.com' },
-          { name: 'Docs', icon: '📄', bg: '#2563eb', url: 'https://docs.google.com' },
-          { name: 'Sheets', icon: '📈', bg: '#059669', url: 'https://sheets.google.com' },
+          { name: 'Calendar', icon: '📅', bg: '#2563eb', url: 'https://calendar.google.com' },
+          { name: 'Keep', icon: '💡', bg: '#ca8a04', url: 'https://keep.google.com' },
           { name: 'Meet', icon: '📹', bg: '#0d9488', url: 'https://meet.google.com' },
           { name: 'Photos', icon: '🖼️', bg: '#db2777', url: 'https://photos.google.com' },
           { name: 'Maps', icon: '🗺️', bg: '#0f766e', url: 'https://maps.google.com' },
@@ -10541,7 +10541,7 @@ Kembali: ${rp(tx.change)}`;
           { name: 'YT Studio', icon: '🎬', bg: '#b91c1c', url: 'https://studio.youtube.com' },
           { name: 'Blogger', icon: '✍️', bg: '#d97706', url: 'https://www.blogger.com' },
           { name: 'Trends', icon: '📈', bg: '#0d9488', url: 'https://trends.google.com' },
-          { name: 'Earth', icon: '🌍', bg: '#0f766e', url: 'https://earth.google.com' },
+          { name: 'Contacts', icon: '👤', bg: '#0284c7', url: 'https://contacts.google.com' },
           { name: 'News', icon: '📰', bg: '#1e40af', url: 'https://news.google.com' }
         ]
       },
@@ -10666,7 +10666,7 @@ Kembali: ${rp(tx.change)}`;
           { name: 'Bank BSI', icon: '🕌', bg: '#0d9488', url: 'https://www.bankbsi.co.id/' },
           { name: 'Meta Biz', icon: '📊', bg: '#2563eb', url: 'https://business.facebook.com/' },
           // Halaman 3/3 — Tagihan, Layanan Publik, Pulsa & Tiket (12 ikon)
-          { name: 'PLN', icon: '⚡', bg: '#0284c7', url: 'https://web.pln.co.id/' },
+          { name: 'PLN', icon: '⚡', bg: '#0284c7', url: 'https://layanan.pln.co.id/' },
           { name: 'BPJS JKN', icon: '🏥', bg: '#15803d', url: 'https://www.bpjs-kesehatan.go.id/' },
           { name: 'BPJS TK', icon: '🛡️', bg: '#166534', url: 'https://www.bpjsketenagakerjaan.go.id/' },
           { name: 'DJP Pajak', icon: '🧾', bg: '#1e3a8a', url: 'https://djponline.pajak.go.id/' },
