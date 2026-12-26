@@ -3335,6 +3335,7 @@ header, #mainTaskbar {
             <!-- Bottom Unified Bar: Search/URL/AI Mode (Google) OR Prompt+File (Mesin AI) -->
             <form id="aiChatForm" class="relative z-10 flex items-center gap-1 shrink-0">
               <input id="aiFileInput" type="file" accept="image/*,.txt,.md,.pdf,.csv,.json" multiple class="hidden" />
+              <button id="aiGoogleBackBtn" type="button" title="Kembali ke halaman sebelumnya" class="hidden px-2 py-1.5 rounded-lg border border-cyan-400/35 bg-cyan-500/10 hover:bg-cyan-500/25 accent-text text-[12px] leading-none font-bold transition shrink-0">‹</button>
               <button id="aiAttachBtn" type="button" title="Upload File / Gambar (Mesin AI)" class="px-2 py-1.5 rounded-lg border border-cyan-400/35 bg-cyan-500/10 hover:bg-cyan-500/25 accent-text text-[11px] transition shrink-0">📎</button>
               <input id="aiChatInput" type="text" placeholder="Tanya AI / tulis catatan..." autocomplete="off"
                 class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#020814]/90 border border-cyan-400/25 text-[10.5px] text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
@@ -10089,9 +10090,10 @@ header, #mainTaskbar {
 
     function syncEmbeddedAiWebView() {
       if (!hasNativeEmbeddedAi()) return;
+      const isGoogle = aiMode === 'google';
       const isApp = aiMode === 'app';
       const hasLoggedApp = isApp && !!activeAiId && !!AI_APPS[activeAiId];
-      if (!hasLoggedApp) {
+      if (!isGoogle && !hasLoggedApp) {
         hideNativeEmbeddedAi();
         return;
       }
@@ -10101,12 +10103,29 @@ header, #mainTaskbar {
         hideNativeEmbeddedAi();
         return;
       }
-      const r = box.getBoundingClientRect();
+      const rawR = box.getBoundingClientRect();
+      let topPx = rawR.top;
+      let bottomPx = rawR.bottom;
+      if (isGoogle) {
+        const cf = document.getElementById('aiChatForm');
+        if (cf) {
+          const cfr = cf.getBoundingClientRect();
+          if (cfr.width > 0 && cfr.bottom > 0 && cfr.bottom < window.innerHeight * 0.6) {
+            topPx = Math.max(topPx, cfr.bottom + 6);
+          }
+        }
+      }
+      const r = {
+        left: rawR.left,
+        top: topPx,
+        width: rawR.width,
+        height: Math.max(0, bottomPx - topPx)
+      };
       if (r.width < 60 || r.height < 80) {
         hideNativeEmbeddedAi();
         return;
       }
-      // Sembunyikan jika ada modal/popup/menu HTML terbuka di atas area kotak chat AI
+      // Sembunyikan jika ada modal/popup/menu HTML terbuka di atas area kotak chat AI / Google
       const cx = Math.min(window.innerWidth - 1, Math.max(0, r.left + r.width / 2));
       const cy = Math.min(window.innerHeight - 1, Math.max(0, r.top + Math.min(60, r.height / 2)));
       const topEl = document.elementFromPoint(cx, cy);
@@ -10114,12 +10133,13 @@ header, #mainTaskbar {
         hideNativeEmbeddedAi();
         return;
       }
-      const th = AI_APPS[activeAiId];
+      const targetKey = isGoogle ? 'google_search' : activeAiId;
+      const targetUrl = isGoogle ? (lastGoogleBrowserUrl || 'https://www.google.com') : AI_APPS[activeAiId].url;
       try {
         if (typeof window.AndroidLauncher.showEmbeddedAiForKey === 'function') {
           window.AndroidLauncher.showEmbeddedAiForKey(
-            activeAiId,
-            th.url,
+            targetKey,
+            targetUrl,
             r.left,
             r.top,
             r.width,
@@ -10129,7 +10149,7 @@ header, #mainTaskbar {
           );
         } else {
           window.AndroidLauncher.showEmbeddedAi(
-            th.url,
+            targetUrl,
             r.left,
             r.top,
             r.width,
@@ -10183,7 +10203,7 @@ header, #mainTaskbar {
     try { lastActiveAiAppId = localStorage.getItem(AI_ACTIVE_APP_STORE) || ''; } catch {}
     let activeAiId = aiKeys.gemini ? 'gemini_api' : (aiKeys.openrouter ? 'openrouter' : (aiKeys.groq ? 'groq' : (aiKeys.cfAccountId && aiKeys.cfToken ? 'cloudflare' : (aiKeys.cohere ? 'cohere' : 'pollinations'))));
     let lastGoogleInput = '';
-    let lastGoogleBrowserUrl = 'https://www.google.com/webhp?igu=1';
+    let lastGoogleBrowserUrl = 'https://www.google.com';
     let pendingAttachments = [];
 
     function renderAttachmentPreview() {
@@ -10265,6 +10285,8 @@ header, #mainTaskbar {
       if (selWrap) selWrap.classList.toggle('hidden', isG);
       if (markBtn) markBtn.classList.toggle('hidden', !isApp);
       if (attachBtn) attachBtn.classList.toggle('hidden', !isEng);
+      const gBackBtn = document.getElementById('aiGoogleBackBtn');
+      if (gBackBtn) gBackBtn.classList.toggle('hidden', !isG);
       if (chatForm) {
         chatForm.classList.toggle('hidden', isApp);
         const panel = chatForm.parentElement;
@@ -10352,7 +10374,7 @@ header, #mainTaskbar {
         title.textContent = aiMode === 'google' ? 'BROWSER BAWAAN • GOOGLE' : (aiMode === 'app' ? (hasLoggedApp ? th.label.toUpperCase() : 'APLIKASI AI (LOGIN)') : 'JARVIS v4.0');
         title.style.color = th.accent;
       }
-      const showNav = hasLoggedApp && hasNativeEmbeddedAi();
+      const showNav = (hasLoggedApp || aiMode === 'google') && hasNativeEmbeddedAi();
       const embBackBtn = document.getElementById('aiEmbeddedBackBtn');
       const embReloadBtn = document.getElementById('aiEmbeddedReloadBtn');
       const switchAccBtn = document.getElementById('aiSwitchAccountBtn');
@@ -10375,13 +10397,23 @@ header, #mainTaskbar {
       }
       if (sendBtn) sendBtn.style.background = th.accent;
 
-      if (aiMode !== 'app' || !hasLoggedApp) {
+      if (aiMode !== 'google' && (aiMode !== 'app' || !hasLoggedApp)) {
         hideNativeEmbeddedAi();
       }
       if (aiMode === 'google' && frame && box) {
-        box.classList.add('hidden');
-        frame.classList.remove('hidden');
-        if (frame.getAttribute('src') !== lastGoogleBrowserUrl) frame.setAttribute('src', lastGoogleBrowserUrl);
+        if (hasNativeEmbeddedAi()) {
+          frame.classList.add('hidden');
+          box.classList.remove('hidden');
+          box.innerHTML = `
+            <div class="h-full w-full flex items-center justify-center text-center p-2" style="color:${th.textMain}">
+              <span class="text-[9px] opacity-70">Memuat Google Browser...</span>
+            </div>`;
+          requestAnimationFrame(() => setTimeout(syncEmbeddedAiWebView, 30));
+        } else {
+          box.classList.add('hidden');
+          frame.classList.remove('hidden');
+          if (frame.getAttribute('src') !== lastGoogleBrowserUrl) frame.setAttribute('src', lastGoogleBrowserUrl);
+        }
       } else if (aiMode === 'app' && frame && box) {
         if (hasLoggedApp) {
           if (th.noIframe) {
@@ -10472,14 +10504,19 @@ header, #mainTaskbar {
           lastGoogleInput = q;
           const targetUrl = isLikelyUrl(q)
             ? (/^https?:\/\//i.test(q) ? q : 'https://' + q)
-            : `https://www.google.com/search?igu=1&q=${encodeURIComponent(q)}`;
+            : `https://www.google.com/search?q=${encodeURIComponent(q)}`;
           lastGoogleBrowserUrl = targetUrl;
-          const frame = document.getElementById('aiEmbedFrame');
-          const box = document.getElementById('aiChatMessages');
-          if (box) box.classList.add('hidden');
-          if (frame) {
-            frame.classList.remove('hidden');
-            frame.setAttribute('src', targetUrl);
+          if (hasNativeEmbeddedAi() && typeof window.AndroidLauncher.loadEmbeddedAiUrl === 'function') {
+            window.AndroidLauncher.loadEmbeddedAiUrl('google_search', targetUrl);
+            requestAnimationFrame(() => setTimeout(syncEmbeddedAiWebView, 30));
+          } else {
+            const frame = document.getElementById('aiEmbedFrame');
+            const box = document.getElementById('aiChatMessages');
+            if (box) box.classList.add('hidden');
+            if (frame) {
+              frame.classList.remove('hidden');
+              frame.setAttribute('src', targetUrl);
+            }
           }
           if (pending) pending.remove();
           return targetUrl;
@@ -10591,18 +10628,69 @@ header, #mainTaskbar {
       populateAiSelect();
       toast(`${AI_APPS[activeAiId].label}: ${aiLoggedMap[activeAiId] ? 'Ditandai sudah login ✓' : 'Status login dihapus'}`);
     });
+    document.getElementById('aiGoogleBackBtn')?.addEventListener('click', () => {
+      try {
+        if (window.AndroidLauncher && typeof window.AndroidLauncher.embeddedAiGoBack === 'function') {
+          window.AndroidLauncher.embeddedAiGoBack();
+        }
+      } catch {}
+    });
+    function showGoogleAccountPicker(key, label, baseUrl) {
+      let existing = document.getElementById('jarvisAccPicker');
+      if (existing) { existing.remove(); return; }
+      const panel = document.createElement('div');
+      panel.id = 'jarvisAccPicker';
+      panel.className = 'fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 p-4';
+      panel.innerHTML = `
+        <div class="w-full max-w-[280px] rounded-xl border border-cyan-400/50 bg-[#041124] p-3 text-cyan-50 shadow-2xl space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-hud text-[10px] font-bold text-cyan-300">GANTI AKUN • ${esc(label.toUpperCase())}</span>
+            <button type="button" id="japClose" class="text-rose-300 font-bold text-sm px-1">×</button>
+          </div>
+          <div class="text-[9px] text-slate-300 leading-snug">Pilih indeks akun Google yang ingin dipakai tetap (akan tersimpan permanen sampai Anda ubah lagi):</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            ${[0, 1, 2, 3].map(i => `<button type="button" data-acc-idx="${i}" class="py-1.5 rounded-lg border border-cyan-400/35 bg-cyan-500/15 hover:bg-cyan-500/30 text-[10px] font-hud text-white">Akun ${i + 1} (/u/${i})</button>`).join('')}
+          </div>
+          <button type="button" id="japAddAcc" class="w-full py-1.5 rounded-lg border border-emerald-400/50 bg-emerald-500/20 hover:bg-emerald-500/30 text-[10px] font-hud text-emerald-200">+ Login / Tambah Akun Google Lain</button>
+        </div>`;
+      document.body.appendChild(panel);
+      if (typeof hideNativeEmbeddedAi === 'function') hideNativeEmbeddedAi();
+      panel.querySelector('#japClose').onclick = () => { panel.remove(); if (typeof syncEmbeddedAiWebView === 'function') syncEmbeddedAiWebView(); };
+      panel.onclick = (ev) => { if (ev.target === panel) { panel.remove(); if (typeof syncEmbeddedAiWebView === 'function') syncEmbeddedAiWebView(); } };
+      panel.querySelectorAll('[data-acc-idx]').forEach(btn => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.accIdx);
+          panel.remove();
+          if (window.AndroidLauncher && typeof window.AndroidLauncher.selectGoogleAccountIndex === 'function') {
+            window.AndroidLauncher.selectGoogleAccountIndex(key, idx);
+            if (typeof toast === 'function') toast(`${label} beralih ke Akun ${idx + 1} (/u/${idx}) & tersimpan permanen ✓`);
+          }
+          setTimeout(() => { if (typeof syncEmbeddedAiWebView === 'function') syncEmbeddedAiWebView(); }, 80);
+        };
+      });
+      panel.querySelector('#japAddAcc').onclick = () => {
+        panel.remove();
+        if (window.AndroidLauncher && typeof window.AndroidLauncher.switchGoogleAccount === 'function') {
+          window.AndroidLauncher.switchGoogleAccount(key, baseUrl);
+          if (typeof toast === 'function') toast(`Silakan login akun Google lain langsung di kotak ${label}.`);
+        }
+        setTimeout(() => { if (typeof syncEmbeddedAiWebView === 'function') syncEmbeddedAiWebView(); }, 80);
+      };
+    }
+
     document.getElementById('aiSwitchAccountBtn')?.addEventListener('click', () => {
+      if (aiMode === 'google') {
+        showGoogleAccountPicker('google_search', 'Google Search', lastGoogleBrowserUrl || 'https://www.google.com');
+        return;
+      }
       const app = AI_APPS[activeAiId];
       if (!app) return;
       const isGoogleAi = activeAiId === 'gemini' || activeAiId === 'aistudio' || activeAiId === 'notebooklm';
-      try {
-        if (isGoogleAi && window.AndroidLauncher && typeof window.AndroidLauncher.switchGoogleAccount === 'function') {
-          window.AndroidLauncher.switchGoogleAccount(activeAiId, app.url);
-          if (typeof toast === 'function') toast(`Pilih akun Google untuk ${app.label} — pilihan akan tersimpan otomatis.`);
-        } else if (window.AndroidLauncher && typeof window.AndroidLauncher.embeddedAiGoHome === 'function') {
-          window.AndroidLauncher.embeddedAiGoHome(app.url);
-        }
-      } catch {}
+      if (isGoogleAi) {
+        showGoogleAccountPicker(activeAiId, app.label, app.url);
+      } else if (window.AndroidLauncher && typeof window.AndroidLauncher.embeddedAiGoHome === 'function') {
+        window.AndroidLauncher.embeddedAiGoHome(app.url);
+      }
     });
     document.getElementById('aiEmbeddedBackBtn')?.addEventListener('click', () => {
       try {
@@ -10624,9 +10712,13 @@ header, #mainTaskbar {
     });
     document.getElementById('aiLaunchAppBtn')?.addEventListener('click', () => {
       if (aiMode === 'google') {
+        if (hasNativeEmbeddedAi() && typeof window.AndroidLauncher.reloadEmbeddedAi === 'function') {
+          window.AndroidLauncher.reloadEmbeddedAi();
+          return;
+        }
         const frame = document.getElementById('aiEmbedFrame');
         if (frame) {
-          const cur = lastGoogleBrowserUrl || 'https://www.google.com/webhp?igu=1';
+          const cur = lastGoogleBrowserUrl || 'https://www.google.com';
           frame.setAttribute('src', cur);
         }
         return;
