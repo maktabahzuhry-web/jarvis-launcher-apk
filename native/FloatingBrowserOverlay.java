@@ -76,7 +76,7 @@ public class FloatingBrowserOverlay {
     private final int colorViolet = Color.parseColor("#a78bfa");
 
     private final String desktopUa =
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36";
 
     private final List<BrowserWin> windows = new ArrayList<>();
     private final LinearLayout minBar;
@@ -827,6 +827,7 @@ public class FloatingBrowserOverlay {
                 || u.contains("tiktok.com")
                 || u.contains("threads.com")
                 || u.contains("threads.net")
+                || u.contains("drive.google.com")
                 || u.contains("meet.google.com")
                 || u.contains("docs.google.com")
                 || u.contains("sheets.google.com")
@@ -856,7 +857,7 @@ public class FloatingBrowserOverlay {
             bar.setBackgroundColor(Color.parseColor("#030d1d"));
 
             TextView titleTv = new TextView(context);
-            titleTv.setText("Login Akun");
+            titleTv.setText("Jendela Web");
             titleTv.setTextColor(colorText);
             titleTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
             titleTv.setTypeface(Typeface.DEFAULT_BOLD);
@@ -887,6 +888,23 @@ public class FloatingBrowserOverlay {
                 }
             });
             popup.setWebChromeClient(new WebChromeClient() {
+                @Override
+                public void onReceivedTitle(WebView view, String title) {
+                    if (title != null && !title.isEmpty()) {
+                        titleTv.setText(title.length() > 36 ? title.substring(0, 36) + "…" : title);
+                    }
+                }
+                @Override
+                public boolean onShowFileChooser(WebView webView, ValueCallback<Uri[]> cb, FileChooserParams params) {
+                    if (fileChooserHost != null) return fileChooserHost.onShowFileChooser(cb, params);
+                    if (cb != null) cb.onReceiveValue(null);
+                    return false;
+                }
+                @Override
+                public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resMsg) {
+                    openOAuthPopup(view, resMsg, true);
+                    return true;
+                }
                 @Override
                 public void onCloseWindow(WebView window) {
                     notifyCookiesChangedDelayed(200);
