@@ -985,18 +985,13 @@ html {
 }
 
 
-    /* Full Split Kanan toggle for ASISTEN AI column */
+    /* Full Split Kanan (tinggi penuh kolom kanan menutupi Bilah Kontrol, lebar tetap sama) */
     #asistenAiCard.ai-full-split-right {
       position: fixed !important;
-      top: 6px !important;
-      right: 6px !important;
-      bottom: 6px !important;
-      width: min(560px, 52vw) !important;
-      height: auto !important;
-      max-height: none !important;
       z-index: 45 !important;
       margin: 0 !important;
-      box-shadow: -8px 0 36px rgba(0, 0, 0, 0.72), 0 0 24px rgba(0, 229, 255, 0.28) !important;
+      max-height: none !important;
+      box-shadow: 0 0 24px rgba(0, 229, 255, 0.28) !important;
     }
     @media (max-width: 640px) {
       #asistenAiCard.ai-full-split-right {
@@ -17064,9 +17059,27 @@ function renderHyperLeftList() {
         if (typeof syncEmbeddedAiWebView === 'function') syncEmbeddedAiWebView();
       } catch {}
     }
+    function applyColRect() {
+      if (!expanded) {
+        card.style.top = '';
+        card.style.left = '';
+        card.style.width = '';
+        card.style.height = '';
+        return;
+      }
+      const col = card.parentElement;
+      if (!col) return;
+      const r = col.getBoundingClientRect();
+      card.style.top = Math.round(r.top) + 'px';
+      card.style.left = Math.round(r.left) + 'px';
+      card.style.width = Math.round(r.width) + 'px';
+      card.style.height = Math.round(r.height) + 'px';
+    }
+    window.addEventListener('resize', () => { if (expanded) applyColRect(); });
     btn.addEventListener('click', () => {
       expanded = !expanded;
       card.classList.toggle('ai-full-split-right', expanded);
+      applyColRect();
       btn.textContent = expanded ? '⤡ KECIL' : '⤢ FULL';
       btn.title = expanded ? 'Kembalikan kolom Asisten AI ke ukuran semula' : 'Perluas kolom Asisten AI menjadi Full Split Kanan';
       btn.className = expanded
