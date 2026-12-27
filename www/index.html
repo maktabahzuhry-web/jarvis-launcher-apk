@@ -10175,9 +10175,17 @@ Kembali: ${rp(tx.change)}`;
     function drawGlobe(ts) {
       const gc = document.getElementById('globeCanvas');
       if (!gc) return;
-      if (document.hidden) { requestAnimationFrame(drawGlobe); return; }
+      if (document.hidden) {
+        if (!window._globeVisBound) {
+          window._globeVisBound = true;
+          document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) requestAnimationFrame(drawGlobe);
+          });
+        }
+        return;
+      }
       const now = performance.now();
-      if (_gcLastTs && now >= _gcLastTs && now - _gcLastTs < 32) { requestAnimationFrame(drawGlobe); return; }
+      if (_gcLastTs && now >= _gcLastTs && now - _gcLastTs < 40) { requestAnimationFrame(drawGlobe); return; }
       _gcLastTs = now;
       try {
         const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
