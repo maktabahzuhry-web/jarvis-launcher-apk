@@ -8135,21 +8135,51 @@ Kembali: ${rp(tx.change)}`;
       }
     }
 
+    let nativeBrowserTabs = [];
+    window.jarvisUpdateNativeTaskbar = function(list) {
+      nativeBrowserTabs = Array.isArray(list) ? list : [];
+      syncTaskbarState();
+    };
+
     function syncTaskbarState() {
       const bar = document.getElementById('mainTaskbar');
       const left = document.getElementById('taskTabsLeft');
       const right = document.getElementById('taskTabsRight');
       const activeMeta = activeWinId ? winMeta.get(activeWinId) : null;
-      const anyVisibleWin = Array.from(winMeta.values()).some(m => !m.hidden);
+      const anyNativeVisible = nativeBrowserTabs.some(t => !t.minimized);
+      const anyVisibleWin = Array.from(winMeta.values()).some(m => !m.hidden) || anyNativeVisible;
       if (bar) bar.classList.toggle('taskbar-over-win', anyVisibleWin);
 
       if (left && right) {
-        const entries = Array.from(winMeta.entries()).slice(0, 6);
-        const makeSlot = (entry) => {
-          if (!entry) {
+        const htmlItems = Array.from(winMeta.entries()).map(([id, m]) => ({ kind: 'html', id, m }));
+        const nativeItems = nativeBrowserTabs.map(t => ({ kind: 'native', t }));
+        const combined = [...nativeItems, ...htmlItems].slice(0, 6);
+
+        const makeSlot = (item) => {
+          if (!item) {
             return `<div class="task-tab-slot empty rounded-xl flex items-center justify-center text-[8px] font-hud text-slate-600 select-none">•</div>`;
           }
-          const [id, m] = entry;
+          if (item.kind === 'native') {
+            const t = item.t;
+            const isAct = !!t.active && !t.minimized;
+            const iconHtml = t.favicon
+              ? `<img src="${esc(t.favicon)}" alt="" class="w-4 h-4 rounded-sm shrink-0 object-contain" />`
+              : `<span class="text-xs shrink-0">${esc(t.icon || '🌐')}</span>`;
+            const badge = t.minimized ? 'MIN' : (t.maximized ? 'FS' : 'ON');
+            const badgeCls = t.minimized ? 'text-amber-300' : (t.maximized ? 'accent-text' : 'text-emerald-400');
+            return `
+              <div role="button" tabindex="0" data-native-tab="${esc(String(t.id))}" class="task-tab-slot ${isAct ? 'active-tab' : ''} rounded-xl px-2 flex items-center justify-between gap-1 min-w-0 text-left cursor-pointer">
+                <span class="flex items-center gap-1.5 min-w-0 flex-1">
+                  ${iconHtml}
+                  <span class="text-[8.5px] font-hud text-white truncate">${esc(t.title || ('W' + t.id))}</span>
+                </span>
+                <span class="flex items-center gap-1 shrink-0">
+                  <span class="text-[7px] font-hud ${badgeCls}">${badge}</span>
+                  <span role="button" data-native-close="${esc(String(t.id))}" title="Tutup" class="text-[11px] leading-none text-rose-300 hover:text-rose-200 px-0.5">×</span>
+                </span>
+              </div>`;
+          }
+          const { id, m } = item;
           const isAct = (id === activeWinId && !m.hidden);
           return `
             <button type="button" data-task-tab="${esc(id)}" class="task-tab-slot ${isAct ? 'active-tab' : ''} rounded-xl px-2 flex items-center justify-between gap-1 min-w-0 text-left">
@@ -8160,10 +8190,27 @@ Kembali: ${rp(tx.change)}`;
               <span class="text-[7px] font-hud ${m.hidden ? 'text-amber-300' : (m.mode === 'fullscreen' ? 'accent-text' : 'text-emerald-400')} shrink-0">${m.hidden ? 'MIN' : (m.mode === 'fullscreen' ? 'FS' : (m.mode === 'left' ? 'KR' : (m.mode === 'right' ? 'KN' : 'TG')))}</span>
             </button>`;
         };
-        left.innerHTML = [0,1,2].map(i => makeSlot(entries[i])).join('');
-        right.innerHTML = [3,4,5].map(i => makeSlot(entries[i])).join('');
+        left.innerHTML = [0,1,2].map(i => makeSlot(combined[i])).join('');
+        right.innerHTML = [3,4,5].map(i => makeSlot(combined[i])).join('');
 
         [left, right].forEach(container => {
+          container.querySelectorAll('[data-native-close]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              const id = parseInt(btn.dataset.nativeClose, 10);
+              if (window.AndroidLauncher && typeof window.AndroidLauncher.taskbarClose === 'function') {
+                window.AndroidLauncher.taskbarClose(id);
+              }
+            });
+          });
+          container.querySelectorAll('[data-native-tab]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const id = parseInt(btn.dataset.nativeTab, 10);
+              if (window.AndroidLauncher && typeof window.AndroidLauncher.taskbarClick === 'function') {
+                window.AndroidLauncher.taskbarClick(id);
+              }
+            });
+          });
           container.querySelectorAll('[data-task-tab]').forEach(btn => {
             btn.addEventListener('click', () => {
               const id = btn.dataset.taskTab;
