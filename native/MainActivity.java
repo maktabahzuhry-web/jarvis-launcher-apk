@@ -1946,4 +1946,14 @@ public class MainActivity extends BridgeActivity {
             return false;
         }
     }
+
+    @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        try {
+            if (level >= TRIM_MEMORY_MODERATE && bridge != null && bridge.getWebView() != null) {
+                bridge.getWebView().clearCache(false);
+            }
+        } catch (Exception ignored) {}
+    }
 }
