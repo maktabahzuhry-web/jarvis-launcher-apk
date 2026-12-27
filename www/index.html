@@ -984,6 +984,27 @@ html {
   }
 }
 
+
+    /* Full Split Kanan toggle for ASISTEN AI column */
+    #asistenAiCard.ai-full-split-right {
+      position: fixed !important;
+      top: 6px !important;
+      right: 6px !important;
+      bottom: 6px !important;
+      width: min(560px, 52vw) !important;
+      height: auto !important;
+      max-height: none !important;
+      z-index: 45 !important;
+      margin: 0 !important;
+      box-shadow: -8px 0 36px rgba(0, 0, 0, 0.72), 0 0 24px rgba(0, 229, 255, 0.28) !important;
+    }
+    @media (max-width: 640px) {
+      #asistenAiCard.ai-full-split-right {
+        width: 96vw !important;
+        left: 2vw !important;
+        right: 2vw !important;
+      }
+    }
 </style>
   <style>
 /* =====================================================================
@@ -3323,9 +3344,10 @@ header, #mainTaskbar {
           </section>
 
           <!-- BOX 4 (KANAN PENUH): ASISTEN AI (GOOGLE / APLIKASI AI / MESIN AI) -->
-          <section class="hud-card hud-3d-panel ticks p-2.5 flex flex-col gap-1.5 flex-1 min-h-0">
+          <section id="asistenAiCard" class="hud-card hud-3d-panel ticks p-2.5 flex flex-col gap-1.5 flex-1 min-h-0">
             <div class="relative z-10 flex items-center justify-between gap-1 shrink-0">
               <h2 class="font-hud text-[10px] font-bold tracking-[0.14em] gold-text uppercase truncate">Asisten AI</h2>
+              <button id="aiFullSplitBtn" type="button" title="Perluas kolom Asisten AI menjadi Full Split Kanan" class="px-1.5 py-0.5 rounded border border-cyan-400/40 bg-cyan-500/10 hover:bg-cyan-500/25 font-hud text-[8px] font-bold text-cyan-200 tracking-wide transition whitespace-nowrap">⤢ FULL</button>
             </div>
             <!-- 3 Equal-Width Flush Toggle Buttons: GOOGLE | APLIKASI AI | MESIN AI -->
             <div class="relative z-10 grid grid-cols-3 gap-1 shrink-0">
@@ -10759,7 +10781,7 @@ Kembali: ${rp(tx.change)}`;
 
     // ==================== DIAGNOSTIK 3D: STORAGE, SIGNAL & SPECS ====================
     const SPECS_KEY = 'jarvis_tablet_specs_v1';
-    const DRAWER_KEY = 'jarvis_menu_utama_cats_v21';
+    const DRAWER_KEY = 'jarvis_menu_utama_cats_v22';
 
     let customSpecs = {};
     try { customSpecs = JSON.parse(localStorage.getItem(SPECS_KEY) || '{}') || {}; } catch { customSpecs = {}; }
@@ -11211,7 +11233,7 @@ Kembali: ${rp(tx.change)}`;
           { name: 'SambaNova', icon: '🚀', bg: '#7c3aed', url: 'https://cloud.sambanova.ai/' },
           { name: 'Cerebras', icon: '🔥', bg: '#b91c1c', url: 'https://cloud.cerebras.ai/' },
           { name: 'Replicate', icon: '🔁', bg: '#334155', url: 'https://replicate.com/' },
-          { name: 'Fireworks AI', icon: '🎆', bg: '#db2777', url: 'https://fireworks.ai/' },
+          { name: 'GitHub', icon: '🐙', bg: '#0f172a', url: 'https://github.com/' },
           { name: 'Pollinations', icon: '🌸', bg: '#0891b2', url: 'https://pollinations.ai/' }
         ]
       },
@@ -17028,6 +17050,33 @@ function renderHyperLeftList() {
       if (typeof toast === 'function') toast('Pengaturan disimpan.');
     });
     setTab('profile');
+  })();
+</script>
+<script>
+  (function initAiFullSplitToggle() {
+    const card = document.getElementById('asistenAiCard');
+    const btn = document.getElementById('aiFullSplitBtn');
+    if (!card || !btn) return;
+    let expanded = false;
+    function syncBounds() {
+      try { window.dispatchEvent(new Event('resize')); } catch {}
+      try {
+        if (typeof syncEmbeddedAiWebView === 'function') syncEmbeddedAiWebView();
+      } catch {}
+    }
+    btn.addEventListener('click', () => {
+      expanded = !expanded;
+      card.classList.toggle('ai-full-split-right', expanded);
+      btn.textContent = expanded ? '⤡ KECIL' : '⤢ FULL';
+      btn.title = expanded ? 'Kembalikan kolom Asisten AI ke ukuran semula' : 'Perluas kolom Asisten AI menjadi Full Split Kanan';
+      btn.className = expanded
+        ? 'px-1.5 py-0.5 rounded border border-amber-400/60 bg-amber-500/25 hover:bg-amber-500/35 font-hud text-[8px] font-bold text-amber-100 tracking-wide transition whitespace-nowrap'
+        : 'px-1.5 py-0.5 rounded border border-cyan-400/40 bg-cyan-500/10 hover:bg-cyan-500/25 font-hud text-[8px] font-bold text-cyan-200 tracking-wide transition whitespace-nowrap';
+      // Sync native Android embeddedAiWebView immediately & after layout settles
+      syncBounds();
+      setTimeout(syncBounds, 60);
+      setTimeout(syncBounds, 200);
+    });
   })();
 </script>
 </body>
