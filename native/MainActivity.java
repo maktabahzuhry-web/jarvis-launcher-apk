@@ -43,7 +43,9 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.os.StatFs;
 import android.provider.Settings;
+import android.content.ContentUris;
 import android.content.ContentValues;
+import android.database.Cursor;
 import android.media.MediaScannerConnection;
 import android.provider.MediaStore;
 import java.io.File;
@@ -1626,8 +1628,10 @@ public class MainActivity extends BridgeActivity {
                         ? fileName.trim().replaceAll("[^a-zA-Z0-9._-]", "_")
                         : ("jarvis_" + System.currentTimeMillis());
                 String safeMime = (mimeType != null && !mimeType.trim().isEmpty())
-                        ? mimeType.trim()
+                        ? mimeType.split(";")[0].trim().toLowerCase()
                         : "application/octet-stream";
+                if (safeMime.isEmpty()) safeMime = "application/octet-stream";
+                if ("video/x-matroska".equals(safeMime)) safeMime = "video/webm";
 
                 boolean isImage = safeMime.startsWith("image/");
                 boolean isVideo = safeMime.startsWith("video/");
@@ -1682,6 +1686,106 @@ public class MainActivity extends BridgeActivity {
                 }
             } catch (Exception e) {
                 return "ERROR:" + (e.getMessage() != null ? e.getMessage() : "Gagal menyimpan");
+            }
+        }
+
+                @JavascriptInterface
+        public String listJarvisMedia() {
+            org.json.JSONArray arr = new org.json.JSONArray();
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    queryMediaCollection(arr, MediaStore.Images.Media.EXTERNAL_CONTENT_URI, "image", "JARVIS");
+                    queryMediaCollection(arr, MediaStore.Video.Media.EXTERNAL_CONTENT_URI, "video", "JARVIS");
+                    queryMediaCollection(arr, MediaStore.Downloads.EXTERNAL_CONTENT_URI, "file", "JARVIS");
+                } else {
+                    scanLegacyDir(arr, new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM), "JARVIS"), "image");
+                    scanLegacyDir(arr, new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "JARVIS"), "video");
+                    scanLegacyDir(arr, new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "JARVIS"), "file");
+                }
+            } catch (Exception ignored) {}
+            return arr.toString();
+        }
+
+        private void queryMediaCollection(org.json.JSONArray arr, Uri collection, String kind, String folder) {
+            String[] proj = new String[]{
+                    MediaStore.MediaColumns._ID,
+                    MediaStore.MediaColumns.DISPLAY_NAME,
+                    MediaStore.MediaColumns.MIME_TYPE,
+                    MediaStore.MediaColumns.SIZE,
+                    MediaStore.MediaColumns.DATE_ADDED,
+                    MediaStore.MediaColumns.RELATIVE_PATH
+            };
+            String sel = MediaStore.MediaColumns.RELATIVE_PATH + " LIKE ?";
+            String[] args = new String[]{"%" + folder + "%"};
+            try (Cursor c = getContentResolver().query(collection, proj, sel, args, MediaStore.MediaColumns.DATE_ADDED + " DESC")) {
+                if (c == null) return;
+                int count = 0;
+                while (c.moveToNext() && count < 60) {
+                    long id = c.getLong(0);
+                    String name = c.getString(1);
+                    String mime = c.getString(2);
+                    long size = c.getLong(3);
+                    long date = c.getLong(4);
+                    Uri itemUri = ContentUris.withAppendedId(collection, id);
+                    org.json.JSONObject o = new org.json.JSONObject();
+                    o.put("name", name != null ? name : "file");
+                    o.put("mime", mime != null ? mime : "");
+                    o.put("kind", kind);
+                    o.put("size", size);
+                    o.put("date", date * 1000L);
+                    o.put("uri", itemUri.toString());
+                    if ("image".equals(kind)) {
+                        try {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                                Bitmap bmp = getContentResolver().loadThumbnail(itemUri, new android.util.Size(240, 240), null);
+                                if (bmp != null) {
+                                    java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
+                                    bmp.compress(Bitmap.CompressFormat.JPEG, 70, baos);
+                                    o.put("thumb", "data:image/jpeg;base64," + Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP));
+                                    bmp.recycle();
+                                }
+                            }
+                        } catch (Exception ignored) {}
+                    }
+                    arr.put(o);
+                    count++;
+                }
+            } catch (Exception ignored) {}
+        }
+
+        private void scanLegacyDir(org.json.JSONArray arr, File dir, String kind) {
+            if (dir == null || !dir.exists() || !dir.isDirectory()) return;
+            File[] files = dir.listFiles();
+            if (files == null) return;
+            int count = 0;
+            for (File f : files) {
+                if (count >= 60 || !f.isFile()) continue;
+                try {
+                    org.json.JSONObject o = new org.json.JSONObject();
+                    o.put("name", f.getName());
+                    o.put("mime", "image".equals(kind) ? "image/png" : ("video".equals(kind) ? "video/webm" : "application/octet-stream"));
+                    o.put("kind", kind);
+                    o.put("size", f.length());
+                    o.put("date", f.lastModified());
+                    o.put("uri", Uri.fromFile(f).toString());
+                    arr.put(o);
+                    count++;
+                } catch (Exception ignored) {}
+            }
+        }
+
+        @JavascriptInterface
+        public boolean openMediaUri(String uriStr, String mimeType) {
+            try {
+                if (uriStr == null || uriStr.isEmpty()) return false;
+                Intent intent = new Intent(Intent.ACTION_VIEW);
+                String safeMime = (mimeType != null && !mimeType.isEmpty()) ? mimeType.split(";")[0].trim() : "*/*";
+                intent.setDataAndType(Uri.parse(uriStr), safeMime);
+                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(intent);
+                return true;
+            } catch (Exception e) {
+                return false;
             }
         }
 

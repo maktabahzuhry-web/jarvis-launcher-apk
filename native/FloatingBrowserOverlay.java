@@ -815,7 +815,8 @@ public class FloatingBrowserOverlay {
                 || u.contains("meet.google.com")
                 || u.contains("docs.google.com")
                 || u.contains("sheets.google.com")
-                || u.contains("slides.google.com");
+                || u.contains("slides.google.com")
+                || u.contains("elevenlabs.io");
     }
 
     private void applyDesktopMode(WebView wv, boolean desktop) {
