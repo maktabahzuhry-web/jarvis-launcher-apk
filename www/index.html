@@ -3752,7 +3752,8 @@ header, #mainTaskbar {
       let savedNative = false;
       if (window.AndroidLauncher && typeof window.AndroidLauncher.saveMediaToGallery === 'function') {
         try {
-          const res = window.AndroidLauncher.saveMediaToGallery(dataUrl, filename, mimeType);
+          const cleanMime = String(mimeType || '').split(';')[0].trim() || 'application/octet-stream';
+          const res = window.AndroidLauncher.saveMediaToGallery(dataUrl, filename, cleanMime);
           if (typeof res === 'string' && res.startsWith('OK:')) {
             savedNative = true;
             safeToast('Tersimpan di ' + res.slice(3));
@@ -7467,6 +7468,115 @@ Kembali: ${rp(tx.change)}`;
     registerCleanup(body, () => { window.removeEventListener('mouseup', end); window.removeEventListener('touchend', end); });
   }
 
+
+  // ==================== GALERI & HASIL UNDUHAN ANDROID ====================
+  function renderGaleri(body) {
+    let tab = 'all';
+    const fmtSize = (b) => {
+      const n = Number(b || 0);
+      if (n >= 1048576) return (n / 1048576).toFixed(1) + ' MB';
+      if (n >= 1024) return Math.round(n / 1024) + ' KB';
+      return n + ' B';
+    };
+
+    const loadItems = () => {
+      let out = [];
+      if (window.AndroidLauncher && typeof window.AndroidLauncher.listJarvisMedia === 'function') {
+        try {
+          const parsed = JSON.parse(window.AndroidLauncher.listJarvisMedia() || '[]');
+          if (Array.isArray(parsed)) out = out.concat(parsed.map(x => ({ ...x, native: true })));
+        } catch {}
+      }
+      const localShots = readStore('jm_camera_shots', []);
+      if (Array.isArray(localShots)) {
+        localShots.forEach((s, i) => {
+          const url = typeof s === 'string' ? s : s.url;
+          const name = typeof s === 'string' ? `jarvis-foto-${i + 1}.png` : (s.name || `jarvis-foto-${i + 1}.png`);
+          if (url && !out.some(o => o.name === name)) {
+            out.push({ name, kind: 'image', mime: 'image/png', size: Math.round(url.length * 0.75), date: Date.now() - i * 1000, thumb: url, uri: url, native: false });
+          }
+        });
+      }
+      return out.sort((a, b) => (b.date || 0) - (a.date || 0));
+    };
+
+    body.innerHTML = `<div class="jm-app p-2 flex flex-col gap-2 h-full overflow-y-auto thin-scroll">
+      <div class="flex items-center justify-between gap-1">
+        <div class="flex gap-1 text-[10px]">
+          <button data-gt="all" class="jm-btn-accent !py-1 !px-2.5">Semua</button>
+          <button data-gt="image" class="jm-btn !py-1 !px-2.5">📷 Foto</button>
+          <button data-gt="video" class="jm-btn !py-1 !px-2.5">🎥 Video</button>
+          <button data-gt="file" class="jm-btn !py-1 !px-2.5">📄 File</button>
+        </div>
+        <button id="jmGalRef" type="button" class="jm-btn !py-1 !px-2 !text-[10px]">↻ Segarkan</button>
+      </div>
+      <div id="jmGalView" class="hidden jm-card p-2 rounded-2xl flex flex-col gap-1.5">
+        <div class="flex items-center justify-between text-[10.5px] font-bold">
+          <span id="jmGalVName" class="truncate pr-2"></span>
+          <div class="flex gap-1 shrink-0">
+            <button id="jmGalVOpen" type="button" class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-200 border border-cyan-400/30">Buka App</button>
+            <button id="jmGalVClose" type="button" class="px-2 py-0.5 rounded bg-white/10 text-white/80">Tutup</button>
+          </div>
+        </div>
+        <div id="jmGalVMedia" class="flex items-center justify-center bg-black rounded-xl overflow-hidden max-h-64"></div>
+      </div>
+      <div id="jmGalGrid" class="grid grid-cols-3 gap-1.5"></div>
+    </div>`;
+
+    const grid = body.querySelector('#jmGalGrid');
+    const viewWrap = body.querySelector('#jmGalView');
+    const vName = body.querySelector('#jmGalVName');
+    const vMedia = body.querySelector('#jmGalVMedia');
+    let activeItem = null;
+
+    const renderGrid = () => {
+      body.querySelectorAll('[data-gt]').forEach(b => b.className = (b.dataset.gt === tab ? 'jm-btn-accent' : 'jm-btn') + ' !py-1 !px-2.5 !text-[10px]');
+      const all = loadItems();
+      const filtered = tab === 'all' ? all : all.filter(x => x.kind === tab);
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-3 jm-card p-4 rounded-2xl text-center text-[10.5px] jm-muted">Belum ada media tersimpan di folder JARVIS. Foto, video, atau ekspor CSV/JSON akan muncul di sini otomatis.</div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map((it, i) => `
+        <button type="button" data-gi="${i}" class="jm-card rounded-xl overflow-hidden text-left flex flex-col border border-white/10 active:scale-95 transition">
+          <div class="w-full h-20 bg-slate-950 flex items-center justify-center overflow-hidden">
+            ${it.thumb ? `<img src="${it.thumb}" class="w-full h-full object-cover" />` : `<span class="text-2xl">${it.kind === 'video' ? '🎬' : (it.kind === 'image' ? '🖼️' : '📄')}</span>`}
+          </div>
+          <div class="p-1.5">
+            <div class="text-[9.5px] font-semibold truncate">${esc(it.name)}</div>
+            <div class="text-[8.5px] jm-muted">${fmtSize(it.size)}</div>
+          </div>
+        </button>`).join('');
+      grid.querySelectorAll('[data-gi]').forEach(btn => btn.addEventListener('click', () => {
+        activeItem = filtered[Number(btn.dataset.gi)];
+        vName.textContent = activeItem.name;
+        viewWrap.classList.remove('hidden');
+        if (activeItem.kind === 'image' && (activeItem.thumb || activeItem.uri)) {
+          vMedia.innerHTML = `<img src="${activeItem.native ? (activeItem.thumb || activeItem.uri) : activeItem.uri}" class="max-h-60 object-contain" />`;
+        } else if (activeItem.kind === 'video') {
+          vMedia.innerHTML = `<div class="p-4 text-center text-xs text-white/80"><div class="text-3xl mb-1">🎬</div>Ketuk <b>Buka App</b> untuk memutar video ini di pemutar perangkat.</div>`;
+        } else {
+          vMedia.innerHTML = `<div class="p-4 text-center text-xs text-white/80"><div class="text-3xl mb-1">📄</div>Ketuk <b>Buka App</b> untuk membuka file (${esc(activeItem.mime || 'dokumen')}).</div>`;
+        }
+      }));
+    };
+
+    body.querySelector('#jmGalVClose').addEventListener('click', () => { viewWrap.classList.add('hidden'); vMedia.innerHTML = ''; });
+    body.querySelector('#jmGalVOpen').addEventListener('click', () => {
+      if (!activeItem) return;
+      if (activeItem.native && window.AndroidLauncher && typeof window.AndroidLauncher.openMediaUri === 'function') {
+        const ok = window.AndroidLauncher.openMediaUri(activeItem.uri, activeItem.mime || '*/*');
+        if (!ok) safeToast('Tidak ada aplikasi untuk membuka file ini.');
+      } else {
+        const a = document.createElement('a'); a.href = activeItem.uri; a.download = activeItem.name;
+        document.body.appendChild(a); a.click(); a.remove();
+      }
+    });
+    body.querySelector('#jmGalRef').addEventListener('click', renderGrid);
+    body.querySelectorAll('[data-gt]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.gt; renderGrid(); }));
+    renderGrid();
+  }
+
   window.JarvisMiniApps = {
     cuaca: renderCuaca,
     kalkulator: renderKalkulator,
@@ -7493,6 +7603,7 @@ Kembali: ${rp(tx.change)}`;
     qrgen: renderQrGen,
     keuangan: renderKeuangan,
     kasir: renderKasir,
+    galeri: renderGaleri,
     sketsa: renderSketsa
   };
 })();
@@ -10281,7 +10392,7 @@ Kembali: ${rp(tx.change)}`;
 
     // ==================== DIAGNOSTIK 3D: STORAGE, SIGNAL & SPECS ====================
     const SPECS_KEY = 'jarvis_tablet_specs_v1';
-    const DRAWER_KEY = 'jarvis_menu_utama_cats_v18';
+    const DRAWER_KEY = 'jarvis_menu_utama_cats_v20';
 
     let customSpecs = {};
     try { customSpecs = JSON.parse(localStorage.getItem(SPECS_KEY) || '{}') || {}; } catch { customSpecs = {}; }
@@ -10511,7 +10622,7 @@ Kembali: ${rp(tx.change)}`;
           { name: 'Photopea', icon: '🎨', bg: '#0f766e', url: 'https://www.photopea.com/' },
           { name: 'Remove.bg', icon: '✂️', bg: '#334155', url: 'https://www.remove.bg/id' },
           { name: 'CodeBeautify', icon: '💻', bg: '#4f46e5', url: 'https://codebeautify.org/' },
-          { name: 'Loyverse POS', icon: '🏪', bg: '#16a34a', url: 'https://loyverse.com/id' }
+          { name: 'Galeri', icon: '🖼️', bg: '#db2777', url: '', builtin: 'galeri' }
         ]
       },
       google: {
@@ -10617,7 +10728,7 @@ Kembali: ${rp(tx.change)}`;
           { name: 'Minecraft', icon: '🟩', bg: '#15803d', url: 'https://classic.minecraft.net/' },
           { name: 'WEBTOON', icon: '📗', bg: '#16a34a', url: 'https://www.webtoons.com/id/' },
           { name: 'NovelToon', icon: '📖', bg: '#0284c7', url: 'https://noveltoon.mobi/id' },
-          { name: 'Crunchyroll', icon: '🍥', bg: '#ea580c', url: 'https://www.crunchyroll.com/' }
+          { name: 'Disney+', icon: '🏰', bg: '#1d4ed8', url: 'https://www.hotstar.com/id' }
         ]
       },
       sosmed: {
@@ -10714,14 +10825,27 @@ Kembali: ${rp(tx.change)}`;
           { name: 'Mistral Le', icon: '🌬️', bg: '#ea580c', url: 'https://chat.mistral.ai' },
           { name: 'Poe AI', icon: '🧩', bg: '#6d28d9', url: 'https://poe.com' },
           { name: 'You.com', icon: '🔍', bg: '#2563eb', url: 'https://you.com' },
-          { name: 'Phind', icon: '💻', bg: '#0f766e', url: 'https://www.phind.com' },
-          { name: 'Blackbox AI', icon: '⬛', bg: '#0f172a', url: 'https://www.blackbox.ai' },
+          { name: 'GitHub Models', icon: '🐙', bg: '#1e293b', url: 'https://github.com/marketplace/models' },
+          { name: 'HuggingChat', icon: '🤗', bg: '#0f172a', url: 'https://huggingface.co/chat/' },
           { name: 'Bolt.new', icon: '⚡', bg: '#0284c7', url: 'https://bolt.new' },
           { name: 'DeepL', icon: '🌐', bg: '#1e3a8a', url: 'https://www.deepl.com/translator' },
           { name: 'QuillBot', icon: '✍️', bg: '#15803d', url: 'https://quillbot.com' },
           { name: 'Remove.bg', icon: '🪄', bg: '#0d9488', url: 'https://www.remove.bg' },
           { name: 'SeaArt AI', icon: '🖌️', bg: '#db2777', url: 'https://www.seaart.ai' },
-          { name: 'CapCut Web', icon: '✂️', bg: '#1e293b', url: 'https://www.capcut.com' }
+          { name: 'CapCut Web', icon: '✂️', bg: '#1e293b', url: 'https://www.capcut.com' },
+          // Halaman 4/4 — Server, Hosting Model & Penyedia API Key AI (12 ikon)
+          { name: 'Cloudflare AI', icon: '☁️', bg: '#ea580c', url: 'https://dash.cloudflare.com/' },
+          { name: 'OpenRouter', icon: '🛣️', bg: '#4f46e5', url: 'https://openrouter.ai/models' },
+          { name: 'Groq Console', icon: '⚡', bg: '#dc2626', url: 'https://console.groq.com/keys' },
+          { name: 'Cohere', icon: '🧬', bg: '#0f766e', url: 'https://dashboard.cohere.com/' },
+          { name: 'Mistral API', icon: '🌬️', bg: '#f59e0b', url: 'https://console.mistral.ai/' },
+          { name: 'NVIDIA NIM', icon: '💚', bg: '#15803d', url: 'https://build.nvidia.com/' },
+          { name: 'Together AI', icon: '🤝', bg: '#2563eb', url: 'https://api.together.ai/' },
+          { name: 'SambaNova', icon: '🚀', bg: '#7c3aed', url: 'https://cloud.sambanova.ai/' },
+          { name: 'Cerebras', icon: '🔥', bg: '#b91c1c', url: 'https://cloud.cerebras.ai/' },
+          { name: 'Replicate', icon: '🔁', bg: '#334155', url: 'https://replicate.com/' },
+          { name: 'Fireworks AI', icon: '🎆', bg: '#db2777', url: 'https://fireworks.ai/' },
+          { name: 'Pollinations', icon: '🌸', bg: '#0891b2', url: 'https://pollinations.ai/' }
         ]
       },
       editing: {
@@ -10763,7 +10887,7 @@ Kembali: ${rp(tx.change)}`;
       if (savedCats && typeof savedCats === 'object') {
         Object.keys(DEFAULT_CATEGORIES).forEach(k => {
           if (savedCats[k] && Array.isArray(savedCats[k].items)) {
-            TOP_CATEGORIES[k] = { title: DEFAULT_CATEGORIES[k].title, items: savedCats[k].items.slice(0, 36) };
+            TOP_CATEGORIES[k] = { title: DEFAULT_CATEGORIES[k].title, items: savedCats[k].items.slice(0, 48) };
           }
         });
       }
@@ -12932,7 +13056,7 @@ Kembali: ${rp(tx.change)}`;
       getActiveCatKey: () => activeCatKey,
       setCategoryItems: (catKey, items) => {
         if (!TOP_CATEGORIES[catKey]) return;
-        TOP_CATEGORIES[catKey].items = Array.isArray(items) ? items.slice(0, 36) : [];
+        TOP_CATEGORIES[catKey].items = Array.isArray(items) ? items.slice(0, 48) : [];
         saveDrawerCategories();
         renderMenuUtamaDrawer();
       },
