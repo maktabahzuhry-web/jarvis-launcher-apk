@@ -25,6 +25,7 @@ import android.view.inputmethod.EditorInfo;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.URLUtil;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -47,7 +48,13 @@ public class FloatingBrowserOverlay {
         void onSafeLogin(String url);
     }
 
-    private final Context context;
+    public interface FileChooserHost {
+        boolean onShowFileChooser(ValueCallback<Uri[]> callback, WebChromeClient.FileChooserParams params);
+    }
+    private FileChooserHost fileChooserHost;
+    public void setFileChooserHost(FileChooserHost host) { this.fileChooserHost = host; }
+
+        private final Context context;
     private final FrameLayout rootContainer;
     private final SafeLoginCallback onSafeLogin;
     private final Runnable onCookiesChanged;
@@ -521,6 +528,14 @@ public class FloatingBrowserOverlay {
                         renderTabs(win);
                     }
                 }
+            }
+            @Override
+            public boolean onShowFileChooser(WebView webView, ValueCallback<Uri[]> filePathCallback, FileChooserParams fileChooserParams) {
+                if (fileChooserHost != null) {
+                    return fileChooserHost.onShowFileChooser(filePathCallback, fileChooserParams);
+                }
+                if (filePathCallback != null) filePathCallback.onReceiveValue(null);
+                return false;
             }
             @Override
             public void onPermissionRequest(final android.webkit.PermissionRequest request) {

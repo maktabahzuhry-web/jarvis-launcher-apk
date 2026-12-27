@@ -114,6 +114,47 @@ public class MainActivity extends BridgeActivity {
                 }
                 cb.onReceiveValue(uris);
             });
+
+    private boolean openWebFileChooser(ValueCallback<Uri[]> callback, WebChromeClient.FileChooserParams fileChooserParams) {
+        if (filePathCallback != null) {
+            try { filePathCallback.onReceiveValue(null); } catch (Exception ignored) {}
+        }
+        filePathCallback = callback;
+        try {
+            Intent intent = (fileChooserParams != null) ? fileChooserParams.createIntent() : null;
+            if (intent == null) {
+                intent = new Intent(Intent.ACTION_GET_CONTENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("*/*");
+            }
+            if (fileChooserParams != null && fileChooserParams.getMode() == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE) {
+                intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+            }
+            fileChooserLauncher.launch(intent);
+            return true;
+        } catch (Exception e) {
+            if (filePathCallback != null) {
+                try { filePathCallback.onReceiveValue(null); } catch (Exception ignored) {}
+                filePathCallback = null;
+            }
+            try {
+                Intent fallback = new Intent(Intent.ACTION_GET_CONTENT);
+                fallback.addCategory(Intent.CATEGORY_OPENABLE);
+                fallback.setType("*/*");
+                fallback.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                filePathCallback = callback;
+                fileChooserLauncher.launch(Intent.createChooser(fallback, "Pilih File"));
+                return true;
+            } catch (Exception e2) {
+                if (filePathCallback != null) {
+                    try { filePathCallback.onReceiveValue(null); } catch (Exception ignored) {}
+                    filePathCallback = null;
+                }
+                return false;
+            }
+        }
+    }
+
     private boolean torchOn = false;
     private FloatingBrowserOverlay floatingBrowser;
     private FrameLayout embeddedAiHost;
@@ -163,6 +204,7 @@ public class MainActivity extends BridgeActivity {
                     ViewGroup.LayoutParams.MATCH_PARENT
             ));
             floatingBrowser = new FloatingBrowserOverlay(this, rootOverlay, this::openInAppBrowser, this::notifyAiLoginStatus);
+            floatingBrowser.setFileChooserHost((cb, params) -> openWebFileChooser(cb, params));
 
             WebView webView = getBridge().getWebView();
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
