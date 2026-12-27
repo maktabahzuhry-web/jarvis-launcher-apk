@@ -22,6 +22,9 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import android.app.DownloadManager;
 import android.content.Context;
+import android.webkit.URLUtil;
+import android.content.ClipboardManager;
+import android.content.ClipData;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.ApplicationInfo;
@@ -452,6 +455,54 @@ public class MainActivity extends BridgeActivity {
             embeddedAiWebView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
         }
         embeddedAiWebView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        embeddedAiWebView.setLongClickable(true);
+        embeddedAiWebView.addJavascriptInterface(new Object() {
+            @JavascriptInterface
+            public void copyText(String text) {
+                if (text == null) return;
+                runOnUiThread(() -> {
+                    try {
+                        ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                        if (cm != null) {
+                            cm.setPrimaryClip(ClipData.newPlainText("JARVIS AI", text));
+                            Toast.makeText(MainActivity.this, "Disalin ke clipboard", Toast.LENGTH_SHORT).show();
+                        }
+                    } catch (Exception ignored) {}
+                });
+            }
+            @JavascriptInterface
+            public void saveBlob(String dataUrl, String filename, String mime) {
+                try {
+                    new AndroidLauncherBridge().saveMediaToGallery(dataUrl, filename, mime);
+                    runOnUiThread(() -> Toast.makeText(MainActivity.this, "File tersimpan di Downloads/JARVIS", Toast.LENGTH_SHORT).show());
+                } catch (Exception ignored) {}
+            }
+        }, "JarvisAiHelper");
+
+        embeddedAiWebView.setDownloadListener((url, ua, cd, mime, len) -> {
+            try {
+                if (url == null || url.isEmpty()) return;
+                if (url.startsWith("http://") || url.startsWith("https://")) {
+                    PkDownloadEngine.enqueue(MainActivity.this, url, null, cd, mime, ua,
+                            CookieManager.getInstance().getCookie(url));
+                    runOnUiThread(() -> Toast.makeText(MainActivity.this, "Unduhan AI dimulai...", Toast.LENGTH_SHORT).show());
+                } else if (url.startsWith("data:")) {
+                    String guess = URLUtil.guessFileName(url, cd, mime);
+                    new AndroidLauncherBridge().saveMediaToGallery(url, guess, mime != null ? mime : "application/octet-stream");
+                    runOnUiThread(() -> Toast.makeText(MainActivity.this, "Tersimpan: " + guess, Toast.LENGTH_SHORT).show());
+                } else if (url.startsWith("blob:")) {
+                    String guess = URLUtil.guessFileName(url, cd, mime).replace("'", "");
+                    String safeMime = (mime != null ? mime : "application/octet-stream").replace("'", "");
+                    String js = "(function(){fetch('" + url.replace("'", "") + "').then(function(r){return r.blob();}).then(function(b){var fr=new FileReader();fr.onload=function(){if(window.JarvisAiHelper)window.JarvisAiHelper.saveBlob(fr.result,'" + guess + "','" + safeMime + "');};fr.readAsDataURL(b);}).catch(function(){});})();";
+                    runOnUiThread(() -> {
+                        try { embeddedAiWebView.evaluateJavascript(js, null); } catch (Exception ignored) {}
+                        Toast.makeText(MainActivity.this, "Menyimpan file AI...", Toast.LENGTH_SHORT).show();
+                    });
+                }
+            } catch (Exception e) {
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "Gagal mengunduh file AI", Toast.LENGTH_SHORT).show());
+            }
+        });
         embeddedAiWebView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -466,6 +517,16 @@ public class MainActivity extends BridgeActivity {
                     if (url != null && url.startsWith("https://") && !embeddedAiCurrentKey.isEmpty()) {
                         savePreferredAiUrl(embeddedAiCurrentKey, url);
                     }
+                } catch (Exception ignored) {}
+                try {
+                    String clipPoly = "(function(){if(window.__jarvisClipPatched)return;window.__jarvisClipPatched=true;"
+                        + "try{var _orig=(navigator.clipboard&&navigator.clipboard.writeText)?navigator.clipboard.writeText.bind(navigator.clipboard):null;"
+                        + "if(!navigator.clipboard){navigator.clipboard={};}"
+                        + "navigator.clipboard.writeText=function(t){try{if(window.JarvisAiHelper)window.JarvisAiHelper.copyText(String(t||''));}catch(e){}return _orig?_orig(t).catch(function(){}):Promise.resolve();};"
+                        + "}catch(e){}"
+                        + "try{var _ce=document.execCommand.bind(document);document.execCommand=function(cmd,ui,val){var r=_ce(cmd,ui,val);if(String(cmd).toLowerCase()==='copy'){try{var s=String(window.getSelection?window.getSelection():'');if(s&&window.JarvisAiHelper)window.JarvisAiHelper.copyText(s);}catch(e){}}return r;};}catch(e){}"
+                        + "})();";
+                    if (view != null) view.evaluateJavascript(clipPoly, null);
                 } catch (Exception ignored) {}
                 notifyAiLoginStatus();
             }
