@@ -205,6 +205,15 @@ public class MainActivity extends BridgeActivity {
             ));
             floatingBrowser = new FloatingBrowserOverlay(this, rootOverlay, this::openInAppBrowser, this::notifyAiLoginStatus);
             floatingBrowser.setFileChooserHost((cb, params) -> openWebFileChooser(cb, params));
+            floatingBrowser.setTaskbarListener(json -> runOnUiThread(() -> {
+                WebView mainWv = getBridge() != null ? getBridge().getWebView() : null;
+                if (mainWv != null) {
+                    mainWv.evaluateJavascript(
+                            "window.jarvisUpdateNativeTaskbar && window.jarvisUpdateNativeTaskbar(" + json + ");",
+                            null
+                    );
+                }
+            }));
 
             WebView webView = getBridge().getWebView();
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -1046,6 +1055,20 @@ public class MainActivity extends BridgeActivity {
         public void openOwnBrowser(final String url) {
             runOnUiThread(() -> {
                 if (floatingBrowser != null) floatingBrowser.openWindow(url);
+            });
+        }
+
+        @JavascriptInterface
+        public void taskbarClick(final int winId) {
+            runOnUiThread(() -> {
+                if (floatingBrowser != null) floatingBrowser.focusOrToggleWindow(winId);
+            });
+        }
+
+        @JavascriptInterface
+        public void taskbarClose(final int winId) {
+            runOnUiThread(() -> {
+                if (floatingBrowser != null) floatingBrowser.closeWindowById(winId);
             });
         }
 
