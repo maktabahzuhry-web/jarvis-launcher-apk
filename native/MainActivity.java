@@ -1775,6 +1775,115 @@ public class MainActivity extends BridgeActivity {
         }
 
         @JavascriptInterface
+        public boolean deleteMediaUri(String uriStr) {
+            try {
+                if (uriStr == null || uriStr.isEmpty()) return false;
+                Uri uri = Uri.parse(uriStr);
+                if ("file".equalsIgnoreCase(uri.getScheme())) {
+                    File f = new File(uri.getPath());
+                    return f.exists() && f.delete();
+                }
+                int rows = getContentResolver().delete(uri, null, null);
+                return rows > 0;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public String copyMediaUri(String uriStr, String newName, String mimeType) {
+            try {
+                if (uriStr == null || uriStr.isEmpty()) return "ERROR:URI kosong";
+                Uri srcUri = Uri.parse(uriStr);
+                String safeMime = (mimeType != null && !mimeType.isEmpty())
+                        ? mimeType.split(";")[0].trim().toLowerCase()
+                        : "application/octet-stream";
+                String safeName = (newName != null && !newName.trim().isEmpty())
+                        ? newName.trim().replaceAll("[^a-zA-Z0-9._-]", "_")
+                        : ("salinan_" + System.currentTimeMillis());
+
+                boolean isImage = safeMime.startsWith("image/");
+                boolean isVideo = safeMime.startsWith("video/");
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    ContentValues cv = new ContentValues();
+                    cv.put(MediaStore.MediaColumns.DISPLAY_NAME, safeName);
+                    cv.put(MediaStore.MediaColumns.MIME_TYPE, safeMime);
+                    Uri collection = isImage ? MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+                            : (isVideo ? MediaStore.Video.Media.EXTERNAL_CONTENT_URI : MediaStore.Downloads.EXTERNAL_CONTENT_URI);
+                    String relPath = (isImage ? Environment.DIRECTORY_DCIM : (isVideo ? Environment.DIRECTORY_MOVIES : Environment.DIRECTORY_DOWNLOADS)) + "/JARVIS";
+                    cv.put(MediaStore.MediaColumns.RELATIVE_PATH, relPath);
+                    cv.put(MediaStore.MediaColumns.IS_PENDING, 1);
+                    Uri dstUri = getContentResolver().insert(collection, cv);
+                    if (dstUri == null) return "ERROR:Gagal membuat salinan";
+                    try (InputStream is = getContentResolver().openInputStream(srcUri);
+                         OutputStream os = getContentResolver().openOutputStream(dstUri)) {
+                        if (is == null || os == null) return "ERROR:Stream gagal dibuka";
+                        byte[] buf = new byte[8192];
+                        int len;
+                        while ((len = is.read(buf)) > 0) os.write(buf, 0, len);
+                        os.flush();
+                    }
+                    cv.clear();
+                    cv.put(MediaStore.MediaColumns.IS_PENDING, 0);
+                    getContentResolver().update(dstUri, cv, null, null);
+                    return "OK:" + relPath + "/" + safeName;
+                }
+                return "ERROR:Gunakan Android 10+ untuk salin MediaStore";
+            } catch (Exception e) {
+                return "ERROR:" + (e.getMessage() != null ? e.getMessage() : "Gagal salin");
+            }
+        }
+
+        @JavascriptInterface
+        public String renameOrMoveMediaUri(String uriStr, String newName, String targetFolder) {
+            try {
+                if (uriStr == null || uriStr.isEmpty()) return "ERROR:URI kosong";
+                Uri uri = Uri.parse(uriStr);
+                String safeName = (newName != null && !newName.trim().isEmpty())
+                        ? newName.trim().replaceAll("[^a-zA-Z0-9._-]", "_")
+                        : null;
+                String safeFolder = (targetFolder != null && !targetFolder.trim().isEmpty())
+                        ? targetFolder.trim().replaceAll("[^a-zA-Z0-9_-]", "_")
+                        : null;
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    ContentValues cv = new ContentValues();
+                    if (safeName != null) cv.put(MediaStore.MediaColumns.DISPLAY_NAME, safeName);
+                    if (safeFolder != null) {
+                        String typeStr = uri.toString().toLowerCase();
+                        String baseDir = typeStr.contains("/video/") ? Environment.DIRECTORY_MOVIES
+                                : (typeStr.contains("/downloads/") ? Environment.DIRECTORY_DOWNLOADS : Environment.DIRECTORY_DCIM);
+                        cv.put(MediaStore.MediaColumns.RELATIVE_PATH, baseDir + "/" + safeFolder);
+                    }
+                    int rows = getContentResolver().update(uri, cv, null, null);
+                    return rows > 0 ? "OK:Diperbarui" : "ERROR:Gagal memperbarui item";
+                }
+                return "ERROR:Perlu Android 10+";
+            } catch (Exception e) {
+                return "ERROR:" + (e.getMessage() != null ? e.getMessage() : "Gagal pindah/ubah nama");
+            }
+        }
+
+        @JavascriptInterface
+        public boolean shareMediaUri(String uriStr, String mimeType) {
+            try {
+                if (uriStr == null || uriStr.isEmpty()) return false;
+                String safeMime = (mimeType != null && !mimeType.isEmpty()) ? mimeType.split(";")[0].trim() : "*/*";
+                Intent share = new Intent(Intent.ACTION_SEND);
+                share.setType(safeMime);
+                share.putExtra(Intent.EXTRA_STREAM, Uri.parse(uriStr));
+                share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                Intent chooser = Intent.createChooser(share, "Bagikan media");
+                chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(chooser);
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+                @JavascriptInterface
         public boolean openMediaUri(String uriStr, String mimeType) {
             try {
                 if (uriStr == null || uriStr.isEmpty()) return false;
