@@ -8,6 +8,7 @@ import android.view.Window;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -34,6 +35,7 @@ import android.webkit.WebViewClient;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.PopupMenu;
 import android.widget.TextView;
@@ -60,7 +62,7 @@ public class FloatingBrowserOverlay {
     private final Runnable onCookiesChanged;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
-    private final int maxWindows = 4;
+    private final int maxWindows = 6;
     private final int maxTabsPerWindow = 7;
 
     private final int colorVoid = Color.parseColor("#020814");
@@ -79,7 +81,9 @@ public class FloatingBrowserOverlay {
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36";
 
     private final List<BrowserWin> windows = new ArrayList<>();
-    private final LinearLayout minBar;
+    private final LinearLayout minBarLeft;
+    private final LinearLayout minBarRight;
+    private BrowserWin activeWin;
     private int nextWinId = 1;
     private int nextTabId = 1;
 
@@ -87,6 +91,7 @@ public class FloatingBrowserOverlay {
         final int id;
         String title;
         String url;
+        Bitmap favicon;
         final WebView webView;
         BrowserTab(int id, String title, String url, WebView webView) {
             this.id = id; this.title = title; this.url = url; this.webView = webView;
@@ -131,21 +136,37 @@ public class FloatingBrowserOverlay {
         this.onSafeLogin = onSafeLogin;
         this.onCookiesChanged = onCookiesChanged;
 
-        minBar = new LinearLayout(context);
-        minBar.setOrientation(LinearLayout.HORIZONTAL);
-        minBar.setGravity(Gravity.CENTER_VERTICAL);
-        minBar.setPadding(dp(6), dp(4), dp(6), dp(4));
-        minBar.setBackground(roundedRect(Color.parseColor("#e6041124"), colorCyan, 1, 14));
-        minBar.setVisibility(View.GONE);
+        minBarLeft = new LinearLayout(context);
+        minBarLeft.setOrientation(LinearLayout.HORIZONTAL);
+        minBarLeft.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+        minBarLeft.setPadding(dp(5), dp(3), dp(5), dp(3));
+        minBarLeft.setBackground(roundedRect(Color.parseColor("#e8030e1f"), Color.parseColor("#6622d3ee"), 1, 14));
+        minBarLeft.setVisibility(View.GONE);
 
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+        FrameLayout.LayoutParams lpLeft = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
+                dp(36),
                 Gravity.BOTTOM | Gravity.START
         );
-        lp.leftMargin = dp(10);
-        lp.bottomMargin = dp(10);
-        rootContainer.addView(minBar, lp);
+        lpLeft.leftMargin = dp(12);
+        lpLeft.bottomMargin = dp(6);
+        rootContainer.addView(minBarLeft, lpLeft);
+
+        minBarRight = new LinearLayout(context);
+        minBarRight.setOrientation(LinearLayout.HORIZONTAL);
+        minBarRight.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
+        minBarRight.setPadding(dp(5), dp(3), dp(5), dp(3));
+        minBarRight.setBackground(roundedRect(Color.parseColor("#e8030e1f"), Color.parseColor("#6622d3ee"), 1, 14));
+        minBarRight.setVisibility(View.GONE);
+
+        FrameLayout.LayoutParams lpRight = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                dp(36),
+                Gravity.BOTTOM | Gravity.END
+        );
+        lpRight.rightMargin = dp(12);
+        lpRight.bottomMargin = dp(6);
+        rootContainer.addView(minBarRight, lpRight);
     }
 
     public void openWindow(String rawUrl) {
@@ -412,6 +433,14 @@ public class FloatingBrowserOverlay {
         }
         wv.setOverScrollMode(View.OVER_SCROLL_NEVER);
         wv.setLayerType(View.LAYER_TYPE_NONE, null);
+        wv.setFocusable(true);
+        wv.setFocusableInTouchMode(true);
+        wv.setOnTouchListener((v, ev) -> {
+            if (ev.getAction() == MotionEvent.ACTION_DOWN || ev.getAction() == MotionEvent.ACTION_UP) {
+                if (!v.hasFocus()) v.requestFocus();
+            }
+            return false;
+        });
         if (shouldAutoDesktop(startUrl)) win.isDesktopMode = true;
         applyDesktopMode(wv, win.isDesktopMode);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
@@ -530,6 +559,13 @@ public class FloatingBrowserOverlay {
                 }
             }
             @Override
+            public void onReceivedIcon(WebView view, Bitmap icon) {
+                if (icon != null) {
+                    tab.favicon = icon;
+                    renderMinBar();
+                }
+            }
+            @Override
             public boolean onShowFileChooser(WebView webView, ValueCallback<Uri[]> filePathCallback, FileChooserParams fileChooserParams) {
                 if (fileChooserHost != null) {
                     return fileChooserHost.onShowFileChooser(filePathCallback, fileChooserParams);
@@ -634,6 +670,7 @@ public class FloatingBrowserOverlay {
             plus.setOnClickListener(v -> addTab(win, "https://www.google.com"));
             win.tabRow.addView(plus);
         }
+        renderMinBar();
     }
 
     private void toggleMaximize(BrowserWin win) {
@@ -691,34 +728,147 @@ public class FloatingBrowserOverlay {
         win.tabs.clear();
         rootContainer.removeView(win.container);
         windows.remove(win);
+        if (activeWin == win) {
+            activeWin = null;
+            for (int i = windows.size() - 1; i >= 0; i--) {
+                if (!windows.get(i).isMinimized) { activeWin = windows.get(i); break; }
+            }
+        }
         renderMinBar();
         notifyCookiesChangedDelayed(100);
     }
 
-    private void renderMinBar() {
-        minBar.removeAllViews();
-        int count = 0;
-        for (BrowserWin w : windows) {
-            if (!w.isMinimized) continue;
-            count++;
-            TextView pill = new TextView(context);
-            pill.setText("▸ W" + w.id + " (" + w.tabs.size() + ")");
-            pill.setTextColor(Color.WHITE);
-            pill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
-            pill.setBackground(roundedRect(Color.parseColor("#1e293b"), colorCyan, 1, 8));
-            pill.setPadding(dp(8), dp(4), dp(8), dp(4));
-            pill.setOnClickListener(v -> restoreWindow(w));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.rightMargin = dp(4);
-            minBar.addView(pill, lp);
+    private String siteEmojiForUrl(String url) {
+        if (url == null) return "🌐";
+        String u = url.toLowerCase();
+        if (u.contains("github.com")) return "🐙";
+        if (u.contains("drive.google.com")) return "📁";
+        if (u.contains("docs.google.com/spreadsheets") || u.contains("sheets.google.com")) return "📊";
+        if (u.contains("docs.google.com")) return "📄";
+        if (u.contains("script.google.com")) return "⚡";
+        if (u.contains("youtube.com") || u.contains("youtu.be")) return "▶️";
+        if (u.contains("mail.google.com")) return "📧";
+        if (u.contains("gemini.google.com") || u.contains("aistudio.google.com")) return "✨";
+        if (u.contains("chatgpt.com") || u.contains("openai.com")) return "🤖";
+        if (u.contains("claude.ai")) return "🧠";
+        if (u.contains("huggingface.co")) return "🤗";
+        if (u.contains("cloudflare.com")) return "☁️";
+        if (u.contains("google.com")) return "🔍";
+        if (u.contains("whatsapp.com")) return "💬";
+        if (u.contains("telegram.org")) return "✈️";
+        if (u.contains("discord.com")) return "🎧";
+        if (u.contains("facebook.com") || u.contains("messenger.com")) return "📘";
+        if (u.contains("instagram.com")) return "📷";
+        if (u.contains("tiktok.com")) return "🎵";
+        return "🌐";
+    }
+
+    private LinearLayout buildTaskbarChip(BrowserWin w, int chipW, boolean isLast) {
+        BrowserTab at = w.activeTab();
+        String rawTitle = (at != null && at.title != null && !at.title.isEmpty()) ? at.title : ("W" + w.id);
+        boolean isActive = (w == activeWin && !w.isMinimized);
+
+        LinearLayout chip = new LinearLayout(context);
+        chip.setOrientation(LinearLayout.HORIZONTAL);
+        chip.setGravity(Gravity.CENTER_VERTICAL);
+        chip.setPadding(dp(7), dp(2), dp(5), dp(2));
+        int bg = isActive ? Color.parseColor("#0c4a6e") : (w.isMinimized ? Color.parseColor("#111827") : Color.parseColor("#0f172a"));
+        int stroke = isActive ? colorCyan : Color.parseColor("#475569");
+        chip.setBackground(roundedRect(bg, stroke, isActive ? 2 : 1, 9));
+
+        View.OnClickListener toggleClick = v -> {
+            if (w.isMinimized || w != activeWin) {
+                restoreWindow(w);
+            } else {
+                w.isMinimized = true;
+                w.container.setVisibility(View.GONE);
+                if (w.activeTab() != null) w.activeTab().webView.onPause();
+                activeWin = null;
+                for (int i = windows.size() - 1; i >= 0; i--) {
+                    if (!windows.get(i).isMinimized) { activeWin = windows.get(i); break; }
+                }
+                renderMinBar();
+            }
+        };
+        chip.setOnClickListener(toggleClick);
+
+        if (at != null && at.favicon != null) {
+            ImageView fav = new ImageView(context);
+            fav.setImageBitmap(at.favicon);
+            fav.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            LinearLayout.LayoutParams favLp = new LinearLayout.LayoutParams(dp(15), dp(15));
+            favLp.rightMargin = dp(5);
+            chip.addView(fav, favLp);
+        } else {
+            TextView emo = new TextView(context);
+            emo.setText(siteEmojiForUrl(at != null ? at.url : null));
+            emo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+            LinearLayout.LayoutParams emoLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+            );
+            emoLp.rightMargin = dp(4);
+            chip.addView(emo, emoLp);
         }
-        minBar.setVisibility(count > 0 ? View.VISIBLE : View.GONE);
-        if (count > 0) minBar.bringToFront();
+
+        TextView lbl = new TextView(context);
+        lbl.setText((isActive ? "● " : (w.isMinimized ? "▁ " : "")) + rawTitle);
+        lbl.setTextColor(isActive ? Color.WHITE : Color.parseColor("#cbd5e1"));
+        lbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
+        lbl.setTypeface(isActive ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+        lbl.setSingleLine(true);
+        lbl.setEllipsize(TextUtils.TruncateAt.END);
+        lbl.setOnClickListener(toggleClick);
+        LinearLayout.LayoutParams lblLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        chip.addView(lbl, lblLp);
+
+        TextView cls = new TextView(context);
+        cls.setText("×");
+        cls.setTextColor(Color.parseColor("#fda4af"));
+        cls.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+        cls.setPadding(dp(4), 0, dp(2), 0);
+        cls.setOnClickListener(v -> closeWindow(w));
+        chip.addView(cls);
+
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(chipW, dp(28));
+        if (!isLast) lp.rightMargin = dp(5);
+        chip.setLayoutParams(lp);
+        return chip;
+    }
+
+    private void renderMinBar() {
+        minBarLeft.removeAllViews();
+        minBarRight.removeAllViews();
+        if (windows.isEmpty()) {
+            minBarLeft.setVisibility(View.GONE);
+            minBarRight.setVisibility(View.GONE);
+            return;
+        }
+        int pw = rootContainer.getWidth() > 0 ? rootContainer.getWidth() : context.getResources().getDisplayMetrics().widthPixels;
+        int centerReserve = Math.max(dp(190), Math.round(pw * 0.22f));
+        int sideAvail = Math.max(dp(180), (pw - centerReserve) / 2 - dp(24));
+        int chipW = Math.min(dp(136), Math.max(dp(72), (sideAvail - dp(12)) / 3));
+
+        int leftCount = Math.min(3, windows.size());
+        int rightCount = Math.max(0, Math.min(3, windows.size() - 3));
+
+        for (int i = 0; i < leftCount; i++) {
+            minBarLeft.addView(buildTaskbarChip(windows.get(i), chipW, i == leftCount - 1));
+        }
+        for (int i = 0; i < rightCount; i++) {
+            minBarRight.addView(buildTaskbarChip(windows.get(3 + i), chipW, i == rightCount - 1));
+        }
+
+        minBarLeft.setVisibility(leftCount > 0 ? View.VISIBLE : View.GONE);
+        minBarRight.setVisibility(rightCount > 0 ? View.VISIBLE : View.GONE);
+        if (leftCount > 0) minBarLeft.bringToFront();
+        if (rightCount > 0) minBarRight.bringToFront();
     }
 
     private void bringToFront(BrowserWin win) {
+        activeWin = win;
         win.container.bringToFront();
-        if (minBar.getVisibility() == View.VISIBLE) minBar.bringToFront();
+        renderMinBar();
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -832,7 +982,8 @@ public class FloatingBrowserOverlay {
                 || u.contains("docs.google.com")
                 || u.contains("sheets.google.com")
                 || u.contains("slides.google.com")
-                || u.contains("elevenlabs.io");
+                || u.contains("elevenlabs.io")
+                || u.contains("dash.cloudflare.com");
     }
 
     private void applyDesktopMode(WebView wv, boolean desktop) {
@@ -868,6 +1019,8 @@ public class FloatingBrowserOverlay {
             bar.addView(closeBtn, new LinearLayout.LayoutParams(dp(28), dp(26)));
 
             WebView popup = new WebView(context);
+            popup.setFocusable(true);
+            popup.setFocusableInTouchMode(true);
             CookieManager.getInstance().setAcceptCookie(true);
             CookieManager.getInstance().setAcceptThirdPartyCookies(popup, true);
             WebSettings pws = popup.getSettings();
