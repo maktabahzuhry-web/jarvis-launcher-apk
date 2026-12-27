@@ -17,6 +17,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.TextUtils;
+import android.util.Base64;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -35,12 +36,13 @@ import android.webkit.WebViewClient;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
+import org.json.JSONArray;
 import org.json.JSONObject;
+import java.io.ByteArrayOutputStream;
 import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.List;
@@ -55,6 +57,15 @@ public class FloatingBrowserOverlay {
     }
     private FileChooserHost fileChooserHost;
     public void setFileChooserHost(FileChooserHost host) { this.fileChooserHost = host; }
+
+    public interface TaskbarListener {
+        void onTaskbarChanged(String jsonArray);
+    }
+    private TaskbarListener taskbarListener;
+    public void setTaskbarListener(TaskbarListener listener) {
+        this.taskbarListener = listener;
+        renderMinBar();
+    }
 
         private final Context context;
     private final FrameLayout rootContainer;
@@ -81,8 +92,7 @@ public class FloatingBrowserOverlay {
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36";
 
     private final List<BrowserWin> windows = new ArrayList<>();
-    private final LinearLayout minBarLeft;
-    private final LinearLayout minBarRight;
+
     private BrowserWin activeWin;
     private int nextWinId = 1;
     private int nextTabId = 1;
@@ -92,6 +102,7 @@ public class FloatingBrowserOverlay {
         String title;
         String url;
         Bitmap favicon;
+        String faviconDataUrl;
         final WebView webView;
         BrowserTab(int id, String title, String url, WebView webView) {
             this.id = id; this.title = title; this.url = url; this.webView = webView;
@@ -136,37 +147,7 @@ public class FloatingBrowserOverlay {
         this.onSafeLogin = onSafeLogin;
         this.onCookiesChanged = onCookiesChanged;
 
-        minBarLeft = new LinearLayout(context);
-        minBarLeft.setOrientation(LinearLayout.HORIZONTAL);
-        minBarLeft.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
-        minBarLeft.setPadding(dp(5), dp(3), dp(5), dp(3));
-        minBarLeft.setBackground(roundedRect(Color.parseColor("#e8030e1f"), Color.parseColor("#6622d3ee"), 1, 14));
-        minBarLeft.setVisibility(View.GONE);
 
-        FrameLayout.LayoutParams lpLeft = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                dp(36),
-                Gravity.BOTTOM | Gravity.START
-        );
-        lpLeft.leftMargin = dp(12);
-        lpLeft.bottomMargin = dp(6);
-        rootContainer.addView(minBarLeft, lpLeft);
-
-        minBarRight = new LinearLayout(context);
-        minBarRight.setOrientation(LinearLayout.HORIZONTAL);
-        minBarRight.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
-        minBarRight.setPadding(dp(5), dp(3), dp(5), dp(3));
-        minBarRight.setBackground(roundedRect(Color.parseColor("#e8030e1f"), Color.parseColor("#6622d3ee"), 1, 14));
-        minBarRight.setVisibility(View.GONE);
-
-        FrameLayout.LayoutParams lpRight = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                dp(36),
-                Gravity.BOTTOM | Gravity.END
-        );
-        lpRight.rightMargin = dp(12);
-        lpRight.bottomMargin = dp(6);
-        rootContainer.addView(minBarRight, lpRight);
     }
 
     public void openWindow(String rawUrl) {
@@ -562,6 +543,14 @@ public class FloatingBrowserOverlay {
             public void onReceivedIcon(WebView view, Bitmap icon) {
                 if (icon != null) {
                     tab.favicon = icon;
+                    try {
+                        Bitmap scaled = Bitmap.createScaledBitmap(icon, 24, 24, true);
+                        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                        scaled.compress(Bitmap.CompressFormat.PNG, 85, baos);
+                        tab.faviconDataUrl = "data:image/png;base64," + Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP);
+                    } catch (Exception ignored) {
+                        tab.faviconDataUrl = null;
+                    }
                     renderMinBar();
                 }
             }
@@ -691,6 +680,7 @@ public class FloatingBrowserOverlay {
         }
         win.container.setLayoutParams(lp);
         bringToFront(win);
+        renderMinBar();
     }
 
     public void tileVisible2x2() {
@@ -763,106 +753,60 @@ public class FloatingBrowserOverlay {
         return "🌐";
     }
 
-    private LinearLayout buildTaskbarChip(BrowserWin w, int chipW, boolean isLast) {
-        BrowserTab at = w.activeTab();
-        String rawTitle = (at != null && at.title != null && !at.title.isEmpty()) ? at.title : ("W" + w.id);
-        boolean isActive = (w == activeWin && !w.isMinimized);
-
-        LinearLayout chip = new LinearLayout(context);
-        chip.setOrientation(LinearLayout.HORIZONTAL);
-        chip.setGravity(Gravity.CENTER_VERTICAL);
-        chip.setPadding(dp(7), dp(2), dp(5), dp(2));
-        int bg = isActive ? Color.parseColor("#0c4a6e") : (w.isMinimized ? Color.parseColor("#111827") : Color.parseColor("#0f172a"));
-        int stroke = isActive ? colorCyan : Color.parseColor("#475569");
-        chip.setBackground(roundedRect(bg, stroke, isActive ? 2 : 1, 9));
-
-        View.OnClickListener toggleClick = v -> {
-            if (w.isMinimized || w != activeWin) {
-                restoreWindow(w);
-            } else {
-                w.isMinimized = true;
-                w.container.setVisibility(View.GONE);
-                if (w.activeTab() != null) w.activeTab().webView.onPause();
-                activeWin = null;
-                for (int i = windows.size() - 1; i >= 0; i--) {
-                    if (!windows.get(i).isMinimized) { activeWin = windows.get(i); break; }
-                }
-                renderMinBar();
-            }
-        };
-        chip.setOnClickListener(toggleClick);
-
-        if (at != null && at.favicon != null) {
-            ImageView fav = new ImageView(context);
-            fav.setImageBitmap(at.favicon);
-            fav.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            LinearLayout.LayoutParams favLp = new LinearLayout.LayoutParams(dp(15), dp(15));
-            favLp.rightMargin = dp(5);
-            chip.addView(fav, favLp);
-        } else {
-            TextView emo = new TextView(context);
-            emo.setText(siteEmojiForUrl(at != null ? at.url : null));
-            emo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
-            LinearLayout.LayoutParams emoLp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-            );
-            emoLp.rightMargin = dp(4);
-            chip.addView(emo, emoLp);
+    public void focusOrToggleWindow(int winId) {
+        BrowserWin target = null;
+        for (BrowserWin w : windows) {
+            if (w.id == winId) { target = w; break; }
         }
+        if (target == null) return;
+        if (target.isMinimized || target != activeWin) {
+            restoreWindow(target);
+        } else {
+            target.isMinimized = true;
+            target.container.setVisibility(View.GONE);
+            if (target.activeTab() != null) target.activeTab().webView.onPause();
+            activeWin = null;
+            for (int i = windows.size() - 1; i >= 0; i--) {
+                if (!windows.get(i).isMinimized) { activeWin = windows.get(i); break; }
+            }
+            renderMinBar();
+        }
+    }
 
-        TextView lbl = new TextView(context);
-        lbl.setText((isActive ? "● " : (w.isMinimized ? "▁ " : "")) + rawTitle);
-        lbl.setTextColor(isActive ? Color.WHITE : Color.parseColor("#cbd5e1"));
-        lbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
-        lbl.setTypeface(isActive ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
-        lbl.setSingleLine(true);
-        lbl.setEllipsize(TextUtils.TruncateAt.END);
-        lbl.setOnClickListener(toggleClick);
-        LinearLayout.LayoutParams lblLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        chip.addView(lbl, lblLp);
-
-        TextView cls = new TextView(context);
-        cls.setText("×");
-        cls.setTextColor(Color.parseColor("#fda4af"));
-        cls.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
-        cls.setPadding(dp(4), 0, dp(2), 0);
-        cls.setOnClickListener(v -> closeWindow(w));
-        chip.addView(cls);
-
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(chipW, dp(28));
-        if (!isLast) lp.rightMargin = dp(5);
-        chip.setLayoutParams(lp);
-        return chip;
+    public void closeWindowById(int winId) {
+        BrowserWin target = null;
+        for (BrowserWin w : windows) {
+            if (w.id == winId) { target = w; break; }
+        }
+        if (target != null) closeWindow(target);
     }
 
     private void renderMinBar() {
-        minBarLeft.removeAllViews();
-        minBarRight.removeAllViews();
-        if (windows.isEmpty()) {
-            minBarLeft.setVisibility(View.GONE);
-            minBarRight.setVisibility(View.GONE);
-            return;
+        if (taskbarListener == null) return;
+        JSONArray arr = new JSONArray();
+        int count = Math.min(maxWindows, windows.size());
+        for (int i = 0; i < count; i++) {
+            BrowserWin w = windows.get(i);
+            BrowserTab at = w.activeTab();
+            String rawTitle = (at != null && at.title != null && !at.title.isEmpty()) ? at.title : ("W" + w.id);
+            String url = (at != null && at.url != null) ? at.url : "";
+            String icon = siteEmojiForUrl(url);
+            String fav = (at != null && at.faviconDataUrl != null) ? at.faviconDataUrl : "";
+            boolean isActive = (w == activeWin && !w.isMinimized);
+            try {
+                JSONObject o = new JSONObject();
+                o.put("id", w.id);
+                o.put("title", rawTitle);
+                o.put("url", url);
+                o.put("icon", icon);
+                o.put("favicon", fav);
+                o.put("active", isActive);
+                o.put("minimized", w.isMinimized);
+                o.put("maximized", w.isMaximized);
+                arr.put(o);
+            } catch (Exception ignored) {}
         }
-        int pw = rootContainer.getWidth() > 0 ? rootContainer.getWidth() : context.getResources().getDisplayMetrics().widthPixels;
-        int centerReserve = Math.max(dp(190), Math.round(pw * 0.22f));
-        int sideAvail = Math.max(dp(180), (pw - centerReserve) / 2 - dp(24));
-        int chipW = Math.min(dp(136), Math.max(dp(72), (sideAvail - dp(12)) / 3));
-
-        int leftCount = Math.min(3, windows.size());
-        int rightCount = Math.max(0, Math.min(3, windows.size() - 3));
-
-        for (int i = 0; i < leftCount; i++) {
-            minBarLeft.addView(buildTaskbarChip(windows.get(i), chipW, i == leftCount - 1));
-        }
-        for (int i = 0; i < rightCount; i++) {
-            minBarRight.addView(buildTaskbarChip(windows.get(3 + i), chipW, i == rightCount - 1));
-        }
-
-        minBarLeft.setVisibility(leftCount > 0 ? View.VISIBLE : View.GONE);
-        minBarRight.setVisibility(rightCount > 0 ? View.VISIBLE : View.GONE);
-        if (leftCount > 0) minBarLeft.bringToFront();
-        if (rightCount > 0) minBarRight.bringToFront();
+        taskbarListener.onTaskbarChanged(arr.toString());
     }
 
     private void bringToFront(BrowserWin win) {
