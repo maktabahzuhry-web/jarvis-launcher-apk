@@ -769,7 +769,7 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
 }
 .jm-input:focus { border-color: var(--jm-accent); }
 .jm-btn {
-  background: var(--jm-card);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--jm-card) 92%, #ffffff 8%), color-mix(in srgb, var(--jm-card) 85%, #000000 15%));
   border: 1px solid var(--jm-border);
   color: var(--jm-text);
   border-radius: 10px;
@@ -777,21 +777,53 @@ body[data-theme="arab"][data-submode="light"] .jm-app {
   font-size: 11.5px;
   font-weight: 700;
   cursor: pointer;
+  box-shadow: 0 3px 0 rgba(0,0,0,0.45), 0 4px 10px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.22);
+  transform: translateY(0);
+  transition: transform 0.09s ease, box-shadow 0.09s ease, border-color 0.14s ease, filter 0.14s ease;
 }
-.jm-btn:hover { border-color: var(--jm-accent); }
+.jm-btn:hover { border-color: var(--jm-accent); filter: brightness(1.08); }
+.jm-btn:active {
+  transform: translateY(2px) scale(0.97);
+  box-shadow: 0 1px 0 rgba(0,0,0,0.45), 0 1px 4px rgba(0,0,0,0.25), inset 0 1px 4px rgba(0,0,0,0.35);
+}
 .jm-btn-accent {
-  background: var(--jm-accent);
-  border: 1px solid var(--jm-accent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--jm-accent) 88%, #ffffff 12%), color-mix(in srgb, var(--jm-accent) 82%, #000000 18%));
+  border: 1px solid color-mix(in srgb, var(--jm-accent) 80%, #ffffff 20%);
   color: var(--jm-accent-text);
   border-radius: 10px;
   padding: 7px 12px;
   font-size: 11.5px;
   font-weight: 700;
   cursor: pointer;
+  box-shadow: 0 3px 0 rgba(0,0,0,0.48), 0 4px 14px color-mix(in srgb, var(--jm-accent) 35%, transparent 65%), inset 0 1px 0 rgba(255,255,255,0.38);
+  transform: translateY(0);
+  transition: transform 0.09s ease, box-shadow 0.09s ease, filter 0.14s ease;
 }
-.jm-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.jm-calc-btn { border: 1px solid var(--jm-border); cursor: pointer; transition: transform 0.08s ease; }
-.jm-calc-btn:active { transform: scale(0.95); }
+.jm-btn-accent:hover { filter: brightness(1.1); }
+.jm-btn-accent:active {
+  transform: translateY(2px) scale(0.97);
+  box-shadow: 0 1px 0 rgba(0,0,0,0.45), 0 2px 6px color-mix(in srgb, var(--jm-accent) 28%, transparent 72%), inset 0 2px 4px rgba(0,0,0,0.28);
+}
+.jm-btn:disabled, .jm-btn-accent:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
+.jm-app button:not(.jm-btn):not(.jm-btn-accent):not(.jm-calc-btn) {
+  box-shadow: 0 2px 0 rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.16);
+  transition: transform 0.09s ease, box-shadow 0.09s ease, filter 0.14s ease;
+}
+.jm-app button:not(.jm-btn):not(.jm-btn-accent):not(.jm-calc-btn):active {
+  transform: translateY(1.5px) scale(0.96);
+  box-shadow: 0 0.5px 0 rgba(0,0,0,0.45), inset 0 1px 3px rgba(0,0,0,0.32);
+}
+.jm-calc-btn {
+  border: 1px solid var(--jm-border);
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.2);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+}
+.jm-calc-btn:hover { filter: brightness(1.08); }
+.jm-calc-btn:active {
+  transform: translateY(2px) scale(0.96);
+  box-shadow: 0 1px 0 rgba(0,0,0,0.45), inset 0 2px 4px rgba(0,0,0,0.3);
+}
 .jm-calc-num { background: var(--jm-card); color: var(--jm-text); }
 .jm-calc-fn { background: color-mix(in srgb, var(--jm-card) 75%, var(--jm-muted) 25%); color: var(--jm-text); }
 .jm-calc-op { background: color-mix(in srgb, var(--jm-accent) 28%, var(--jm-card)); color: var(--jm-text); }
@@ -6794,7 +6826,11 @@ header, #mainTaskbar {
     const handleBlob = (blob, ext, mime, durText) => {
       const url = URL.createObjectURL(blob);
       const name = `jarvis-video-${Date.now()}.${ext}`;
-      clips.unshift({ url, name, dur: durText, blob, mime });
+      const clipObj = { url, name, dur: durText, blob, mime };
+      clips.unshift(clipObj);
+      window._jarvisVideoClips = window._jarvisVideoClips || [];
+      window._jarvisVideoClips.unshift(clipObj);
+      if (window._jarvisVideoClips.length > 20) window._jarvisVideoClips.pop();
       if (clips.length > 4) { const old = clips.pop(); try { URL.revokeObjectURL(old.url); } catch {} }
       renderList();
       jarvisSaveBlobOrData(blob, name, mime, saveTarget === 'drive');
@@ -7577,6 +7613,109 @@ Kembali: ${rp(tx.change)}`;
     renderGrid();
   }
 
+
+  // ==================== PEMUTAR VIDEO SEMUA FORMAT (SINKRON PEREKAM VIDEO) ====================
+  function renderPemutarVideo(body) {
+    let activeItem = null;
+    body.innerHTML = `<div class="jm-app p-2 flex flex-col gap-2 h-full overflow-y-auto thin-scroll">
+      <div class="relative rounded-2xl overflow-hidden bg-black border border-white/15 flex items-center justify-center" style="min-height:190px; max-height:290px;">
+        <video id="jmVpEl" controls playsinline class="w-full h-full max-h-[280px] object-contain bg-black"></video>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-1 text-[10px]">
+        <div class="flex items-center gap-1">
+          <span class="jm-muted">Kecepatan:</span>
+          <select id="jmVpSpd" class="jm-input !py-0.5 !px-1.5 !text-[10px] w-16">
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1.0×</option>
+            <option value="1.25">1.25×</option>
+            <option value="1.5">1.5×</option>
+            <option value="2">2.0×</option>
+          </select>
+          <button id="jmVpLoop" type="button" class="jm-btn !py-1 !px-2 !text-[10px]">🔁 OFF</button>
+          <button id="jmVpOpen" type="button" class="jm-btn !py-1 !px-2 !text-[10px]">↗ App</button>
+        </div>
+        <label class="jm-btn-accent !py-1 !px-2.5 !text-[10px] cursor-pointer">
+          📂 Pilih Video<input id="jmVpFile" type="file" accept="video/*,.webm,.mp4,.mkv,.mov,.avi,.ogg" class="hidden" />
+        </label>
+      </div>
+      <div class="flex gap-1">
+        <input id="jmVpUrl" class="jm-input !text-[10px] !py-1 flex-1" placeholder="Tempel URL video (mp4/webm/m3u8)..." />
+        <button id="jmVpPlayUrl" type="button" class="jm-btn !py-1 !px-3 !text-[10px]">▶ Putar</button>
+      </div>
+      <div class="flex items-center justify-between text-[10px] jm-muted font-bold px-0.5">
+        <span>DAFTAR VIDEO (SINKRON PEREKAM)</span>
+        <button id="jmVpSync" type="button" class="jm-btn !py-0.5 !px-2 !text-[9.5px]">↻ Sinkron</button>
+      </div>
+      <div id="jmVpList" class="flex flex-col gap-1"></div>
+    </div>`;
+
+    const vid = body.querySelector('#jmVpEl');
+    const listEl = body.querySelector('#jmVpList');
+    const spdEl = body.querySelector('#jmVpSpd');
+    const loopBtn = body.querySelector('#jmVpLoop');
+
+    spdEl.addEventListener('change', () => { vid.playbackRate = Number(spdEl.value) || 1; });
+    loopBtn.addEventListener('click', () => { vid.loop = !vid.loop; loopBtn.textContent = vid.loop ? '🔁 ON' : '🔁 OFF'; });
+
+    body.querySelector('#jmVpOpen').addEventListener('click', () => {
+      if (activeItem && activeItem.native && window.AndroidLauncher && typeof window.AndroidLauncher.openMediaUri === 'function') {
+        const ok = window.AndroidLauncher.openMediaUri(activeItem.uri, activeItem.mime || 'video/*');
+        if (!ok) safeToast('Tidak ada pemutar video eksternal.');
+      } else {
+        safeToast('Pilih video tersimpan di perangkat untuk dibuka di aplikasi eksternal.');
+      }
+    });
+
+    const playItem = (it) => {
+      activeItem = it;
+      vid.src = it.url || it.uri || '';
+      vid.load();
+      vid.play().catch(() => {});
+      safeToast('Memutar: ' + (it.name || 'Video'));
+    };
+
+    const loadList = () => {
+      const out = [];
+      if (Array.isArray(window._jarvisVideoClips)) {
+        window._jarvisVideoClips.forEach(c => {
+          if (c && c.url) out.push({ name: c.name, url: c.url, mime: c.mime || 'video/webm', src: 'Perekam Aktif', native: false, dur: c.dur || '' });
+        });
+      }
+      if (window.AndroidLauncher && typeof window.AndroidLauncher.listJarvisMedia === 'function') {
+        try {
+          const parsed = JSON.parse(window.AndroidLauncher.listJarvisMedia() || '[]');
+          parsed.filter(x => x.kind === 'video').forEach(x => {
+            if (!out.some(o => o.name === x.name)) {
+              out.push({ name: x.name, uri: x.uri, url: x.uri, mime: x.mime || 'video/webm', src: 'Movies/JARVIS', native: true, dur: x.size ? (x.size / 1048576).toFixed(1) + ' MB' : '' });
+            }
+          });
+        } catch {}
+      }
+      if (!out.length) {
+        listEl.innerHTML = `<div class="jm-card p-3 rounded-xl text-center text-[10px] jm-muted">Belum ada rekaman video. Rekam dari peralatan <b>Video</b> atau klik <b>Pilih Video</b> di atas (mendukung WebM, MP4, MKV, OGG, MOV).</div>`;
+        return;
+      }
+      listEl.innerHTML = out.map((it, i) => `
+        <button type="button" data-vi="${i}" class="jm-card px-2.5 py-1.5 rounded-xl flex items-center justify-between text-left text-[10.5px]">
+          <div class="min-w-0 pr-2"><div class="font-semibold truncate">🎬 ${esc(it.name)}</div><div class="text-[9px] jm-muted">${esc(it.src)}${it.dur ? ' • ' + esc(it.dur) : ''}</div></div>
+          <span class="text-cyan-300 font-bold text-xs">▶</span>
+        </button>`).join('');
+      listEl.querySelectorAll('[data-vi]').forEach(b => b.addEventListener('click', () => playItem(out[Number(b.dataset.vi)])));
+    };
+
+    body.querySelector('#jmVpFile').addEventListener('change', (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const u = URL.createObjectURL(f);
+      playItem({ name: f.name, url: u, mime: f.type || 'video/*', native: false });
+    });
+    body.querySelector('#jmVpPlayUrl').addEventListener('click', () => {
+      const u = body.querySelector('#jmVpUrl').value.trim(); if (!u) return;
+      playItem({ name: u.split('/').pop() || 'Video URL', url: u, mime: 'video/*', native: false });
+    });
+    body.querySelector('#jmVpSync').addEventListener('click', loadList);
+    loadList();
+  }
+
   window.JarvisMiniApps = {
     cuaca: renderCuaca,
     kalkulator: renderKalkulator,
@@ -7604,6 +7743,7 @@ Kembali: ${rp(tx.change)}`;
     keuangan: renderKeuangan,
     kasir: renderKasir,
     galeri: renderGaleri,
+    pemutarvideo: renderPemutarVideo,
     sketsa: renderSketsa
   };
 })();
@@ -10392,7 +10532,7 @@ Kembali: ${rp(tx.change)}`;
 
     // ==================== DIAGNOSTIK 3D: STORAGE, SIGNAL & SPECS ====================
     const SPECS_KEY = 'jarvis_tablet_specs_v1';
-    const DRAWER_KEY = 'jarvis_menu_utama_cats_v20';
+    const DRAWER_KEY = 'jarvis_menu_utama_cats_v21';
 
     let customSpecs = {};
     try { customSpecs = JSON.parse(localStorage.getItem(SPECS_KEY) || '{}') || {}; } catch { customSpecs = {}; }
@@ -10619,7 +10759,7 @@ Kembali: ${rp(tx.change)}`;
           { name: 'CloudConvert', icon: '☁️', bg: '#b91c1c', url: 'https://cloudconvert.com/' },
           { name: 'iLovePDF', icon: '📕', bg: '#dc2626', url: 'https://www.ilovepdf.com/id' },
           { name: 'iLoveIMG', icon: '🖼️', bg: '#2563eb', url: 'https://www.iloveimg.com/id' },
-          { name: 'Photopea', icon: '🎨', bg: '#0f766e', url: 'https://www.photopea.com/' },
+          { name: 'Pemutar Video', icon: '🎬', bg: '#0f766e', url: '', builtin: 'pemutarvideo' },
           { name: 'Remove.bg', icon: '✂️', bg: '#334155', url: 'https://www.remove.bg/id' },
           { name: 'CodeBeautify', icon: '💻', bg: '#4f46e5', url: 'https://codebeautify.org/' },
           { name: 'Galeri', icon: '🖼️', bg: '#db2777', url: '', builtin: 'galeri' }
@@ -10728,7 +10868,7 @@ Kembali: ${rp(tx.change)}`;
           { name: 'Minecraft', icon: '🟩', bg: '#15803d', url: 'https://classic.minecraft.net/' },
           { name: 'WEBTOON', icon: '📗', bg: '#16a34a', url: 'https://www.webtoons.com/id/' },
           { name: 'NovelToon', icon: '📖', bg: '#0284c7', url: 'https://noveltoon.mobi/id' },
-          { name: 'Disney+', icon: '🏰', bg: '#1d4ed8', url: 'https://www.hotstar.com/id' }
+          { name: 'Dailymotion', icon: '🎞️', bg: '#0284c7', url: 'https://www.dailymotion.com/id' }
         ]
       },
       sosmed: {
@@ -10760,7 +10900,7 @@ Kembali: ${rp(tx.change)}`;
           { name: 'Blibli', icon: '🛍️', bg: '#0284c7', url: 'https://www.blibli.com' },
           { name: 'Bukalapak', icon: '🏷️', bg: '#be123c', url: 'https://www.bukalapak.com' },
           { name: 'OLX', icon: '🔁', bg: '#0f766e', url: 'https://www.olx.co.id' },
-          { name: 'SeaBank', icon: '🏦', bg: '#d97706', url: 'https://www.seabank.co.id' },
+          { name: 'Zalora', icon: '👗', bg: '#0f172a', url: 'https://www.zalora.co.id/' },
           { name: 'DANA', icon: '💳', bg: '#2563eb', url: 'https://www.dana.id' },
           { name: 'ShopeePay', icon: '💸', bg: '#ea580c', url: 'https://shopeepay.co.id/' },
           // Halaman 2/2 — Grosir Global, Ritel Harian, Cek Resi Universal & Bank (12 ikon)
@@ -10772,9 +10912,9 @@ Kembali: ${rp(tx.change)}`;
           { name: 'Alfagift', icon: '🏪', bg: '#dc2626', url: 'https://alfagift.id/' },
           { name: 'Indomaret', icon: '🛍️', bg: '#1d4ed8', url: 'https://www.klikindomaret.com/' },
           { name: 'Astro', icon: '🚀', bg: '#4f46e5', url: 'https://www.astronauts.id/' },
-          { name: 'BRI Web', icon: '🏦', bg: '#0369a1', url: 'https://ib.bri.co.id/' },
-          { name: 'KlikBCA', icon: '💳', bg: '#1d4ed8', url: 'https://ibank.klikbca.com/' },
-          { name: 'Bank BSI', icon: '🕌', bg: '#0d9488', url: 'https://www.bankbsi.co.id/' },
+          { name: 'J&T Express', icon: '📦', bg: '#dc2626', url: 'https://jet.co.id/track' },
+          { name: 'JNE Express', icon: '🚚', bg: '#1d4ed8', url: 'https://www.jne.co.id/' },
+          { name: 'SiCepat', icon: '⚡', bg: '#be123c', url: 'https://www.sicepat.com/' },
           { name: 'Meta Biz', icon: '📊', bg: '#2563eb', url: 'https://business.facebook.com/' },
           // Halaman 3/3 — Tagihan, Layanan Publik, Pulsa & Tiket (12 ikon)
           { name: 'PLN', icon: '⚡', bg: '#0284c7', url: 'https://layanan.pln.co.id/' },
